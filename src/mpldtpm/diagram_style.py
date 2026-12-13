@@ -163,7 +163,7 @@ def ternary_axis_title(spec, specs, style, *, fitted=None, name=None):
     was first put on a common dimensionless scale: its focal % is the share of
     the 0-1 scaled value, so the limits that define it are printed.
     """
-    name = spec.name.replace("_", " ") if name is None else name
+    name = spec.display_name if name is None else name
     unit = "°C" if spec.unit == "degC" else spec.unit
     scale = style["ternary_scale"]
     if style["frame"]["vertex_units_visible"]:
@@ -285,7 +285,7 @@ def draw_response_frame(ax, responses, bounds, *, fill: str, style=None, fill_in
             dx = s["response_tick_x_gap"] if axis == 0 else -s["response_tick_x_gap"]
             ax.text(xy[0]+dx, xy[1]-s["response_tick_y_gap"], label, color=s["muted"],
                     fontsize=txt["tick_size"], ha="left" if axis == 0 else "right", va="center")
-    names = [(r.label or r.column.replace("_", " "), r.unit) for r in responses]
+    names = [(r.display_name, r.unit) for r in responses]
     if s["panel_titles"]:
         ax.text(*s["response_heading_position"], txt["response_heading"], ha="center", va="bottom",
                 fontsize=txt["panel_title_size"], fontweight="bold", color=s["ink"])

@@ -8,6 +8,7 @@ from collections.abc import Mapping
 
 import matplotlib as mpl
 import numpy as np
+from matplotlib.legend import Legend
 from matplotlib.text import Text
 
 from .axis_scale import AXIS_NAMES, RATIO_AXIS_NAMES, TERNARY_METHODS
@@ -101,7 +102,7 @@ DEFAULT_STYLE = {
                 "selected_edgecolor": "white", "selected_linewidth": .7,
                 "hover_edgecolor": "#111111", "hover_linewidth": 1.8,
                 "category_cmap": "tab10", "category_limit": 10,
-                "auto_select_max": 10,
+                "auto_select_max": 10, "batch_threshold": 200,
                 "panels": {"A": {}, "B": {}, "R": {}}},
     "density": {"cmap": "cividis", "edgecolor": "white",
                 "piper_linewidth": .18, "hex_linewidth": 0,
@@ -112,6 +113,11 @@ DEFAULT_STYLE = {
                 "colorbar_label_size": 7, "colorbar_tick_size": 6,
                 "colorbar_tick_length": 2, "colorbar_all_ticks_max_span": 8,
                 "colorbar_sparse_tick_count": 5},
+    "target": {"visible": True, "color": "#b3261e", "fill_alpha": .10,
+               "linewidth": 1.6, "linestyle": "--", "zorder": 3.5,
+               "members_visible": True, "member_linewidth": 1.2, "member_zorder": 5.5,
+               "legend_visible": True, "legend_label": "Target", "legend_size": 7,
+               "legend_location": "center right", "legend_position": [-.42, .64]},
     "legend": {"show": True, "location": "upper right", "anchor": [.965, .93],
                "frame": False, "font_size": 7, "title_size": 7,
                "marker_size": 5},
@@ -174,7 +180,7 @@ DEFAULT_STYLE = {
 
 
 _FREE_LENGTH = {"grid_levels", "tick_fractions", "legend_fractions"}
-_NULLABLE = {"title_tick_gap_px", "matrix_tick_wrap", "bbox_inches"}
+_NULLABLE = {"title_tick_gap_px", "matrix_tick_wrap", "bbox_inches", "batch_threshold"}
 _COLOR_KEYS = {"ink", "grid", "muted"}
 _COLOR_LISTS = {"fills", "fill_hatch_colors", "selected_colors", "colors", "fill_colors",
                 "matrix_link_colors"}
@@ -336,6 +342,21 @@ def _check_input_scales(scale, magnitude):
             raise ValueError(f"magnitude.{key} must map A and B to finite [x, y] pairs")
 
 
+def _check_target(target, markers):
+    """Validate the target appearance and the limit for batched markers."""
+    try:
+        mpl.lines.Line2D([], [], linestyle=target["linestyle"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError("target.linestyle must be a valid Matplotlib linestyle") from exc
+    if not isinstance(target["legend_label"], str) or not target["legend_label"]:
+        raise ValueError("target.legend_label must be a nonempty string")
+    if target["legend_location"] not in Legend.codes:
+        raise ValueError("target.legend_location must be a Matplotlib legend location")
+    limit = markers["batch_threshold"]
+    if limit is not None and (type(limit) is not int or limit < 0):
+        raise ValueError("markers.batch_threshold must be a nonnegative integer or null")
+
+
 def resolve_style(style=None):
     """Return a validated copy of defaults with a strict partial override.
 
@@ -399,6 +420,7 @@ def resolve_style(style=None):
             for panel, overrides in values["panels"].items():
                 _check_values(overrides, DEFAULT_STYLE["markers"], f"markers.panels.{panel}")
     _check_input_scales(result["ternary_scale"], result["magnitude"])
+    _check_target(result["target"], result["markers"])
     canvas = result["canvas"]
     if len(canvas["figsize"]) != 2 or any(not np.isfinite(float(v)) or float(v) <= 0
                                             for v in canvas["figsize"]):

@@ -77,7 +77,11 @@ def build(out: Path) -> dict:
     target = load_target(CASE / "target.yaml")
     matches = query_target(rows, config, target)
     target_dir = out / "target"
-    target_dir.mkdir(exist_ok=True)
+    render(rows, config, target_dir, "Demo", response_facies=facies, target=target,
+           view_label="records inside a synthetic target")
+    shutil.copyfile(target_dir / "Demo_Demo_layout.png", target_dir / "target.png")
+    render(matrix_rows, matrix_config, out / "target_cmfm", "Demo", response_facies=facies,
+           architecture="cmfm", target=target, view_label="records inside a synthetic target")
     if matches["rows"]:
         export_coordinates(matches, target_dir / "matches.csv")
     (target_dir / "summary.json").write_text(json.dumps({
@@ -96,7 +100,8 @@ def build(out: Path) -> dict:
                          "categorical groups", "illustrative bivariate facies",
                          "linked facies views", "synthetic reference point",
                          "record selection", "display-axis focus",
-                         "exact supplied-response target query"],
+                         "exact supplied-response target query",
+                         "target region with its records outlined"],
         "warning": "All values and thresholds are synthetic demonstrations.",
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

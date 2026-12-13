@@ -11,6 +11,7 @@ import numpy as np
 from .axis_scale import fit_response_focus
 from .categories import category_legend_handles, category_palette
 from .diagram_style import create_layout, draw_response_frame
+from .facies import draw_facies_regions, facies_legend, response_facies_classes
 from .facies_view import attach_facies_view
 from .geometry import response_to_diamond
 from .style import apply_fontfamily, marker_style, resolve_style
@@ -99,7 +100,6 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
     changes the matrix shown in one panel.
     """
     from .architectures import validate_matrix
-    from .plotting import draw_facies_regions, facies_legend, response_facies_classes
     style = resolve_style(style)
     report = validate_matrix(data, config)
     source = data.to_dict(orient="records") if hasattr(data, "columns") else list(data)

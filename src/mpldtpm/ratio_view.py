@@ -14,10 +14,9 @@ from .geometry import response_to_diamond
 PANELS = ("A", "B")
 
 
-def ratio_label_text(specs, override=(None, None), name_of=None):
+def ratio_label_text(specs, override=(None, None)):
     """Return the two axis titles; explicit style overrides win."""
-    name_of = name_of or (lambda spec: spec.name.replace("_", " "))
-    first, second, third = (name_of(spec) for spec in specs)
+    first, second, third = (spec.display_name for spec in specs)
     default = (f"{first} / group total (%)", f"{second} / ({second} + {third}) (%)")
     return tuple(default[i] if override[i] is None else override[i] for i in (0, 1))
 

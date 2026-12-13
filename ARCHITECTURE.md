@@ -14,18 +14,24 @@ This document describes the current local implementation. The input panels (tria
 | `diagram_style.py` | Build the Matplotlib panels and draw frames, scales, grids, labels, and fills. | Style and configuration to Matplotlib artists. |
 | `density.py` | For DTPM and TRPM, assign observations to affine cells and classify occupied-cell counts using a shared scale. | Panel coordinates to a patch collection and frequency summary. |
 | `categories.py` | Assign deterministic category colors and build the category legend. | Record categories and marker styles to color maps and legend artists. |
+| `points.py` | Draw the records of a panel one by one or as a batch, keeping order, area, color and ID. | Display rows and marker settings to artists and `PointBatch` objects. |
+| `interaction.py` | Mark a clicked record in all panels and show its values. | A figure and its records to an mplcursors cursor. |
+| `facies.py` | Classify supplied responses and draw facies regions, boundaries and legend. | Rows and rules to classes by ID and artists. |
+| `target_view.py` | Draw a response target and outline its records. | Two intervals to artists and `fig.dtpm_target`. |
 | `plotting.py` | Join validation, display coordinates, drawing, facies, density, and record-ID linkage. | Data/configuration/style to `(fig, axes)`. |
 | `architectures.py` | Encode/decode TRPM ratios, validate and build joint matrices, derive EO six-class summaries, find hidden pairs. No drawing. | Records to arrays and dictionaries by ID. |
 | `ratio_view.py` | TRPM positions, linear focus and rhombus frame, used by the DTPM drawing path in `plotting.py`. | Validated rows to display rows and frames. |
+| `companions.py` | Write the coordinate, facies, target, density, matrix and probability files of a figure. | A figure and its records to CSV and JSON. |
 | `export.py` | Write repeatable PNG, SVG and PDF files; close figures after an error. | Figure and path to file. |
 | `magnitude.py` | Marker area for the group sum and the legend of records without a position. | Validated rows and style to area factors and legends. |
 | `matrix_view.py` | CMFM figure: matrices linked to the response diamond through shared style, facies and legend helpers. | Matrix records to `(fig, axes)`. |
 | `modes.py` | Enforce the opt-in G/P/H semantics; H colors supported response markers with a supplied probability and stores the calibration declaration. | Two declared descriptors and optional probability/support columns to figure metadata and a display-only layer. |
 | `facies_view.py` | Highlight a selected facies in all panels and export matched-scale views. | A figure of any architecture to radio controls, figures, and an index JSON. |
 | `reference.py` | Add sourced reference markers using original-unit inputs and supplied responses. | Reference specifications to linked artists and audit metadata. |
-| `query.py` | Filter records in two supplied-response intervals. | Target YAML and validated rows to exact memberships. |
+| `query.py` | Filter records of any architecture in two supplied-response intervals. | Target YAML and validated rows to exact memberships. |
 | `style.py` | Merge and validate reproducible public visual settings. | Default and partial style to a resolved style. |
 | `profiles.py` | Resolve five protected presentation profiles from the bundled Demo baseline and verify their source hashes. | Profile name to fresh style and presentation copies. |
+| `proportional.py` | Place the panels and side scales of the proportional layout; shared by `demo_layout.py`, P02 and the case examples. | A plotted figure and a presentation to positioned axes and labels. |
 | `demo_layout.py` | Render the proportional default figure for arbitrary cases. | Data, configuration, profile and output directory to PNG/SVG/PDF, coordinates and manifest. |
 | `cli.py` | Expose Demo generation, validation, plotting, and target queries in the command line. | Files and options to English reports and exports. |
 | `benchmark.py` | Produce deterministic comparison diagnostics for research checks. | Configured cases to metrics and figures. |
@@ -34,7 +40,7 @@ This document describes the current local implementation. The input panels (tria
 
 `demo/` contains the 60-row synthetic CSV, 24 synthetic joint matrices, generator, configuration, illustrative facies and target JSON/YAML, and protected presentation sources. `p02/` retains the published observational example and its provenance as historical research material. `tests/` checks reversible encoding, geometry, styling, density, facies linkage, the CLI, and generated English Demo output. `examples/` contains older synthetic fixtures, a tutorial, and source-attributed research cases.
 
-The generic plotting defaults live in `style.py`. `demo/style.json` and `demo/presentation.json` define the protected proportional baseline; `profiles.py` applies distinct color and marker overrides to four alternative profiles. The `mpldtpm demo` gallery applies each profile to its main facies figure and uses the default profile for companion layers. The CLI `plot` route uses proportional geometry for compatible requests; options such as selection, facies, category grouping, explicit density on/off, custom style, or mpltern use the standard geometry. In that route a named profile still supplies colors and other style settings. `render_profile()` exposes proportional geometry with these layers through Python.
+The generic plotting defaults live in `style.py`. `demo/style.json` and `demo/presentation.json` define the protected proportional baseline; `profiles.py` applies distinct color and marker overrides to four alternative profiles. The `mpldtpm demo` gallery applies each profile to its main facies figure and uses the default profile for companion layers. The CLI `plot` route and `render_profile()` use the same proportional geometry with every layer; `--layout standard` and mpltern use the generic geometry, where a named profile supplies only style settings.
 
 The modules use Python standard-library code, NumPy, Matplotlib, and PyYAML. Optional execution paths currently use mpltern (native ternary axes) and mplcursors (interactive point picking). P02 reads CSV through Python's standard library. SciPy, scikit-learn, and pandas are not runtime dependencies of the package. No D-Piper module is imported or bundled. The public name `piper_cell_collection` and CLI choice `piper` are compatibility identifiers for the local affine-cell implementation.
 

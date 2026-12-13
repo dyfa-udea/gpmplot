@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0.dev0 — batched markers, drawn targets, one command-line presentation, 2026-12-13
+
+- Draw more than 200 unselected records per panel as one collection. Exporting 5000 synthetic records took 0.6 s instead of 17.8 s on the development computer. `markers.batch_threshold` sets the limit.
+- The command line keeps the proportional Demo presentation with selection, facies, groups, density, modes, panel gap and `--style`. Before, those options changed to the generic layout, which remains available with `--layout standard`.
+- `plot`, `render_profile` and `--target` draw a response target and outline its records. `query_target` and `query-target` accept CMFM.
+- Inputs accept an optional `label`; add `with_labels` and `--labels`. The names of one research case no longer live in the library; they are in `examples/cases/labels.json`.
+- Split the drawing code into `points.py`, `interaction.py`, `facies.py`, `target_view.py`, `companions.py` and `proportional.py`. `p02/figure.py` has a `main()` function and no longer runs when imported.
+- `density_summary.json` has the same fields from Python and the command line; `occupied_cells` is now `occupied_cells_three_panels`.
+- All earlier Demo images and coordinates are byte-identical. The gallery adds `target/` and `target_cmfm/`.
+
 ## 0.5.0.dev0 — corrections from the code review, 2026-12-13
 
 - Density cells and their clip now stretch with the response diamond and the TRPM rhombi in the proportional layout; they no longer appear separated or cut.

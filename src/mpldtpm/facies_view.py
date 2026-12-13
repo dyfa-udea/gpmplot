@@ -17,6 +17,7 @@ def attach_facies_view(fig):
         raise ValueError("Facies view requires response_facies")
     settings = fig.dtpm_style["facies_view"]
     points = fig.dtpm_artists["points"]
+    batches = fig.dtpm_artists.get("batches", ())
     original = {artist: (artist.get_alpha(), artist.get_zorder()) for artist in points}
     selector = [None]
     syncing = [False]
@@ -36,6 +37,10 @@ def attach_facies_view(fig):
             else:
                 artist.set_alpha(alpha * settings["dim_alpha_factor"])
                 artist.set_zorder(settings["inactive_zorder"])
+        active = None if label is None else {
+            record_id for record_id, assigned in facies["by_id"].items() if assigned == label}
+        for batch in batches:
+            batch.focus(active, settings)
         fig.dtpm_active_facies = label
         widget = selector[0]
         if widget is not None and not syncing[0]:

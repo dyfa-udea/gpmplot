@@ -17,6 +17,12 @@ class VariableSpec:
     unit: str
     transform: Literal["identity", "minmax"]
     bounds: tuple[float, float] | None = None
+    label: str | None = None
+
+    @property
+    def display_name(self) -> str:
+        """Return the reader-facing name: the label, or the column without underscores."""
+        return self.label or self.name.replace("_", " ")
 
     def __post_init__(self) -> None:
         """Reject incomplete units or inconsistent transform bounds."""

@@ -11,7 +11,7 @@ from .api import encode, decode
 from .geometry import diamond_to_response, response_to_diamond, ternary_to_xy, xy_to_ternary
 from .plotting import plot, scatter
 from .query import load_target, query_target
-from .schema import Config, ResponseSpec, load_config
+from .schema import Config, ResponseSpec, load_config, with_labels
 from .validation import export_coordinates, read_csv, validate
 from .style import DEFAULT_STYLE, resolve_style
 from .diagram_style import add_bottom_texts, add_top_texts, annotate_side
@@ -35,7 +35,7 @@ __all__ = [
     "xy_to_ternary",
     "response_to_diamond",
     "diamond_to_response",
-    "Config", "ResponseSpec", "load_config", "validate", "plot", "scatter",
+    "Config", "ResponseSpec", "load_config", "with_labels", "validate", "plot", "scatter",
     "read_csv", "export_coordinates", "load_target", "query_target",
     "DEFAULT_STYLE", "resolve_style",
     "annotate_side",

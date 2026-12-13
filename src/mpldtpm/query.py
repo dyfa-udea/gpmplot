@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from .schema import Config
+from .architectures import MatrixConfig, validate_matrix
 from .validation import validate
 
 
@@ -22,10 +22,34 @@ def load_target(path: str | Path) -> tuple[tuple[float, float], tuple[float, flo
         raise ValueError("Target YAML requires responses: [[lower, upper], [lower, upper]]") from exc
 
 
-def query_target(data, config: Config, target, *, include_above_bound=False) -> dict:
-    """Inclusive target membership; no optimization or statistical inference."""
+def _matrix_rows(data, config):
+    """Return CMFM responses in the row form used by the target filter."""
+    report = validate_matrix(data, config)
+    rows = []
+    for record_id, matrix, response in zip(report["ids"], report["matrices"],
+                                           report["responses"]):
+        row = {"record_id": record_id, "matrix_total": float(matrix.sum())}
+        for number, (spec, value) in enumerate(zip(config.responses, response), 1):
+            row.update({f"response_{number}_name": spec.column,
+                        f"response_{number}_value": float(value),
+                        f"response_{number}_unit": spec.unit})
+        rows.append(row)
+    return rows
+
+
+def query_target(data, config, target, *, include_above_bound=False) -> dict:
+    """Inclusive target membership; no optimization or statistical inference.
+
+    ``config`` is a ``Config`` (DTPM and TRPM) or a ``MatrixConfig`` (CMFM).
+    """
     if len(target) != 2 or any(len(pair) != 2 or not np.isfinite(pair).all() or pair[1] < pair[0] for pair in target):
         raise ValueError("Target requires two ordered closed intervals")
+    if isinstance(config, MatrixConfig):
+        rows = _matrix_rows(data, config)
+        matched = [row for row in rows if all(
+            lo <= row[f"response_{j+1}_value"] <= hi for j, (lo, hi) in enumerate(target))]
+        return {"target": target, "n_records": len(rows), "n_above_upper_excluded": 0,
+                "n_matches": len(matched), "rows": matched}
     report = validate(data, config)
     matched = []
     for row in report["rows"]:

@@ -63,6 +63,13 @@ def decorate_mode(fig, mode, hybrid, by_id):
         artist.set_facecolor(cmap(info["probability"]) if info["supported"]
                              else settings["hybrid_unsupported_color"])
         colored += 1
+    for batch in fig.dtpm_artists.get("batches", ()):
+        if batch.axes is response_ax:
+            batch.recolor({record_id: (cmap(by_id[record_id]["probability"])
+                                       if by_id[record_id]["supported"]
+                                       else settings["hybrid_unsupported_color"])
+                           for record_id in batch.ids})
+            colored += len(batch.ids)
     if colored != len(by_id):
         raise ValueError("H-mode response markers do not match the supplied IDs")
     if settings["hybrid_colorbar_visible"]:

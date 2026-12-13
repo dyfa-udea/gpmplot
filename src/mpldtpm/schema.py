@@ -1,6 +1,8 @@
 """Validated portable configuration for supplied-response DTPM figures."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+import json
+from collections.abc import Mapping
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +19,11 @@ class ResponseSpec:
     bounds: tuple[float, float]
     kind: str
     label: str | None = None
+
+    @property
+    def display_name(self) -> str:
+        """Return the reader-facing name: the label, or the column without underscores."""
+        return self.label or self.column.replace("_", " ")
 
 
 @dataclass(frozen=True)
@@ -38,8 +45,36 @@ class Config:
         return np.array([r.bounds for r in self.responses], dtype=float)
 
 
+def with_labels(config, labels):
+    """Return a copy of a configuration with other names shown to the reader.
+
+    ``labels`` maps column names to text, or is the path of a JSON file with that
+    mapping. Columns, units and limits stay unchanged. Unknown columns are rejected.
+    """
+    if isinstance(labels, (str, Path)):
+        labels = json.loads(Path(labels).read_text(encoding="utf-8"))
+    if (not isinstance(labels, Mapping) or
+            any(not isinstance(text, str) or not text.strip() for text in labels.values())):
+        raise ValueError("labels must map column names to nonempty text")
+    inputs = getattr(config, "input_specs", ())
+    unknown = set(labels) - {spec.name for spec in inputs} - {
+        spec.column for spec in config.responses}
+    if unknown:
+        raise ValueError(f"labels name unknown columns: {sorted(unknown)}")
+    changes = {"responses": tuple(replace(spec, label=labels.get(spec.column, spec.label))
+                                  for spec in config.responses)}
+    if inputs:
+        changes["groups"] = tuple(tuple(
+            replace(spec, label=labels.get(spec.name, spec.label)) for spec in group)
+            for group in config.groups)
+    return replace(config, **changes)
+
+
 def load_config(path: str | Path) -> Config:
-    """Read YAML, rejecting missing or ambiguous six-input/two-output contracts."""
+    """Read YAML, rejecting missing or ambiguous six-input/two-output contracts.
+
+    Each input and response may carry an optional ``label`` for the figure.
+    """
     with Path(path).open(encoding="utf-8") as handle:
         raw = yaml.safe_load(handle)
     if not isinstance(raw, dict):
@@ -53,7 +88,8 @@ def load_config(path: str | Path) -> Config:
         if set(groups_raw) != {"A", "B"} or len(groups_raw["A"]) != 3 or len(groups_raw["B"]) != 3:
             raise ValueError("groups must contain A and B, each with exactly three variables")
         groups = tuple(tuple(VariableSpec(item["column"], item["unit"], item["transform"],
-                                          tuple(item["bounds"]) if "bounds" in item else None)
+                                          tuple(item["bounds"]) if "bounds" in item else None,
+                                          item.get("label"))
                              for item in groups_raw[key]) for key in ("A", "B"))
         if len(responses_raw) != 2:
             raise ValueError("Exactly two responses are required")

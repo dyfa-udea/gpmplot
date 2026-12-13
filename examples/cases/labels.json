@@ -1,0 +1,12 @@
+{
+  "MAQUI": {
+    "methanol_pct": "Methanol",
+    "solvent_mL_per_0p5g": "Solvent volume",
+    "temperature_C": "Temperature",
+    "amplitude_pct": "Amplitude",
+    "cycle_s": "Cycle",
+    "anthocyanins_mg_g_pred": "Anthocyanins",
+    "phenolics_mg_g_pred": "Phenolics"
+  },
+  "P06": {}
+}

@@ -29,9 +29,27 @@
 | **`magnitude.empty_label`** | `null` | Own text for records without a position; `null` builds it. |
 | **`magnitude.empty_id_limit`** | `3` | Largest number of IDs listed; above it, only the count is shown. |
 
+## Target, batched markers, and names (all architectures)
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| **`target.visible`** | `true` | Draw the region and the outlines when a target is supplied. The count is stored in either case. |
+| **`target.color`** | `#b3261e` | Color of the region and of the outlines. |
+| **`target.fill_alpha`** | `.10` | Opacity of the region fill, 0–1. |
+| **`target.linewidth`**, **`target.linestyle`** | `1.6`, `--` | Border of the region, points. |
+| **`target.zorder`** | `3.5` | Drawing order of the region; markers use 4 and 5. |
+| **`target.members_visible`** | `true` | Outline the records inside the target in every panel. Records shown only as density cells have no outline. |
+| **`target.member_linewidth`**, **`target.member_zorder`** | `1.2`, `5.5` | Width in points and drawing order of those outlines. |
+| **`target.legend_visible`**, **`target.legend_label`** | `true`, `Target` | Show the legend and its text; the number of records is added. |
+| **`target.legend_size`** | `7` | Legend text size in points. |
+| **`target.legend_location`**, **`target.legend_position`** | `center right`, `[-.42, .64]` | Anchor name and position, in panel units before the proportional stretch. |
+| **`markers.batch_threshold`** | `200` | Largest number of unselected records per panel drawn as separate artists; above it they share one collection. `0` always batches and `null` never does. DTPM and TRPM. |
+
+Names are not style: use `label` in the YAML configuration, `with_labels(config, mapping)`, or `--labels`.
+
 # TRPM and CMFM parameters
 
-TRPM also uses `magnitude`. TRPM and CMFM inherit the DTPM style blocks `canvas`, `frame`, `text`, `markers`, `density`, `legend`, `facies`, `facies_view`, `reference_marker`, `side_axes`, `top_texts`, `bottom_texts`, `modes` and `export`. The keys below exist only because DTPM has no equivalent. None of them changes source values.
+TRPM also uses `magnitude`. TRPM and CMFM inherit the DTPM style blocks `canvas`, `frame`, `text`, `markers`, `density`, `target`, `legend`, `facies`, `facies_view`, `reference_marker`, `side_axes`, `top_texts`, `bottom_texts`, `modes` and `export`. The keys below exist only because DTPM has no equivalent. None of them changes source values.
 
 Set them through `plot(..., style={"architectures": {...}})`, `render_profile(..., style_overrides={"architectures": {...}})`, or a JSON file passed with `--style`. Unknown keys and invalid values are rejected.
 

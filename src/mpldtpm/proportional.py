@@ -1,0 +1,163 @@
+"""Geometry and side labels of the proportional layout, shared by every case.
+
+The proportional layout is the Demo presentation: a tall response diamond, two
+lower panels beside it and the scales written outside the panels.
+"""
+
+import numpy as np
+from matplotlib.collections import PathCollection
+from matplotlib.patches import Polygon
+
+from .diagram_style import (DIAMOND, TRI, annotate_side, set_panel_gap, ternary_axis_title,
+                            ternary_tick_text, triangle_display_transform)
+from .ratio_view import ratio_label_text
+
+
+def stretch_rhombus(ax, stretch, ylim):
+    """Turn a rotated square into the tall Demo rhombus without moving data in x.
+
+    Density cells are areas in panel units, so their shape and clip stretch with
+    the frame. Record markers keep their own shape and only change position.
+    """
+    for line in ax.lines:
+        x, y = line.get_data()
+        line.set_data(x, np.asarray(y) * stretch)
+    for patch in ax.patches:
+        patch.set_xy(np.asarray(patch.get_xy()) * [1, stretch])
+    for collection in ax.collections:
+        collection.set_offsets(np.asarray(collection.get_offsets()).reshape(-1, 2) * [1, stretch])
+        if not isinstance(collection, PathCollection):
+            for path in collection.get_paths():
+                path.vertices = np.asarray(path.vertices) * [1, stretch]
+            if collection.get_clip_path() is not None:
+                collection.set_clip_path(Polygon(DIAMOND * [1, stretch], closed=True,
+                                                 transform=ax.transData))
+    for label in ax.texts:
+        label.set_visible(False)
+    ax.set_ylim(*ylim)
+
+
+def _stretch_legend(fig, ax, panel, stretch):
+    """Keep the intensity legend beside a rhombus after its vertical stretch."""
+    legend = fig.dtpm_artists["magnitude_legends"].get(panel)
+    if legend is not None:
+        x, y = fig.dtpm_style["magnitude"]["ratio_legend_positions"][panel]
+        legend.set_bbox_to_anchor((x, y * stretch), transform=triangle_display_transform(ax))
+
+
+def place_response(diamond, presentation):
+    """Stretch the response diamond and move it to its position."""
+    stretch = presentation["diamond_stretch"]
+    stretch_rhombus(diamond, stretch, presentation["diamond_ylim"])
+    target = diamond.figure.dtpm_artists.get("target")
+    if target is not None and target["legend"] is not None:
+        x, y = diamond.figure.dtpm_style["target"]["legend_position"]
+        target["legend"].set_bbox_to_anchor((x, y * stretch), transform=diamond.transData)
+    diamond.set_position(presentation["diamond_position"])
+
+
+def place_panels(fig, axes, presentation):
+    """Arrange the two lower DTPM or TRPM panels and remove their inner labels."""
+    if fig.dtpm_architecture == "trpm":
+        for panel, ax in zip("AB", axes[:2]):
+            stretch_rhombus(ax, presentation["diamond_stretch"], presentation["diamond_ylim"])
+            _stretch_legend(fig, ax, panel, presentation["diamond_stretch"])
+    set_panel_gap(fig, axes, presentation["panel_gap"])
+    for ax in axes[:2]:
+        for label in ax.texts:
+            label.set_visible(False)
+        if ax.name == "ternary":
+            # The scales go outside the panels; keep only the native mpltern grid.
+            ax.set_title("")
+            ax.set_tlabel("")
+            ax.set_llabel("")
+            ax.set_rlabel("")
+            for native_axis in (ax.taxis, ax.laxis, ax.raxis):
+                native_axis.set_tick_params(label1On=False, label2On=False)
+    for ax in axes:
+        box = ax.get_position()
+        ax.set_position([box.x0, box.y0 + presentation["panel_shift_y"], box.width, box.height])
+
+
+def show_selected_ids(fig, axes, stretch):
+    """Show the IDs of highlighted records at their positions after the stretch."""
+    rhombi = axes if fig.dtpm_architecture == "trpm" else axes[2:]
+    for label in fig.dtpm_artists["id_labels"]:
+        if label.axes in rhombi:
+            label.xy = (label.xy[0], label.xy[1] * stretch)
+        label.set_visible(True)
+
+
+def tick_percents(style):
+    """Return the ternary percentages at the configured tick positions."""
+    return [100 * (1 - fraction) for fraction in style["side_axes"]["tick_fractions"]]
+
+
+def label_triangles(fig, axes, config, style, *, names=None):
+    """Write scales and titles beside both triangles; return the two lower titles.
+
+    ``names`` replaces the display names, three per panel.
+    """
+    bottom_titles = []
+    for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
+        fitted = fig.dtpm_axis_scale["AB"[panel]]
+        for edge, spec in enumerate(specs):
+            inner = (panel == 0 and edge == 1) or (panel == 1 and edge == 2)
+            title = ternary_axis_title(spec, specs, style, fitted=fitted,
+                                       name=names[panel][edge] if names else None)
+            artists = annotate_side(
+                fig, ax, TRI[edge], TRI[(edge + 1) % 3], title,
+                ternary_tick_text(fitted, edge, tick_percents(style), style),
+                center=(.5, .29), inward=False, style=style,
+                tick_offset_px=style["side_axes"]["inner_tick_offset_px"] if inner else None)
+            if style["frame"]["vertex_units_visible"]:
+                for tick in artists[:-1]:
+                    tick.set_visible(False)
+            if edge == 0:
+                bottom_titles.append(artists[-1])
+    return bottom_titles
+
+
+def label_ratios(fig, axes, config, style):
+    """Write scales and titles beside both TRPM rhombi; return their titles."""
+    titles_made = []
+    for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
+        corners = np.asarray(ax.patches[0].get_xy())[:4]
+        limits = fig.dtpm_axis_scale["AB"[panel]]["bounds"]
+        titles = ratio_label_text(specs, style["architectures"]["ratio_labels"]["AB"[panel]])
+        for axis, corner in ((0, 1), (1, 3)):
+            low, high = limits[axis]
+            artists = annotate_side(
+                fig, ax, corners[0], corners[corner], titles[axis],
+                tuple(f"{100 * (low + (high - low) * f):.3g}"
+                      for f in style["side_axes"]["tick_fractions"]),
+                center=(0, 0), style=style)
+            titles_made.append(artists[-1])
+    return titles_made
+
+
+def label_responses(fig, diamond, config, style, *, titles=None):
+    """Write both response scales beside the diamond and return its corners.
+
+    ``titles`` replaces the default names, in response order.
+    """
+    corners = np.asarray(diamond.patches[0].get_xy())[:4]
+    bounds = np.asarray(fig.dtpm_axis_scale["R"]["bounds"])
+    titles = titles or [f"{spec.display_name} ({spec.unit})" for spec in config.responses]
+    fractions = style["side_axes"]["tick_fractions"]
+    for start, end, index, ascending in ((1, 2, 1, True), (2, 3, 0, False)):
+        low, high = bounds[index]
+        along = fractions if ascending else [1 - f for f in fractions]
+        annotate_side(fig, diamond, corners[start], corners[end], titles[index],
+                      tuple(f"{low + (high - low) * f:.3g}" for f in along),
+                      center=(0, 0), style=style)
+    return corners
+
+
+def ternary_note(style):
+    """Explain the two kinds of ternary percentage used by the figure."""
+    if style["ternary_scale"]["autoscale_method"] == "affine_closure":
+        return "Both triangles: stretched display % of transformed inputs; original values and units by ID."
+    scale = style["ternary_scale"]
+    return (f"{scale['share_label']}: actual share. {scale['transformed_label']}: share of the inputs "
+            "after scaling each one 0–1 between its limits. Original values and units by ID.")
