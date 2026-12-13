@@ -4,14 +4,24 @@ from collections.abc import Mapping
 import itertools
 
 import numpy as np
+from matplotlib.colors import to_hex, to_rgb
 from matplotlib.lines import Line2D
 from matplotlib.patches import Polygon
 
 from .geometry import response_to_diamond
 
 
+def _lightened(color, mix):
+    """Blend a color with white; 0 keeps it and 1 gives white."""
+    return to_hex((1 - mix) * np.asarray(to_rgb(color)) + mix)
+
+
 def response_facies_classes(rows, config, specification, style):
-    """Classify supplied response values; ties belong to the lower interval."""
+    """Classify supplied response values; ties belong to the lower interval.
+
+    A rule may declare ``transition``, a half-width in the response unit. Records
+    that close to one of its thresholds keep their class and get a lighter color.
+    """
     if not isinstance(specification, Mapping):
         raise ValueError("response_facies must be a mapping")
     if "axes" in specification:
@@ -25,7 +35,7 @@ def response_facies_classes(rows, config, specification, style):
     resolved = []
     for rule in rules:
         required = {"response", "kind", "thresholds", "labels"}
-        optional = {"class_count", "source", "uncertainty", "value_origin"}
+        optional = {"class_count", "source", "uncertainty", "value_origin", "transition"}
         if not isinstance(rule, Mapping) or not required <= set(rule) or set(rule) - required - optional:
             raise ValueError("response_facies requires response, kind, thresholds and labels")
         response = next((item for item in config.responses
@@ -50,6 +60,11 @@ def response_facies_classes(rows, config, specification, style):
         if "class_count" in rule and (type(rule["class_count"]) is not int or
                                       rule["class_count"] != len(labels)):
             raise ValueError("response_facies.class_count must equal thresholds + 1")
+        width = rule.get("transition")
+        if width is not None and (isinstance(width, bool) or not isinstance(width, (int, float)) or
+                                  not np.isfinite(width) or width <= 0):
+            raise ValueError("response_facies.transition must be a positive half-width "
+                             "in the response unit")
         for field in ("source", "value_origin"):
             if field in rule and (not isinstance(rule[field], str) or not rule[field]):
                 raise ValueError(f"response_facies.{field} must be a nonempty string")
@@ -70,6 +85,16 @@ def response_facies_classes(rows, config, specification, style):
     color_by_id = {record_id: colors[labels.index(label)]
                    for record_id, label in by_id.items()}
     counts = {label: list(by_id.values()).count(label) for label in labels}
+    widths = [rule.get("transition") for _, _, _, rule in resolved]
+    near = {}
+    if any(width is not None for width in widths):
+        near = {str(row[config.id]): any(
+            width is not None and len(thresholds) and
+            np.abs(thresholds - float(row[response.column])).min() <= width
+            for (response, thresholds, _, _), width in zip(resolved, widths)) for row in rows}
+        mix = style["facies"]["transition_mix"]
+        color_by_id = {record_id: _lightened(color, mix) if near[record_id] else color
+                       for record_id, color in color_by_id.items()}
     intervals = []
     for response, thresholds, axis_labels, _ in resolved:
         edges = [None, *thresholds.tolist(), None]
@@ -89,7 +114,15 @@ def response_facies_classes(rows, config, specification, style):
                                 float(row[response.column]) for row in member_rows]))
                                               if member_rows else None)
                             for response, _, _, _ in resolved}})
-    return {"axes": [{"response": response.column, "kind": response.kind,
+    # These keys appear only when a rule declares a transition.
+    transition = {} if not near else {
+        "transition_half_widths": {response.column: width for (response, _, _, _), width
+                                   in zip(resolved, widths)},
+        "transition_by_id": near, "transition_count": sum(near.values()),
+        "transition_counts": {label: sum(near[record_id] for record_id, assigned in by_id.items()
+                                         if assigned == label) for label in labels}}
+    return {**transition,
+            "axes": [{"response": response.column, "kind": response.kind,
                       "unit": response.unit, "thresholds": thresholds.tolist(),
                       "class_count": len(axis_labels), "labels": list(axis_labels),
                       "source": rule.get("source"),
@@ -179,6 +212,14 @@ def facies_legend(fig, facies, response_mark, style):
                           markeredgewidth=response_mark["linewidth"],
                           label=f"{label} (n={facies['counts'][label]})")
                    for label, color in zip(facies["labels"], facies["colors"])]
+        if "transition_count" in facies and style["facies"]["transition_legend"]:
+            light = _lightened(style["frame"]["muted"], style["facies"]["transition_mix"])
+            handles.append(Line2D([], [], marker=response_mark["marker"], linestyle="None",
+                                  markersize=legend["marker_size"], markerfacecolor=light,
+                                  markeredgecolor=response_mark["edgecolor"],
+                                  markeredgewidth=response_mark["linewidth"],
+                                  label=f"{style['facies']['transition_label']} "
+                                        f"(n={facies['transition_count']})"))
         fig.legend(handles=handles, loc=legend["location"],
                    bbox_to_anchor=legend["anchor"], frameon=legend["frame"],
                    fontsize=legend["font_size"],

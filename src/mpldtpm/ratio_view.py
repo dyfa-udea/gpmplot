@@ -14,10 +14,12 @@ from .geometry import response_to_diamond
 PANELS = ("A", "B")
 
 
-def ratio_label_text(specs, override=(None, None)):
-    """Return the two axis titles; explicit style overrides win."""
+def ratio_label_text(specs, override=(None, None), form="formula"):
+    """Return the two axis titles as formulas or questions; explicit overrides win."""
     first, second, third = (spec.display_name for spec in specs)
-    default = (f"{first} / group total (%)", f"{second} / ({second} + {third}) (%)")
+    default = ((f"1. How much {first}? (%)", f"2. Of the rest, {second}? (%)")
+               if form == "question" else
+               (f"{first} / group total (%)", f"{second} / ({second} + {third}) (%)"))
     return tuple(default[i] if override[i] is None else override[i] for i in (0, 1))
 
 
@@ -110,7 +112,8 @@ def draw_ratio_frame(ax, specs, title, bounds, *, fill, style, fill_index):
                         color=frame["muted"], fontsize=text["tick_size"],
                         ha="left" if axis == 0 else "right", va="center")
     if ratio["ratio_labels_visible"]:
-        labels = ratio_label_text(specs, ratio["ratio_labels"][PANELS[fill_index]])
+        labels = ratio_label_text(specs, ratio["ratio_labels"][PANELS[fill_index]],
+                                  ratio["ratio_label_form"])
         offset = ratio["ratio_label_offset"]
         for axis, sign in ((0, 1), (1, -1)):
             middle = response_to_diamond(np.array([.5, 0.] if axis == 0 else [0., .5]), unit)

@@ -20,6 +20,8 @@ This document describes the current local implementation. The input panels (tria
 | `target_view.py` | Draw a response target and outline its records. | Two intervals to artists and `fig.dtpm_target`. |
 | `plotting.py` | Join validation, display coordinates, drawing, facies, density, and record-ID linkage. | Data/configuration/style to `(fig, axes)`. |
 | `architectures.py` | Encode/decode TRPM ratios, validate and build joint matrices, derive EO six-class summaries, find hidden pairs. No drawing. | Records to arrays and dictionaries by ID. |
+| `crossing.py` | Compute what the totals of a joint matrix hide: crossing index, expected cells, possible ranges, grouped matrices and their six totals. No drawing. | Matrices to arrays, records and configurations. |
+| `layers.py` | Check and draw the optional crossing, third-ratio, outcome and path layers over a finished figure. | Layer requests to artists and `fig.dtpm_layers`. |
 | `ratio_view.py` | TRPM positions, linear focus and rhombus frame, used by the DTPM drawing path in `plotting.py`. | Validated rows to display rows and frames. |
 | `companions.py` | Write the coordinate, facies, target, density, matrix and probability files of a figure. | A figure and its records to CSV and JSON. |
 | `export.py` | Write repeatable PNG, SVG and PDF files; close figures after an error. | Figure and path to file. |
@@ -57,6 +59,8 @@ The software remains GPL-3.0-only while its historical provenance is reviewed; s
 - Every valid observation belongs to exactly one density cell per visible panel. The sum of cell counts equals the number of displayed observations for that panel.
 - A facies changes point color or opacity by ID, not a response value or panel position.
 - TRPM retains both group magnitudes and explicit undefined-ratio flags; the display sentinel at `u=1` does not represent an observed `v`.
+- A cell never leaves the range given by its totals; the crossing index is 0 when rows and columns combine in proportion. Both are computed from supplied cells and are never used to fill a missing one.
+- Optional layers change marker area, color or annotations, not positions, classes or counts.
 - CMFM displays measured or traceably supplied joint cells; equal marginals or six-class aggregates do not imply equal matrices.
 - Mode G shows input descriptors, and mode H shows supplied per-record probabilities only. Neither mode infers antimicrobial activity or a continuous probability surface.
 

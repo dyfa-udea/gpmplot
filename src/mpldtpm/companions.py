@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .crossing import describe_crossing
 from .validation import export_coordinates, validate
 
 
@@ -47,6 +48,13 @@ def export_companions(fig, rows, config, output, *, density_geometry="hex", dens
         export_architecture_records(fig, rows, config, output)
     if fig.dtpm_facies is not None:
         _write(output / "facies_by_id.json", fig.dtpm_facies)
+    if getattr(fig, "dtpm_layers", None):
+        _write(output / "layers.json", fig.dtpm_layers)
+    if fig.dtpm_architecture == "cmfm" and any(
+            fig.dtpm_style["crossing"][key] for key in ("marks_visible", "bounds_visible")):
+        _write(output / "crossing_by_id.json", {
+            rid: {key: np.asarray(value).tolist() for key, value in describe_crossing(m).items()}
+            for rid, m in fig.dtpm_matrices.items()})
     if getattr(fig, "dtpm_target", None) is not None:
         _write(output / "target_by_id.json", fig.dtpm_target)
     if getattr(fig, "dtpm_mode", "P") == "H":

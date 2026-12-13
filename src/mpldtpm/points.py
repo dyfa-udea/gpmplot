@@ -97,7 +97,8 @@ def draw_records(ax, rows, keys, mark, *, selected, color_of, scale, batch_thres
     color_of : callable
         Record ID to fill color.
     scale : tuple or None
-        (magnitude column, upper value) when marker area shows the group sum.
+        (column, upper value[, style block]) when marker area shows a quantity;
+        the block holds its ``area_range`` and defaults to ``magnitude``.
     batch_threshold : int or None
         Largest number of unselected records drawn one by one; None never batches.
     undefined_key : str
@@ -107,7 +108,7 @@ def draw_records(ax, rows, keys, mark, *, selected, color_of, scale, batch_thres
 
     def factor(row):
         """Return the marker-area multiplier of one record."""
-        return area_factor(row[scale[0]], scale[1], style) if scale else 1
+        return area_factor(row[scale[0]], scale[1], style, *scale[2:]) if scale else 1
 
     points, batches = {}, []
     undefined = {row["record_id"] for row in rows if undefined_key and row[undefined_key]}

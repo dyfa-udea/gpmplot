@@ -124,7 +124,8 @@ def label_ratios(fig, axes, config, style):
     for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
         corners = np.asarray(ax.patches[0].get_xy())[:4]
         limits = fig.dtpm_axis_scale["AB"[panel]]["bounds"]
-        titles = ratio_label_text(specs, style["architectures"]["ratio_labels"]["AB"[panel]])
+        titles = ratio_label_text(specs, style["architectures"]["ratio_labels"]["AB"[panel]],
+                                  style["architectures"]["ratio_label_form"])
         for axis, corner in ((0, 1), (1, 3)):
             low, high = limits[axis]
             artists = annotate_side(

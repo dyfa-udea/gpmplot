@@ -1,0 +1,355 @@
+"""Optional information layers drawn over a finished DTPM, TRPM or CMFM figure.
+
+crossing     marker area in the response diamond: what the totals hide
+third_ratio  marker color in one TRPM rhombus: a further conditional ratio
+outcome      count of a recorded result inside each facies region
+paths        arrows between records in a declared order
+
+``prepare_layers`` checks every request before anything is drawn. ``draw_layers``
+adds the artists and stores the numbers in ``fig.dtpm_layers``. Positions of
+records never change.
+"""
+
+from collections.abc import Mapping
+
+import matplotlib as mpl
+import numpy as np
+from matplotlib.lines import Line2D
+
+from .crossing import crossing_index
+from .diagram_style import triangle_display_transform
+from .geometry import response_to_diamond
+from .magnitude import area_factor
+from .points import record_positions
+from .style import marker_style
+
+
+_Z95 = 1.959963984540054  # Normal quantile of the two-sided 95 % interval.
+
+
+def _blank(value):
+    """Recognize an unreported table value."""
+    return value is None or (isinstance(value, float) and np.isnan(value)) or not str(value).strip()
+
+
+def _number(row, column, name):
+    """Read one finite number of a record and name the layer if it is missing."""
+    try:
+        value = float(row[column])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"{name} needs a number in column {column!r} of every record") from exc
+    if not np.isfinite(value):
+        raise ValueError(f"{name} needs finite values in column {column!r}")
+    return value
+
+
+def _check_keys(spec, required, optional, name):
+    """Require a mapping with the declared keys and no others."""
+    if not isinstance(spec, Mapping) or not required <= set(spec) or \
+            set(spec) - required - optional:
+        raise ValueError(f"{name} requires {sorted(required)}; optional: {sorted(optional)}")
+
+
+def _prepare_crossing(rows, config, crossing, architecture, style):
+    """Return the index by ID, from a column or from the cells of CMFM."""
+    if architecture == "cmfm":
+        if crossing is not True:
+            raise ValueError("CMFM computes crossing from its cells; use crossing=True")
+        by_id = {row[config.id]: float(crossing_index(row[config.matrix_field])) for row in rows}
+    else:
+        if not isinstance(crossing, str):
+            raise ValueError("crossing must name a column with the index of each record, "
+                             "such as the one written by margin_records")
+        by_id = {row[config.id]: _number(row, crossing, "crossing") for row in rows}
+        if any(not 0 <= value <= 1 for value in by_id.values()):
+            raise ValueError("crossing values must lie between 0 and 1")
+    upper = style["crossing"]["upper"]
+    return {"by_id": by_id, "upper": upper or max(by_id.values()) or 1.0}
+
+
+def _prepare_ratio(rows, config, spec, architecture):
+    """Return numerator / of by ID; None where the denominator is zero."""
+    if architecture != "trpm":
+        raise ValueError("third_ratio requires architecture='trpm'")
+    _check_keys(spec, {"panel", "numerator", "of"}, {"label"}, "third_ratio")
+    if spec["panel"] not in ("A", "B"):
+        raise ValueError("third_ratio.panel must be A or B")
+    by_id = {}
+    for row in rows:
+        part = _number(row, spec["numerator"], "third_ratio")
+        whole = _number(row, spec["of"], "third_ratio")
+        if part < 0 or part > whole + 1e-9 * max(1, abs(whole)):
+            raise ValueError("third_ratio requires 0 <= numerator <= of in every record: "
+                             f"{row[config.id]}")
+        by_id[row[config.id]] = min(part / whole, 1.0) if whole > 0 else None
+    return {"panel": spec["panel"], "numerator": spec["numerator"], "of": spec["of"],
+            "label": spec.get("label") or f"{spec['numerator']} / {spec['of']} (%)",
+            "by_id": by_id}
+
+
+def wilson_interval(successes, n):
+    """Return the 95 % Wilson interval of ``successes`` out of ``n``, or None when n is 0.
+
+    It treats records as independent. Records of one publication are not, so for
+    them the interval is too narrow.
+    """
+    if n == 0:
+        return None
+    p, z = successes / n, _Z95
+    center = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return [float(max(0, center - half)), float(min(1, center + half))]
+
+
+def _prepare_outcome(rows, config, spec, has_facies):
+    """Return the recorded result by ID; None where it was not reported."""
+    if not has_facies:
+        raise ValueError("outcome is counted by facies and requires response_facies")
+    _check_keys(spec, {"column", "positive"}, {"label", "unit"}, "outcome")
+    positive = spec["positive"] if isinstance(spec["positive"], (list, tuple)) else [spec["positive"]]
+    accepted = {str(value).strip() for value in positive}
+    if any(spec["column"] not in row for row in rows):
+        raise ValueError(f"outcome column is missing: {spec['column']}")
+    if "unit" in spec and any(_blank(row.get(spec["unit"])) for row in rows):
+        raise ValueError(f"outcome.unit needs a value in every record: {spec['unit']}")
+    by_id = {row[config.id]: None if _blank(row[spec["column"]]) else
+             str(row[spec["column"]]).strip() in accepted for row in rows}
+    if not any(by_id.values()):
+        raise ValueError("outcome.positive matches no record; check its spelling")
+    return {"column": spec["column"], "positive": sorted(accepted),
+            "label": spec.get("label") or ", ".join(sorted(accepted)), "by_id": by_id,
+            "unit": spec.get("unit"),
+            "unit_by_id": ({row[config.id]: str(row[spec["unit"]]).strip() for row in rows}
+                           if "unit" in spec else None)}
+
+
+def _prepare_paths(rows, config, paths):
+    """Return lists of IDs in order, given directly or by a group and an order column."""
+    known = [row[config.id] for row in rows]
+    label = None
+    if isinstance(paths, Mapping):
+        _check_keys(paths, {"group", "order"}, {"label"}, "paths")
+        label, found = paths.get("label"), {}
+        for row in rows:
+            if _blank(row.get(paths["group"])):
+                continue
+            found.setdefault(str(row[paths["group"]]).strip(), []).append(
+                (_number(row, paths["order"], "paths"), row[config.id]))
+        for name, steps in found.items():
+            if len({order for order, _ in steps}) != len(steps):
+                raise ValueError(f"paths.order repeats a value within group {name!r}")
+        lists = [[record_id for _, record_id in sorted(steps)]
+                 for steps in found.values() if len(steps) > 1]
+    else:
+        if isinstance(paths, str) or not all(isinstance(path, (list, tuple)) for path in paths):
+            raise ValueError("paths must be lists of IDs, or a mapping with group and order")
+        lists = [[str(item).strip() for item in path] for path in paths]
+    if not lists or any(len(path) < 2 for path in lists):
+        raise ValueError("every path needs at least two records")
+    unknown = sorted({item for path in lists for item in path} - set(known))
+    if unknown:
+        raise ValueError(f"Unknown path IDs: {unknown}")
+    return {"lists": lists, "label": label}
+
+
+def prepare_layers(rows, config, style, *, architecture, crossing=None, third_ratio=None,
+                   outcome=None, paths=None, density=None, has_facies=False):
+    """Validate the requested layers and return their values by record ID."""
+    if density and any(item is not None for item in (crossing, third_ratio, paths)):
+        raise ValueError("crossing, third_ratio and paths need individual markers; "
+                         "density must be off")
+    layers = {}
+    if crossing is not None and crossing is not False:
+        layers["crossing"] = _prepare_crossing(rows, config, crossing, architecture, style)
+    if third_ratio is not None:
+        layers["third_ratio"] = _prepare_ratio(rows, config, third_ratio, architecture)
+    if outcome is not None:
+        layers["outcome"] = _prepare_outcome(rows, config, outcome, has_facies)
+    if paths is not None:
+        layers["paths"] = _prepare_paths(rows, config, paths)
+    return layers
+
+
+def _draw_third_ratio(fig, axes, layer, style):
+    """Color the markers of one rhombus by the ratio and add its scale."""
+    settings = style["third_ratio"]
+    ax = axes["AB".index(layer["panel"])]
+    cmap = mpl.colormaps.get_cmap(settings["cmap"])
+    color = {record_id: settings["undefined_color"] if value is None else cmap(value)
+             for record_id, value in layer["by_id"].items()}
+    flags = fig.dtpm_coordinates
+    for artist, record_id in fig.dtpm_artists["points"].items():
+        if artist.axes is ax:
+            if flags[record_id][f"{layer['panel']}_v_undefined"]:
+                artist.set_edgecolor(color[record_id])  # Keep the open marker of TRPM.
+            else:
+                artist.set_facecolor(color[record_id])
+    for batch in fig.dtpm_artists["batches"]:
+        if batch.axes is ax:
+            batch.recolor(color)
+    if settings["colorbar_visible"]:
+        scale = mpl.cm.ScalarMappable(norm=mpl.colors.Normalize(0, 100), cmap=cmap)
+        # Placed in axes fractions, so it follows the panel in every layout.
+        bar = fig.colorbar(scale, cax=ax.inset_axes(settings["colorbar_positions"][layer["panel"]]))
+        if layer["panel"] == "A":
+            bar.ax.yaxis.set_ticks_position("left")
+            bar.ax.yaxis.set_label_position("left")
+        bar.set_label(layer["label"], fontsize=settings["label_size"], color=style["frame"]["ink"])
+        bar.ax.tick_params(labelsize=settings["tick_size"], length=2,
+                           labelcolor=style["frame"]["muted"])
+        bar.outline.set_edgecolor(style["frame"]["ink"])
+        fig.dtpm_artists["third_ratio_colorbar"] = bar
+
+
+def _draw_outcome(fig, ax, layer, config, style):
+    """Write positive / reported inside each facies region; gray when there are few."""
+    settings = style["outcome"]
+    bounds = np.asarray(fig.dtpm_axis_scale["R"]["bounds"], dtype=float)
+    notes, table = [], []
+    unknown = set(settings["positions"]) - set(fig.dtpm_facies["labels"])
+    if unknown:
+        raise ValueError(f"outcome.positions names unknown facies: {sorted(unknown)}")
+    for region in fig.dtpm_facies["regions"]:
+        members = [record_id for record_id, label in fig.dtpm_facies["by_id"].items()
+                   if label == region["label"] and layer["by_id"][record_id] is not None]
+        positive = sum(layer["by_id"][record_id] for record_id in members)
+        n = len(members)
+        low, high = bounds.T.copy()
+        for axis, spec in enumerate(config.responses):
+            part = region["intervals"].get(spec.column, {})
+            if part.get("lower") is not None:
+                low[axis] = max(low[axis], part["lower"])
+            if part.get("upper") is not None:
+                high[axis] = min(high[axis], part["upper"])
+        enough = n >= settings["min_records"]
+        entry = {"facies": region["label"], "positive": positive, "reported": n,
+                 "not_reported": region["count"] - n,
+                 "fraction": positive / n if n else None,
+                 "wilson_95": wilson_interval(positive, n), "enough_records": enough}
+        if layer["unit_by_id"] is not None:
+            entry["independent_units"] = len({layer["unit_by_id"][item] for item in members})
+        table.append(entry)
+        if settings["visible"] and np.all(high > low) and n:
+            place = np.asarray(settings["positions"].get(region["label"], (low + high) / 2),
+                               dtype=float)
+            xy = response_to_diamond(place[None], bounds)[0]
+            notes.append(ax.annotate(
+                f"{positive}/{n}", tuple(xy), xytext=(0, 0), textcoords="offset points",
+                ha="center", va="center", fontsize=settings["size"], fontweight="bold",
+                color=style["frame"]["ink"] if enough else settings["few_color"],
+                zorder=settings["zorder"],
+                bbox={"boxstyle": "round,pad=0.2", "facecolor": settings["box_color"],
+                      "edgecolor": "none", "alpha": settings["box_alpha"]}))
+    layer["regions"] = table
+    return notes
+
+
+def _draw_paths(fig, axes, layer, style):
+    """Draw one arrow per step in every panel where both records have a position."""
+    settings = style["paths"]
+    names = ("R",) if fig.dtpm_architecture == "cmfm" else ("A", "B", "R")
+    notes, counts = [], {}
+    for name, ax in zip(names, axes[-len(names):]):
+        positions = record_positions(fig, ax)
+        coordinates = triangle_display_transform(ax) if ax.name == "ternary" else "data"
+        counts[name] = {"drawn": 0, "without_position": 0, "same_position": 0}
+        for path in layer["lists"]:
+            for start, end in zip(path[:-1], path[1:]):
+                if start not in positions or end not in positions:
+                    counts[name]["without_position"] += 1
+                    continue
+                a, b = np.asarray(positions[start][0]), np.asarray(positions[end][0])
+                if np.allclose(a, b, atol=1e-9):
+                    counts[name]["same_position"] += 1
+                    continue
+                counts[name]["drawn"] += 1
+                if settings["visible"]:
+                    notes.append(ax.annotate(
+                        "", xy=tuple(b), xytext=tuple(a), xycoords=coordinates,
+                        textcoords=coordinates, annotation_clip=False, zorder=settings["zorder"],
+                        arrowprops={"arrowstyle": settings["arrowstyle"], "color": settings["color"],
+                                    "linewidth": settings["linewidth"], "alpha": settings["alpha"],
+                                    "mutation_scale": settings["head_size"],
+                                    "shrinkA": settings["gap"], "shrinkB": settings["gap"],
+                                    "connectionstyle": f"arc3,rad={settings['curvature']}"}))
+    layer["steps_by_panel"] = counts
+    return notes
+
+
+def _legend_handles(layers, style):
+    """Explain the layers present in the figure."""
+    handles, frame = [], style["frame"]
+    if "crossing" in layers:
+        settings, mark = style["crossing"], marker_style(style, "R")
+        for fraction in settings["legend_fractions"]:
+            value = fraction * layers["crossing"]["upper"]
+            area = mark["size"] * area_factor(value, layers["crossing"]["upper"], style, "crossing")
+            handles.append(Line2D([], [], linestyle="none", marker=mark["marker"],
+                                  markersize=np.sqrt(area), markerfacecolor="none",
+                                  markeredgecolor=frame["ink"], markeredgewidth=.7,
+                                  label=f"{settings['legend_label']} {value:.2f}"))
+    if "outcome" in layers and style["outcome"]["visible"]:
+        few = style["outcome"]["min_records"]
+        handles.append(Line2D([], [], linestyle="none",
+                              label=f"x/n: {layers['outcome']['label']} / reported"
+                                    f"\n(gray: n < {few})"))
+    if "paths" in layers and style["paths"]["visible"]:
+        settings = style["paths"]
+        handles.append(Line2D([], [], color=settings["color"], linewidth=settings["linewidth"],
+                              alpha=settings["alpha"], marker=">", markevery=[-1], markersize=4,
+                              label=layers["paths"]["label"] or settings["legend_label"]))
+    return handles
+
+
+def draw_layers(fig, axes, layers, config, style):
+    """Draw the prepared layers and store their values in ``fig.dtpm_layers``."""
+    notes = []
+    if "third_ratio" in layers:
+        _draw_third_ratio(fig, axes, layers["third_ratio"], style)
+    if "paths" in layers:
+        notes += _draw_paths(fig, axes, layers["paths"], style)
+    if "outcome" in layers:
+        notes += _draw_outcome(fig, axes[-1], layers["outcome"], config, style)
+    settings, legend = style["layers"], None
+    handles = _legend_handles(layers, style)
+    if handles and settings["legend_visible"] and style["legend"]["show"]:
+        # A separate artist, so it does not replace the legend of the target.
+        ax = axes[-1]
+        legend = mpl.legend.Legend(
+            ax, handles, [handle.get_label() for handle in handles],
+            loc=settings["legend_location"], frameon=False, borderaxespad=0,
+            bbox_to_anchor=tuple(settings["legend_position"]), bbox_transform=ax.transData,
+            fontsize=settings["legend_size"], labelspacing=settings["legend_spacing"], labelcolor=style["frame"]["ink"])
+        legend.set_clip_on(False)
+        ax.add_artist(legend)
+    fig.dtpm_artists["layer_notes"] = notes
+    fig.dtpm_artists["layer_legend"] = legend
+    fig.dtpm_layers = layers
+
+
+def restore_layers(fig, axes, stretch):
+    """Show arrows and counts again at their place after the rhombi were stretched."""
+    rhombi = axes if fig.dtpm_architecture == "trpm" else axes[-1:]
+    for note in fig.dtpm_artists.get("layer_notes", ()):
+        if note.axes in rhombi:
+            note.xy = (note.xy[0], note.xy[1] * stretch)
+            if note.arrow_patch is not None:
+                x, y = note.xyann
+                note.xyann = (x, y * stretch)
+        note.set_visible(True)
+    legend = fig.dtpm_artists.get("layer_legend")
+    if legend is not None:
+        x, y = fig.dtpm_style["layers"]["proportional_legend_position"]
+        legend.set_bbox_to_anchor((x, y * stretch), transform=axes[-1].transData)
+
+
+def matrix_note(style):
+    """Return the CMFM footer with the meaning of the marks and ranges in use."""
+    settings, parts = style["crossing"], [style["architectures"]["cmfm_footer"]]
+    if settings["marks_visible"]:
+        parts.append(f"{settings['mark_above']} / {settings['mark_below']}: cell above / below the value "
+                     f"expected from its totals by at least {100 * settings['marks_threshold']:.3g} % "
+                     "of the matrix total.")
+    if settings["bounds_visible"]:
+        parts.append("[low–high]: range that the totals alone allow.")
+    return "\n".join(part for part in parts if part)

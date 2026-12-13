@@ -9,11 +9,14 @@ from matplotlib.patheffects import withStroke
 import numpy as np
 
 from .axis_scale import fit_response_focus
+from .crossing import describe_crossing
 from .categories import category_legend_handles, category_palette
 from .diagram_style import create_layout, draw_response_frame
 from .facies import draw_facies_regions, facies_legend, response_facies_classes
 from .facies_view import attach_facies_view
 from .geometry import response_to_diamond
+from .layers import matrix_note
+from .magnitude import area_factor
 from .style import apply_fontfamily, marker_style, resolve_style
 
 
@@ -94,13 +97,13 @@ def _matrix_axes(fig, count, settings):
 
 
 def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies=None,
-              group_by=None, interactive=False, figsize=None, style=None):
+              group_by=None, interactive=False, figsize=None, style=None, crossing=None):
     """Draw one or more supplied joint matrices below the common response diamond.
 
     ``matrix_ids`` lists the records to compare. It defaults to ``selected_ids``
     and then to the first record. Returned axes are the matrices, then responses.
     The other arguments follow ``plot``. ``fig.dtpm_select_record(id, panel)``
-    changes the matrix shown in one panel.
+    changes the matrix shown in one panel. ``crossing`` comes prepared by ``plot``.
     """
     from .architectures import validate_matrix
     style = resolve_style(style)
@@ -153,13 +156,20 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
         boundaries = (draw_facies_regions(response_ax, config, facies, bounds, style)
                       if facies else [])
         points = {}
-        for i, rid in enumerate(ids):
+
+        def factor(rid):
+            """Return the marker-area multiplier of one record."""
+            return (area_factor(crossing["by_id"][rid], crossing["upper"], style, "crossing")
+                    if crossing else 1)
+
+        for i in sorted(range(len(ids)), key=lambda index: -factor(ids[index])):
+            rid = ids[i]
             if outside[i]:
                 continue
             color = (facies["color_by_id"][rid] if facies else
                      group_colors[0].get(groups.get(rid), mark["color"]))
             artist = response_ax.scatter(*response_xy[i], marker=mark["marker"], c=[color],
-                                         s=mark["size"], alpha=mark["alpha"],
+                                         s=mark["size"] * factor(rid), alpha=mark["alpha"],
                                          edgecolors=mark["edgecolor"],
                                          linewidths=mark["linewidth"],
                                          clip_on=mark["clip_on"], zorder=4)
@@ -223,7 +233,7 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                 linked = rid in shown
                 chosen = linked or rid in selected
                 color = link_colors[shown.index(rid) % len(link_colors)] if linked else None
-                artist.set_sizes([mark["selected_size"] if chosen else mark["size"]])
+                artist.set_sizes([(mark["selected_size"] if chosen else mark["size"]) * factor(rid)])
                 if not keep_fill:
                     artist.set_facecolor(color if linked else base_faces[artist])
                 artist.set_edgecolor(color if linked and keep_fill else
@@ -247,6 +257,30 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                     label.set_fontfamily(text["fontfamily"])
             if getattr(fig, "dtpm_active_facies", None) is not None:
                 fig.dtpm_set_facies(fig.dtpm_active_facies)
+
+        def describe_cells(ax, values):
+            """Mark cells away from their expected value and write their possible range."""
+            c = style["crossing"]
+            if not (c["marks_visible"] or c["bounds_visible"]):
+                return []
+            found, written = describe_crossing(values), []
+            for j in range(n_rows):
+                for k in range(n_columns):
+                    light = _luminance(cmap(norm(values[j, k]))) < a["matrix_contrast_threshold"]
+                    options = {"ha": "center", "va": "center", "color": a[
+                        "matrix_annotation_light_color" if light else "matrix_annotation_dark_color"]}
+                    excess = found["excess"][j, k]
+                    if c["marks_visible"] and abs(excess) >= c["marks_threshold"]:
+                        dx, dy = c["mark_position"]
+                        written.append(ax.text(
+                            k + dx, j + dy, c["mark_above"] if excess > 0 else c["mark_below"],
+                            fontsize=c["mark_size"], fontweight="bold", **options))
+                    if c["bounds_visible"]:
+                        limits = [_cell_text(found[side][j, k], c["bounds_format"])
+                                  for side in ("low", "high")]
+                        written.append(ax.text(k, j + c["bounds_offset"], f"[{'–'.join(limits)}]",
+                                               fontsize=c["bounds_size"], **options))
+            return written
 
         def select_record(record_id, panel=0):
             """Show a supplied matrix in one panel; cells are never reconstructed."""
@@ -285,7 +319,11 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                         "Σ " + _cell_text(total, a["matrix_annotation_format"]),
                         (n_columns - .5, j), xytext=(4, 0), textcoords="offset points",
                         ha="left", va="center", **options))
+            annotations[panel].extend(describe_cells(ax, values))
             note = " (outside response range)" if outside[ids.index(rid)] else ""
+            if crossing:
+                note += (f"  ·  {style['crossing']['legend_label'].lower()} "
+                         f"{crossing['by_id'][rid]:{style['crossing']['title_format']}}")
             title = ax.set_title(rid + note, fontsize=text["panel_title_size"],
                                  fontweight="bold", pad=a["matrix_title_pad"],
                                  color=link_colors[panel % len(link_colors)])
@@ -307,8 +345,9 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                  f"{len(ids)} records  ·  {int(outside.sum())} response-display omissions  ·  "
                  f"{len(shown)} supplied joint {'matrix' if len(shown) == 1 else 'matrices'} shown",
                  ha="center", fontsize=text["subtitle_size"], color=frame["muted"])
-        if a["cmfm_footer"]:
-            fig.text(*text["footer_position"], a["cmfm_footer"], ha="center",
+        footer = matrix_note(style)
+        if footer:
+            fig.text(*text["footer_position"], footer, ha="center",
                      fontsize=text["footer_size"], color=frame["muted"])
         legend = style["legend"]
         if groups and legend["show"]:

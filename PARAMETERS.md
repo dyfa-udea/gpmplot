@@ -47,6 +47,74 @@
 
 Names are not style: use `label` in the YAML configuration, `with_labels(config, mapping)`, or `--labels`.
 
+## Optional layers: what the totals hide, results, and changes
+
+Each layer is drawn only when its argument is given to `plot` or `render_profile`. None of them moves a record. Their values are in `fig.dtpm_layers` and `layers.json`.
+
+| Argument | Diagrams | What the reader sees |
+| --- | --- | --- |
+| **`crossing`** | all | Marker area in the diamond grows with the share of the joint matrix that its totals hide. |
+| **`crossing.marks_visible`** (style) | CMFM | `+` or `−` in each cell that differs from the value expected from its totals. |
+| **`crossing.bounds_visible`** (style) | CMFM | Under each cell, the range that the totals alone allow. |
+| **`third_ratio`** | TRPM | Color of one rhombus: the quotient of two further columns. |
+| **`transition`** (in a facies rule) | all | Lighter markers near a facies threshold. |
+| **`outcome`** | all, with `response_facies` | Positive / reported records in each facies region. |
+| **`paths`** | all | Arrows between records in a declared order. |
+
+**Crossing.** For a matrix `m` with total `T`, row totals `r` and column totals `c`, the expected cell is `r·c/T`. The index is half the sum of `|m − r·c/T|` divided by `T`, from 0 to below 1. At 0 the totals already give every cell, so DTPM and TRPM lose nothing. The index depends on how rows and columns were grouped; compare it only between matrices with the same labels. The expected cell is an arithmetic reference, not a model of the sample.
+
+**Possible range.** Given only the totals, a cell lies between `max(0, r + c − T)` and `min(r, c)` (Fréchet bounds). The range holds for one cell at a time.
+
+**From a matrix to DTPM and TRPM.** `group_matrix` adds rows or columns, and `margin_records` turns 3 × 3 matrices into the six totals plus a `crossing` column:
+
+```python
+grouped, grouped_config = group_matrix(records, config, column_groups={
+    "Class A": ["Class A"], "Class B": ["Class B"], "Class C + D": ["Class C", "Class D"]})
+totals, six_inputs = margin_records(grouped, grouped_config)
+plot(totals, six_inputs, crossing="crossing")                       # DTPM
+plot(totals, six_inputs, crossing="crossing", architecture="trpm")  # TRPM
+plot(grouped, grouped_config, crossing=True, architecture="cmfm")   # CMFM
+```
+
+**Transition.** Add `"transition": 1.5` to a rule of `response_facies`. It is a half-width in the unit of that response. Records that close to a threshold keep their class and their count; only their color is lighter. Choose it from the uncertainty of the response or from a source.
+
+**Outcome.** `{"column": "active", "positive": "yes", "label": "active", "unit": "publication"}`. Blank cells count as not reported, never as negative. The optional `unit` adds the number of independent units per facies to `layers.json`, with a 95 % Wilson interval. That interval assumes independent records; with several records per publication it is too narrow. A count describes the records supplied and does not predict the result of a new one.
+
+**Paths.** `[["ID-1", "ID-2"], ["ID-5", "ID-6", "ID-7"]]`, or `{"group": "batch", "order": "day"}` to join the records of each group by increasing number. `layers.json` counts the steps left out because a record has no position.
+
+**Third ratio.** `{"panel": "B", "numerator": "phenols", "of": "hydroxyl", "label": "Phenols within hydroxyl (%)"}`. Records with `of = 0` use `undefined_color`.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| **`layers.legend_visible`** | `true` | Show the legend that explains the active layers. |
+| **`layers.legend_size`**, **`layers.legend_spacing`** | `6.5`, `1.0` | Text size in points and line spacing in font sizes. |
+| **`layers.legend_location`** | `center right` | Corner of the legend placed at its position. |
+| **`layers.legend_position`**, **`layers.proportional_legend_position`** | `[-.74, .52]`, `[-.74, .42]` | Position in each layout, in diamond units before the proportional stretch. |
+| **`crossing.upper`** | `null` | Index with the largest marker; `null` uses the largest supplied. Set it to compare figures. |
+| **`crossing.area_range`** | `[.25, 3.0]` | Factors applied to the marker size at 0 and at `upper`. |
+| **`crossing.legend_fractions`**, **`crossing.legend_label`** | `[0, .5, 1]`, `Crossing` | Legend samples as fractions of `upper`, and their text. |
+| **`crossing.title_format`** | `.2f` | Number format of the index above each CMFM matrix. |
+| **`crossing.marks_visible`** | `false` | Mark cells away from their expected value. |
+| **`crossing.marks_threshold`** | `.05` | Smallest marked difference, as a share of the matrix total (0–1). |
+| **`crossing.mark_above`**, **`crossing.mark_below`**, **`crossing.mark_size`** | `+`, `−`, `10` | Symbols and size in points. |
+| **`crossing.mark_position`** | `[.38, -.28]` | Offset from the cell center, in cells; negative is up. |
+| **`crossing.bounds_visible`** | `false` | Write the possible range of each cell. |
+| **`crossing.bounds_format`**, **`crossing.bounds_size`**, **`crossing.bounds_offset`** | `.2f`, `5.5`, `.30` | Number format, size in points, and distance below the cell center, in cells. |
+| **`third_ratio.cmap`**, **`third_ratio.undefined_color`** | `viridis`, `#9aa5ad` | Color scale, 0–100 %, and color where the ratio is undefined. |
+| **`third_ratio.colorbar_visible`** | `true` | Show the color scale. |
+| **`third_ratio.colorbar_positions`** | A: `[.10, .66, .025, .30]`; B: `[.875, .66, .025, .30]` | `[left, bottom, width, height]` as fractions of the panel axes. |
+| **`third_ratio.label_size`**, **`third_ratio.tick_size`** | `7`, `6` | Text sizes in points. |
+| **`facies.transition_mix`** | `.6` | Share of white added near a threshold, 0–1. |
+| **`facies.transition_legend`**, **`facies.transition_label`** | `true`, `Near a threshold` | Legend entry with the number of those records. |
+| **`outcome.visible`**, **`outcome.size`**, **`outcome.zorder`** | `true`, `9`, `6.5` | Show the counts, size in points and drawing order. |
+| **`outcome.min_records`**, **`outcome.few_color`** | `10`, `#8d989e` | Counts with fewer reported records use this gray. |
+| **`outcome.positions`** | `{}` | Own place for a count: facies label to the two response values. The default is the center of the region. |
+| **`outcome.box_color`**, **`outcome.box_alpha`** | `white`, `.6` | Background of the counts. |
+| **`paths.visible`**, **`paths.color`**, **`paths.alpha`**, **`paths.linewidth`** | `true`, `#203544`, `.75`, `1.0` | Arrow appearance; width in points. |
+| **`paths.arrowstyle`**, **`paths.head_size`** | `-\|>`, `8` | Matplotlib arrow style and head size in points. |
+| **`paths.gap`**, **`paths.curvature`** | `2.5`, `0` | Space between arrow and record in points; bend as a fraction of its length. |
+| **`paths.zorder`**, **`paths.legend_label`** | `5.2`, `Change between records` | Drawing order, and legend text when `paths` has no `label`. |
+
 # TRPM and CMFM parameters
 
 TRPM also uses `magnitude`. TRPM and CMFM inherit the DTPM style blocks `canvas`, `frame`, `text`, `markers`, `density`, `target`, `legend`, `facies`, `facies_view`, `reference_marker`, `side_axes`, `top_texts`, `bottom_texts`, `modes` and `export`. The keys below exist only because DTPM has no equivalent. None of them changes source values.
@@ -66,6 +134,7 @@ Units: *figure* = fraction of figure width or height; *panel* = panel data units
 | `ratio_subtitle_position` | `[0, .755]` | Panel subtitle position, *panel*, standard layout. |
 | `ratio_labels_visible` | `true` | Show the two ratio titles, standard layout. |
 | `ratio_labels` | `{"A": [null, null], "B": [null, null]}` | Own titles for `[u, v]` in each panel; `null` builds them from the variable names. |
+| `ratio_label_form` | `formula` | `formula` writes `first / group total (%)`; `question` writes `1. How much first? (%)` and `2. Of the rest, second? (%)`. `ratio_labels` wins over both. |
 | `ratio_label_offset` | `.17` | Distance from the side to its title, *panel*, standard layout. |
 | `ratio_undefined_facecolor` | `none` | Fill of a marker whose second ratio is undefined. |
 | `ratio_undefined_linewidth` | `1.4` | Edge width of that marker, *pt*. |

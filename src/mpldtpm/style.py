@@ -27,6 +27,7 @@ DEFAULT_STYLE = {
         "ratio_title_position": [0, .83], "ratio_subtitle_position": [0, .755],
         "ratio_labels_visible": True,
         "ratio_labels": {"A": [None, None], "B": [None, None]},
+        "ratio_label_form": "formula",
         "ratio_label_offset": .17,
         "ratio_undefined_facecolor": "none", "ratio_undefined_linewidth": 1.4,
         "cmfm_title": "CMFM  |  JOINT MATRIX FOOD MAP",
@@ -125,6 +126,8 @@ DEFAULT_STYLE = {
                "fill_visible": False, "fill_colors": [], "fill_alpha": 0.62,
                "fill_zorder": 0.4,
                "legend_title": "Facies", "legend_show": True,
+               "transition_mix": .6, "transition_legend": True,
+               "transition_label": "Near a threshold",
                "boundary_styles": {
                    name: {"visible": False, "color": "#9c562b",
                           "linewidth": 1.8, "linestyle": "-", "alpha": 1.0,
@@ -174,6 +177,29 @@ DEFAULT_STYLE = {
                   "legend_positions": {"A": [.08, .80], "B": [.92, .80]},
                   "ratio_legend_positions": {"A": [-.50, .52], "B": [.50, .52]},
                   "empty_label": None, "empty_id_limit": 3},
+    # Optional layers; each one is drawn only when plot receives its argument.
+    "layers": {"legend_visible": True, "legend_size": 6.5,
+               "legend_location": "center right", "legend_position": [-.74, .52],
+               "proportional_legend_position": [-.74, .42],
+               "legend_spacing": 1.0},
+    "crossing": {"upper": None, "area_range": [.25, 3.0],
+                 "legend_fractions": [0, .5, 1], "legend_label": "Crossing",
+                 "title_format": ".2f",
+                 "marks_visible": False, "marks_threshold": .05,
+                 "mark_above": "+", "mark_below": "−", "mark_size": 10,
+                 "mark_position": [.38, -.28],
+                 "bounds_visible": False, "bounds_format": ".2f", "bounds_size": 5.5,
+                 "bounds_offset": .30},
+    "third_ratio": {"cmap": "viridis", "undefined_color": "#9aa5ad",
+                    "colorbar_visible": True,
+                    "colorbar_positions": {"A": [.10, .66, .025, .30],
+                                           "B": [.875, .66, .025, .30]},
+                    "label_size": 7, "tick_size": 6},
+    "outcome": {"visible": True, "size": 9, "min_records": 10, "few_color": "#8d989e",
+                "box_color": "white", "box_alpha": .6, "zorder": 6.5, "positions": {}},
+    "paths": {"visible": True, "color": "#203544", "linewidth": 1.0, "alpha": .75,
+              "arrowstyle": "-|>", "head_size": 8, "gap": 2.5, "curvature": 0.0,
+              "zorder": 5.2, "legend_label": "Change between records"},
     "export": {"formats": ["svg", "png", "pdf"], "dpi": 160,
                "bbox_inches": None, "transparent": False},
 }
@@ -357,6 +383,46 @@ def _check_target(target, markers):
         raise ValueError("markers.batch_threshold must be a nonnegative integer or null")
 
 
+def _check_layers(result):
+    """Validate the settings of the optional layers."""
+    crossing = result["crossing"]
+    area, upper = crossing["area_range"], crossing["upper"]
+    if not 0 < area[0] <= area[1]:
+        raise ValueError("crossing.area_range must contain two increasing positive factors")
+    if upper is not None and (not _is_number(upper) or not 0 < upper <= 1):
+        raise ValueError("crossing.upper must be null or a number above 0 and up to 1")
+    if any(not 0 <= value <= 1 for value in crossing["legend_fractions"]):
+        raise ValueError("crossing.legend_fractions must lie between 0 and 1")
+    if not 0 < crossing["marks_threshold"] < 1:
+        raise ValueError("crossing.marks_threshold must be a share of the total between 0 and 1")
+    for key in ("title_format", "bounds_format"):
+        try:
+            float(format(.5, crossing[key]))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"crossing.{key} must be a numeric format") from exc
+    if not 0 <= result["facies"]["transition_mix"] <= 1:
+        raise ValueError("facies.transition_mix must be between 0 and 1")
+    if result["architectures"]["ratio_label_form"] not in ("formula", "question"):
+        raise ValueError("architectures.ratio_label_form must be formula or question")
+    if result["layers"]["legend_location"] not in Legend.codes:
+        raise ValueError("layers.legend_location must be a Matplotlib legend location")
+    ratio = result["third_ratio"]
+    try:
+        mpl.colormaps.get_cmap(ratio["cmap"])
+    except (TypeError, ValueError, KeyError) as exc:
+        raise ValueError("third_ratio.cmap must name a Matplotlib colormap") from exc
+    if set(ratio["colorbar_positions"]) != {"A", "B"}:
+        raise ValueError("third_ratio.colorbar_positions must map A and B to [x, y, w, h]")
+    few = result["outcome"]["min_records"]
+    if type(few) is not int or few < 0:
+        raise ValueError("outcome.min_records must be a nonnegative integer")
+    if any(not isinstance(pair, (list, tuple)) or len(pair) != 2 or not all(map(_is_number, pair))
+           for pair in result["outcome"]["positions"].values()):
+        raise ValueError("outcome.positions must map facies labels to two response values")
+    if result["paths"]["arrowstyle"].split(",")[0] not in mpl.patches.ArrowStyle.get_styles():
+        raise ValueError("paths.arrowstyle must be a Matplotlib arrow style")
+
+
 def resolve_style(style=None):
     """Return a validated copy of defaults with a strict partial override.
 
@@ -421,6 +487,7 @@ def resolve_style(style=None):
                 _check_values(overrides, DEFAULT_STYLE["markers"], f"markers.panels.{panel}")
     _check_input_scales(result["ternary_scale"], result["magnitude"])
     _check_target(result["target"], result["markers"])
+    _check_layers(result)
     canvas = result["canvas"]
     if len(canvas["figsize"]) != 2 or any(not np.isfinite(float(v)) or float(v) <= 0
                                             for v in canvas["figsize"]):

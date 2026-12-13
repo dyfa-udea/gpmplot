@@ -35,6 +35,14 @@ def _add_plot_options(cmd):
         help="Protected visual style; proportional default is demo, standard default is generic")
     add("--select", default="", help="Comma-separated IDs to highlight")
     add("--target", help="YAML with two closed response intervals: draws the target and outlines its records")
+    add("--crossing", metavar="COLUMN",
+        help="Marker area shows how much the totals hide (0 to 1): column name, or 'cells' for cmfm")
+    add("--third-ratio", metavar="JSON",
+        help="trpm only: file with panel, numerator and of; colors that rhombus by the quotient")
+    add("--outcome", metavar="JSON",
+        help="File with column and positive; writes positive / reported in each facies")
+    add("--paths", metavar="JSON",
+        help="File with lists of IDs, or with group and order columns; draws arrows between records")
     add("--density", choices=("auto", "on", "off"), default="auto",
         help="Density layer, not for cmfm: on, off, or auto (off in the demo layout; above 40 drawable records in the standard one)")
     add("--density-bins", type=int, default=12,
@@ -113,13 +121,17 @@ def _plot_command(args, data, cfg, out):
     layers = dict(selected_ids=selected, group_by=args.group_by, matrix_ids=matrix_ids,
                   response_facies=_read_json(args.response_facies), mode=args.mode,
                   hybrid=_read_json(args.hybrid), architecture=arch,
+                  crossing=True if is_matrix and args.crossing == "cells" else args.crossing,
+                  third_ratio=_read_json(args.third_ratio), outcome=_read_json(args.outcome),
+                  paths=_read_json(args.paths),
                   target=load_target(args.target) if args.target else None,
                   density_bins=args.density_bins, density_method=args.density_method,
                   density_classes=args.density_classes, density_geometry=args.density_geometry)
     density = {"auto": None, "on": True, "off": False}[args.density]
     if args.layout == "demo" and args.ternary_backend == "matplotlib":
         plain = not (selected or args.group_by or args.response_facies or args.target or
-                     args.style or args.panel_gap is not None or args.mode != "P" or density)
+                     args.style or args.panel_gap is not None or args.mode != "P" or density or
+                     args.crossing or args.outcome or args.paths)
         render(data, cfg, out, Path(args.data).resolve().parent.name,
                profile=args.profile or "demo", density=bool(density), label_selected=True,
                facies_focus=args.facies_focus, export_views=args.export_facies_views,

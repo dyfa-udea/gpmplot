@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0.dev0 — layers that link the three diagrams, 2026-12-13
+
+- Add `crossing.py`: the share of a joint matrix that its totals hide, the expected cells and the range each cell can take. `group_matrix` adds rows or columns and `margin_records` turns 3 × 3 matrices into DTPM and TRPM records.
+- Add the arguments `crossing`, `third_ratio`, `outcome` and `paths` to `plot`, `render_profile` and the command line, and `transition` to the facies rules.
+- CMFM can mark cells above or below their expected value and write their possible range. TRPM can word its axis titles as questions.
+- Every layer is off by default. Earlier figures and coordinates are unchanged. The gallery adds `layers/`.
+
 ## 0.5.0.dev0 — CMFM color bar, 2026-12-13
 
 - The matrix color bar is now to the right of the response diamond. `architectures.matrix_colorbar_position` still moves it.

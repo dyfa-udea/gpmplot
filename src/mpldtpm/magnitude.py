@@ -34,9 +34,9 @@ def magnitude_scale(rows, config, style):
     return result
 
 
-def area_factor(value, upper, style):
-    """Return the marker-area multiplier, linear in S between the two set limits."""
-    low, high = style["magnitude"]["area_range"]
+def area_factor(value, upper, style, block="magnitude"):
+    """Return the marker-area multiplier, linear between the two limits of a style block."""
+    low, high = style[block]["area_range"]
     return low + (high - low) * float(np.clip(value / upper, 0, 1))
 
 

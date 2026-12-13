@@ -23,6 +23,7 @@ from .ratio_view import apply_ratio_display, draw_ratio_frame
 from .magnitude import add_magnitude_legend, magnitude_scale
 from .categories import category_palette, category_legend_handles
 from .target_view import draw_target
+from .layers import draw_layers, prepare_layers
 
 
 PANELS = ("A", "B", "R")
@@ -141,7 +142,7 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
                panel_gap: float | None = None,
                ternary_backend: str = "matplotlib", interactive: bool = False,
                figsize: tuple[float, float] | None = None, style=None,
-               ratio: bool = False):
+               ratio: bool = False, crossing=None):
     """Plot supplied responses; density mode retains IDs in the companion table."""
     style = resolve_style(style)
     marks, legend = style["markers"], style["legend"]
@@ -209,6 +210,12 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
                 size_by = (f"group_{panel}_magnitude", magnitude[panel]["upper"])
                 # Small markers last, so a large one cannot hide them.
                 visible.sort(key=lambda row: -row[size_by[0]])
+        elif crossing is not None:
+            # The response panel has no group sum, so its area is free for the crossing.
+            visible = sorted(({**row, "crossing": crossing["by_id"][row["record_id"]]}
+                              for row in visible), key=lambda row: -row["crossing"])
+            size_by = ("crossing", crossing["upper"], "crossing")
+        if group < 2:
             magnitude_legends[panel] = add_magnitude_legend(
                 ax, panel, config.groups[group], magnitude[panel],
                 [row["record_id"] for row in rows if row[f"group_{panel}_empty"]],
@@ -276,7 +283,7 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
          ternary_backend: str = "matplotlib", interactive: bool = False,
          figsize: tuple[float, float] | None = None, style=None,
          architecture: str = "dtpm", mode: str = "P", hybrid=None, matrix_ids=None,
-         target=None):
+         target=None, crossing=None, third_ratio=None, outcome=None, paths=None):
     """Draw DTPM by default, or opt into TRPM/CMFM with supplied responses.
 
     Parameters
@@ -321,6 +328,21 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
     target : sequence
         Two closed response intervals, ``[[low, high], [low, high]]``, drawn in the
         diamond; the matching records are outlined in every panel with points.
+    crossing : str or True
+        Show by marker area, in the diamond, how much of each joint matrix its
+        totals hide (0 to 1; see ``crossing_index``). DTPM and TRPM take the name of
+        the column that holds it; CMFM computes it from its cells with True.
+    third_ratio : mapping
+        TRPM only: ``panel`` (A or B), ``numerator`` and ``of`` name two columns, and
+        the optional ``label`` the color scale. Colors that rhombus by their quotient.
+    outcome : mapping
+        With ``response_facies``: ``column`` and the value or values that count as
+        ``positive``; optional ``label``, and ``unit``, a column with the independent
+        unit of each record, such as its publication. Writes positive / reported in
+        each facies region. Blank values are not counted.
+    paths : sequence or mapping
+        Lists of record IDs joined by arrows in that order, or a mapping with the
+        columns ``group`` and ``order`` and an optional ``label``.
 
     Returns
     -------
@@ -340,6 +362,13 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
         if density is True:
             raise ValueError("H mode requires individual record markers; density must be off")
         density = False if architecture != "cmfm" else density
+    resolved = resolve_style(style)
+    layers = prepare_layers(data, config, resolved, architecture=architecture,
+                            crossing=crossing, third_ratio=third_ratio, outcome=outcome,
+                            paths=paths, density=density,
+                            has_facies=response_facies is not None)
+    if layers and architecture != "cmfm":
+        density = False  # These layers need the individual markers.
     if architecture == "cmfm":
         if density or panel_gap is not None or ternary_backend != "matplotlib":
             raise ValueError("CMFM has no density layer, panel_gap or ternary backend; "
@@ -347,14 +376,17 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
         from .matrix_view import plot_cmfm
         fig, axes = plot_cmfm(data, config, matrix_ids=matrix_ids, selected_ids=selected_ids,
                               response_facies=response_facies, group_by=group_by,
-                              interactive=interactive, figsize=figsize, style=style)
+                              interactive=interactive, figsize=figsize, style=style,
+                              crossing=layers.get("crossing"))
         decorate_mode(fig, mode, hybrid, by_id)
+        if layers:
+            draw_layers(fig, axes, layers, config, fig.dtpm_style)
+            apply_fontfamily(fig, fig.dtpm_style)
         if target is not None:
             draw_target(fig, axes, data, config, target, fig.dtpm_style)
         return fig, axes
     if matrix_ids is not None:
         raise ValueError("matrix_ids requires architecture='cmfm'")
-    resolved = resolve_style(style)
     with mpl.rc_context(resolved["canvas"]["rc"]):
         fig, axes = _plot_impl(data, config, selected_ids=selected_ids, density=density,
                           density_bins=density_bins, density_method=density_method,
@@ -363,8 +395,12 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
                           response_facies=response_facies,
                           panel_gap=panel_gap, ternary_backend=ternary_backend,
                           interactive=interactive, figsize=figsize, style=resolved,
-                          ratio=architecture == "trpm")
+                          ratio=architecture == "trpm",
+                          crossing=layers.get("crossing"))
         decorate_mode(fig, mode, hybrid, by_id)
+        if layers:
+            draw_layers(fig, axes, layers, config, resolved)
+            apply_fontfamily(fig, resolved)
         if target is not None:
             draw_target(fig, axes, data, config, target, resolved)
             apply_fontfamily(fig, resolved)

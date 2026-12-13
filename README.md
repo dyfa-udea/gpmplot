@@ -71,6 +71,20 @@ Variables appear with their optional `label` from the configuration, or with the
 
 `--group-by COLUMN` assigns deterministic colors to observed categories. A legend shows categories and, when marker styles differ, the panel marker for each category. `group_by` and `response_facies` cannot be combined.
 
+### Layers that link the three diagrams
+
+DTPM and TRPM show row and column totals; CMFM shows the cells. `crossing` tells how much each record loses in the totals, so the reader knows when the matrix is needed. `third_ratio`, `outcome`, `paths` and the facies `transition` add a further ratio, a recorded result, changes between records, and the records near a threshold.
+
+```python
+from mpldtpm import group_matrix, margin_records, plot
+
+totals, six_inputs = margin_records(*group_matrix(records, config, column_groups=groups))
+plot(totals, six_inputs, crossing="crossing", response_facies=facies,
+     outcome={"column": "active", "positive": "yes"}, paths=[["S-1", "S-2"]])
+```
+
+From the command line: `--crossing`, `--third-ratio`, `--outcome` and `--paths`. Definitions, limits and settings are in [PARAMETERS.md](PARAMETERS.md#optional-layers-what-the-totals-hide-results-and-changes); `mpldtpm demo` writes an example in `layers/`.
+
 ## Response facies and reference points
 
 `response_facies` classifies one or two **supplied** responses. Each axis rule gives `response`, `kind`, strictly increasing `thresholds` in the original unit, and one `label` per resulting interval. A value equal to a threshold belongs to the lower interval. Optional `source`, `value_origin`, and `uncertainty` fields document provenance. The total facies count is the product of the selected axis class counts. `fig.dtpm_facies` and the JSON export contain labels, ID assignments, counts, occupied and empty facies, intervals, and observed means. These are classifications of supplied records, not estimated continuous regions.

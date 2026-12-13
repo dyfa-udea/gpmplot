@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 
 from ..architectures import load_matrix_config
+from ..crossing import group_matrix, margin_records
 from ..demo_layout import render
 from ..profiles import PROFILE_NAMES
 from ..query import load_target, query_target
@@ -14,6 +15,39 @@ from ..validation import export_coordinates, read_csv, validate
 
 
 CASE = Path(__file__).resolve().parent
+
+
+def build_layers(out: Path, matrix_rows, matrix_config, facies) -> dict:
+    """Show the optional layers on the same 24 matrices in the three diagrams.
+
+    Two matrix columns are added, so the six totals feed DTPM and TRPM. The
+    tested result and the sequence are arbitrary labels without meaning.
+    """
+    rows = [{**row, "accepted": ("yes", "no", "yes", "")[i % 4],
+             "class_cd": sum(line[2] + line[3] for line in row["matrix"]),
+             "class_d": sum(line[3] for line in row["matrix"])}
+            for i, row in enumerate(matrix_rows)]
+    grouped, grouped_config = group_matrix(rows, matrix_config, column_groups={
+        "Class A": ["Class A"], "Class B": ["Class B"], "Class C + D": ["Class C", "Class D"]})
+    totals, config = margin_records(grouped, grouped_config, group_labels=("Types", "Classes"))
+    rules = {"axes": [{**rule, "transition": width}
+                      for rule, width in zip(facies["axes"], (1.5, .12))]}
+    common = dict(response_facies=rules, paths=[["MATRIX-01", "MATRIX-02", "MATRIX-05"]],
+                  outcome={"column": "accepted", "positive": "yes", "label": "accepted"},
+                  view_label="optional layers")
+    look = {"outcome": {"min_records": 4}}
+    render(totals, config, out, "Demo", stem="DTPM", crossing="crossing",
+           style_overrides=look, **common)
+    render(totals, config, out / "trpm", "Demo", stem="TRPM", crossing="crossing",
+           architecture="trpm",
+           third_ratio={"panel": "B", "numerator": "class_d", "of": "class_cd",
+                        "label": "Class D within C + D (%)"},
+           style_overrides={**look, "architectures": {"ratio_label_form": "question"}}, **common)
+    result = render(grouped, grouped_config, out / "cmfm", "Demo", stem="CMFM", crossing=True,
+                    architecture="cmfm", matrix_ids=["MATRIX-01", "MATRIX-02"],
+                    style_overrides={**look, "crossing": {"marks_visible": True,
+                                                          "bounds_visible": True}}, **common)
+    return result["layers"]
 
 
 def build(out: Path) -> dict:
@@ -87,6 +121,7 @@ def build(out: Path) -> dict:
     (target_dir / "summary.json").write_text(json.dumps({
         "target": target, "n_matches": matches["n_matches"]}, indent=2),
         encoding="utf-8")
+    build_layers(out / "layers", matrix_rows, matrix_config, facies)
     manifest = {
         "case": "Demo", "synthetic": True,
         "generator": "numpy.default_rng", "seed": 20261208,
@@ -101,7 +136,10 @@ def build(out: Path) -> dict:
                          "linked facies views", "synthetic reference point",
                          "record selection", "display-axis focus",
                          "exact supplied-response target query",
-                         "target region with its records outlined"],
+                         "target region with its records outlined",
+                         "hidden crossing, possible cell ranges and excess marks",
+                         "third conditional ratio", "facies transition zone",
+                         "recorded result by facies", "paths between records"],
         "warning": "All values and thresholds are synthetic demonstrations.",
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

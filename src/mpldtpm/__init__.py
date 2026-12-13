@@ -24,6 +24,9 @@ from .architectures import (MatrixConfig, aggregate_eo_matrix,
                             find_hidden_pairs, load_matrix_config, matrix_records,
                             trpm_coordinates, trpm_ratios, trpm_to_shares,
                             validate_matrix)
+from .crossing import (crossing_index, describe_crossing, expected_matrix, group_matrix,
+                       margin_records, marginal_bounds)
+from .layers import wilson_interval
 
 __all__ = [
     "VariableSpec",
@@ -48,4 +51,6 @@ __all__ = [
     "MatrixConfig", "load_matrix_config", "validate_matrix",
     "aggregate_eo_matrix", "trpm_ratios", "trpm_to_shares",
     "trpm_coordinates", "matrix_records", "find_hidden_pairs",
+    "crossing_index", "expected_matrix", "marginal_bounds", "describe_crossing",
+    "group_matrix", "margin_records", "wilson_interval",
 ]

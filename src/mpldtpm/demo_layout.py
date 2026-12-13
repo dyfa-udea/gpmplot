@@ -9,6 +9,7 @@ from .companions import export_architecture_records, export_companions
 from .diagram_style import add_bottom_texts, add_top_texts
 from .export import close_on_error, save_figure
 from .facies_view import export_facies_views
+from .layers import matrix_note, restore_layers
 from .plotting import plot
 from .profiles import DEFAULT_PROFILE, _merge, resolve_profile
 from .proportional import (label_ratios, label_responses, label_triangles, place_panels,
@@ -73,6 +74,7 @@ def _arrange(fig, axes, presentation, mode, label_selected):
         place_panels(fig, axes, presentation)
         if label_selected:
             show_selected_ids(fig, axes, presentation["diamond_stretch"])
+    restore_layers(fig, axes, presentation["diamond_stretch"])
     for item in list(fig.texts):
         item.set_visible(False)
 
@@ -107,7 +109,8 @@ def _write_captions(fig, diamond, tip, lower, config, style, presentation, *,
     add_top_texts(fig, diamond, tip, top, style=style)
     bottom = [dict(item) for item in presentation["bottom_texts"]]
     bottom[0].update(text=ternary_note(style) if architecture == "dtpm" else
-                     style["architectures"][f"{architecture}_footer"], color=muted)
+                     matrix_note(style) if architecture == "cmfm" else
+                     style["architectures"]["trpm_footer"], color=muted)
     bottom[1].update(text=(
         "No case-specific facies thresholds were applied." if fig.dtpm_facies is None else
         "Facies classify supplied responses; thresholds are synthetic Demo choices."
@@ -132,6 +135,7 @@ def render(data, config, output: Path, case: str = "DTPM", *,
            selected_ids=(), label_selected=False, target=None, facies_focus=None,
            export_views=False, views_folder="views", views_prefix="facies", view_label=None,
            architecture: str = "dtpm", matrix_ids=None, mode: str = "P", hybrid=None,
+           crossing=None, third_ratio=None, outcome=None, paths=None,
            style_overrides=None, presentation_overrides=None, stem=None) -> dict:
     """Export any data layer using one proportional profile and shared geometry.
 
@@ -141,7 +145,7 @@ def render(data, config, output: Path, case: str = "DTPM", *,
     ----------
     data, config, architecture, density, density_bins, density_method, \
 density_classes, density_geometry, group_by, selected_ids, response_facies, \
-matrix_ids, mode, hybrid, target
+matrix_ids, mode, hybrid, target, crossing, third_ratio, outcome, paths
         Same meaning as in ``plot``; density is off unless requested.
     output : path
         Folder for the figure, coordinates and manifest.
@@ -182,7 +186,8 @@ matrix_ids, mode, hybrid, target
                      density_geometry=density_geometry, group_by=group_by,
                      response_facies=response_facies, selected_ids=selected_ids,
                      style=style, architecture=architecture, matrix_ids=matrix_ids,
-                     mode=mode, hybrid=hybrid, target=target)
+                     mode=mode, hybrid=hybrid, target=target, crossing=crossing,
+                     third_ratio=third_ratio, outcome=outcome, paths=paths)
     if reference_points:
         add_reference_points(fig, axes, config, reference_points, style=style)
     _arrange(fig, axes, presentation, mode, label_selected and bool(selected_ids))
@@ -221,10 +226,12 @@ matrix_ids, mode, hybrid, target
         "group_by": group_by,
         "selected_ids": list(selected_ids),
         "target": fig.dtpm_target["intervals"] if target is not None else None,
+        "layers": sorted(getattr(fig, "dtpm_layers", {})),
     }, indent=2, ensure_ascii=False), encoding="utf-8")
     scale = getattr(fig, "dtpm_density_scale", None)
     summary = {"facies": fig.dtpm_facies,
                "target": getattr(fig, "dtpm_target", None),
+               "layers": getattr(fig, "dtpm_layers", None),
                "density_occurrences": scale.observations if scale is not None else None}
     plt.close(fig)
     return summary
