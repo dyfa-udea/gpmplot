@@ -1,0 +1,20 @@
+{
+  "axes": [
+    {
+      "response": "hardness_supplied",
+      "kind": "synthetic",
+      "thresholds": [27.5],
+      "labels": ["Low H", "High H"],
+      "source": "Demo design choice; no empirical or regulatory meaning",
+      "value_origin": "synthetic"
+    },
+    {
+      "response": "expansion_supplied",
+      "kind": "synthetic",
+      "thresholds": [2.3],
+      "labels": ["Low E", "High E"],
+      "source": "Demo design choice; no empirical or regulatory meaning",
+      "value_origin": "synthetic"
+    }
+  ]
+}

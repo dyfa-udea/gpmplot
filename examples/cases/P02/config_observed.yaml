@@ -1,0 +1,14 @@
+id: record_id
+groups:
+  A:
+  - {column: wheat_g, unit: g, transform: identity}
+  - {column: OFSP_g, unit: g, transform: identity}
+  - {column: beans_g, unit: g, transform: identity}
+  B:
+  - {column: thickness_mm, unit: mm, transform: minmax, bounds: [2, 4]}
+  - {column: drying_temp_C, unit: degC, transform: minmax, bounds: [80, 100]}
+  - {column: drying_time_min, unit: min, transform: minmax, bounds: [60, 150]}
+group_labels: {A: Ingredients, B: Process}
+responses:
+  - {column: moisture_pct, label: Moisture, unit: '%', bounds: [0, 40], kind: published_observation}
+  - {column: hardness_N, label: Hardness, unit: N, bounds: [0, 30], kind: published_observation}

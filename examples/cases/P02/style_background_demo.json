@@ -1,0 +1,97 @@
+{
+  "canvas": {
+    "figsize": [
+      10.8,
+      8.8
+    ],
+    "facecolor": "white"
+  },
+  "frame": {
+    "ink": "#203544",
+    "grid": "#7199aa",
+    "muted": "#5b6e79",
+    "fills": [
+      "#eef6f4",
+      "#fff6e8",
+      "#f3f0f8"
+    ],
+    "outline_width": 1.35,
+    "grid_width": 0.75,
+    "grid_levels": [
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "grid_visible": true,
+    "grid_linestyle": "--",
+    "grid_alpha": 0.65,
+    "grid_zorder": 1,
+    "fill_visibles": [
+      true,
+      true,
+      true
+    ],
+    "fill_alphas": [
+      0.92,
+      0.9,
+      1.0
+    ],
+    "fill_hatches": [
+      null,
+      null,
+      null
+    ],
+    "fill_hatch_colors": [
+      "#b3d2d5",
+      "#dccaa9",
+      "#d0b7c7"
+    ],
+    "fill_hatch_linewidths": [
+      0.35,
+      0.45,
+      0.35
+    ],
+    "fill_zorders": [
+      0,
+      0,
+      0
+    ]
+  },
+  "text": {
+    "title_size": 15,
+    "subtitle_size": 8,
+    "footer_size": 7
+  },
+  "markers": {
+    "size": 34,
+    "marker": "D",
+    "color": "#247c96",
+    "edgecolor": "#173b4c",
+    "linewidth": 0.85,
+    "alpha": 0.72,
+    "selected_size": 56
+  },
+  "side_axes": {
+    "tick_offset_px": 14,
+    "title_tick_gap_px": 23,
+    "inner_tick_offset_px": 12,
+    "tick_size": 6.5,
+    "title_size": 8
+  },
+  "bottom_texts": {
+    "gap_from_axes_px": 10,
+    "line_gap_px": 5,
+    "auto_crop": true,
+    "pad_inches": 0.08
+  },
+  "top_texts": {
+    "gap_from_diamond_px": 10,
+    "line_gap_px": 5,
+    "auto_crop": true,
+    "pad_inches": 0.08
+  },
+  "legend": {
+    "show": true
+  }
+}

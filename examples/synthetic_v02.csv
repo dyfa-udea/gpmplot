@@ -1,0 +1,5 @@
+record_id,starch,protein,fiber,moisture,temperature,rpm,hardness_supplied,expansion_supplied
+S001,0.60,0.30,0.10,25,150,125,28.25,2.15
+S002,0.30,0.50,0.20,28,130,175,38,1.50
+S003,0.15,0.25,0.60,22,155,150,15,3.00
+S004,0.45,0.40,0.15,25,170,125,25,2.80

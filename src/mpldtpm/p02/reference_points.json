@@ -1,0 +1,18 @@
+[
+  {
+    "id": "P02-optimum-published",
+    "label": "Calculated optimum",
+    "status": "calculated",
+    "response_origin": "published_observation_at_calculated_optimum",
+    "source": "Natocho et al. (2024), Tables 4–5; DOI 10.1002/fsn3.4167",
+    "inputs": {
+      "wheat_g": 83.0,
+      "OFSP_g": 24.6,
+      "beans_g": 6.2,
+      "thickness_mm": 2.0,
+      "drying_temp_C": 80.0,
+      "drying_time_min": 143.4
+    },
+    "responses": {"moisture_pct": 5.98, "hardness_N": 11.14}
+  }
+]

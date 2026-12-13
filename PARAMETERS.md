@@ -1,0 +1,110 @@
+# Parameters
+
+## Input scales and intensity (DTPM and TRPM)
+
+**Share (%).** Three inputs with the `identity` transform and one shared unit, such as masses in g, are divided by their sum. The ticks show the actual share, also when `axis_autoscale` is on.
+
+**Focal percentage (focal %).** Inputs with different units, such as mm, °C and min, cannot share a triangle directly. Each value is first scaled 0–1 between its declared limits, `z = (x − lower) / (upper − lower)`, and the three `z` are divided by their sum `S`. The focal percentage is `100 z / S`. It describes the balance among the three settings within those limits. It is not a percentage of temperature, time or thickness, and it changes if the limits change; the axis title therefore prints them.
+
+**Intensity.** The focal percentage does not keep `S`: all inputs at their midpoint and all at their upper limit give the same position. Marker area shows `S`, from 0 to 3 for three scaled inputs. Position, area and limits together define the original values. A record with the three inputs at their lower limit has `S = 0` and no position; the legend lists it.
+
+**Autoscale** is a separate function that spreads crowded points. It enlarges a window of the triangle equally in all directions.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| **`ternary_scale.autoscale_method`** | `subtriangle` | `subtriangle` keeps actual values on the ticks. `affine_closure` is the earlier method, which stretches each component; its axes read `display %`. |
+| **`ternary_scale.share_label`** | `%` | Axis text for inputs in one shared unit. |
+| **`ternary_scale.transformed_label`** | `focal %` | Axis text for inputs scaled 0–1. |
+| **`ternary_scale.bounds_visible`** | `true` | Print the limits and unit of each scaled input in its axis title. |
+| **`ternary_scale.tick_format`** | `.3g` | Number format of the ternary ticks. |
+| **`magnitude.visible`** | `true` | Show `S` as marker area. Density layers have no individual markers and ignore it. |
+| **`magnitude.panels`** | `transformed` | `transformed` applies it to groups with scaled inputs; a list such as `["A", "B"]` selects panels. |
+| **`magnitude.area_range`** | `[.2, 3.2]` | Factors applied to the marker size at `S = 0` and at the maximum. |
+| **`magnitude.legend_visible`** | `true` | Show the intensity legend and the list of records without a position. |
+| **`magnitude.legend_fractions`** | `[1/6, .5, 1]` | Legend samples as fractions of the maximum `S`. |
+| **`magnitude.legend_title`** | `null` | Own legend title; `null` builds it. |
+| **`magnitude.legend_size`** | `6.5` | Legend text size in points. |
+| **`magnitude.legend_positions`** | `{"A": [.08, .80], "B": [.92, .80]}` | Legend position beside each triangle, in triangle side lengths. |
+| **`magnitude.ratio_legend_positions`** | `{"A": [-.50, .52], "B": [.50, .52]}` | The same for each TRPM rhombus. |
+| **`magnitude.empty_label`** | `null` | Own text for records without a position; `null` builds it. |
+| **`magnitude.empty_id_limit`** | `3` | Largest number of IDs listed; above it, only the count is shown. |
+
+# TRPM and CMFM parameters
+
+TRPM also uses `magnitude`. TRPM and CMFM inherit the DTPM style blocks `canvas`, `frame`, `text`, `markers`, `density`, `legend`, `facies`, `facies_view`, `reference_marker`, `side_axes`, `top_texts`, `bottom_texts`, `modes` and `export`. The keys below exist only because DTPM has no equivalent. None of them changes source values.
+
+Set them through `plot(..., style={"architectures": {...}})`, `render_profile(..., style_overrides={"architectures": {...}})`, or a JSON file passed with `--style`. Unknown keys and invalid values are rejected.
+
+Units: *figure* = fraction of figure width or height; *panel* = panel data units, where a square rhombus has side 1; *pt* = points; *in* = inches.
+
+## TRPM
+
+| Key in `architectures` | Default | Meaning |
+| --- | --- | --- |
+| `trpm_title` | `TRPM  \|  TRIPLE RHOMBUS FOOD MAP` | Figure title. The proportional layout shows the case name and the text after the last `\|`. |
+| `trpm_footer` | explanatory sentence | Note below the panels; an empty string hides it in the standard layout. |
+| `ratio_subtitle` | `Conditional ratios of transformed inputs` | Line under each panel title, standard layout. |
+| `ratio_title_position` | `[0, .83]` | Panel title position, *panel*, standard layout. |
+| `ratio_subtitle_position` | `[0, .755]` | Panel subtitle position, *panel*, standard layout. |
+| `ratio_labels_visible` | `true` | Show the two ratio titles, standard layout. |
+| `ratio_labels` | `{"A": [null, null], "B": [null, null]}` | Own titles for `[u, v]` in each panel; `null` builds them from the variable names. |
+| `ratio_label_offset` | `.17` | Distance from the side to its title, *panel*, standard layout. |
+| `ratio_undefined_facecolor` | `none` | Fill of a marker whose second ratio is undefined. |
+| `ratio_undefined_linewidth` | `1.4` | Edge width of that marker, *pt*. |
+
+The focus of each ratio axis is set in another block: `axis_autoscale.AU`, `AV`, `BU` and `BV`, each with `enabled` and `padding_fraction`. A and B name the panel; U and V name the first and second ratio.
+
+## CMFM
+
+| Key in `architectures` | Default | Meaning |
+| --- | --- | --- |
+| `cmfm_title` | `CMFM  \|  JOINT MATRIX FOOD MAP` | Figure title, with the same rule as `trpm_title`. |
+| `cmfm_footer` | explanatory sentence | Note below the matrices; an empty string hides it in the standard layout. |
+| `matrix_region` | `[.17, .10, .64, .27]` | `[left, bottom, width, height]` shared by all matrices, *figure*. |
+| `matrix_columns` | `2` | Matrices per row. |
+| `matrix_gap` | `[.06, .07]` | Horizontal and vertical gap between matrices, *figure*. |
+| `matrix_max_panel_width` | `.42` | Largest width of one matrix, *figure*. |
+| `matrix_extra_row_height` | `2.3` | Height added to the canvas for each extra row of matrices, *in*; ignored when `figsize` is given. |
+| `matrix_aspect` | `auto` | `auto` fills the region; `equal` draws square cells. |
+| `matrix_cmap` | `null` | Matplotlib colormap name; `null` derives the scale from the active profile. |
+| `matrix_zero_color` | `white` | Lowest color of the derived scale. |
+| `matrix_vmin` | `0.0` | Value at the low end of the color scale, matrix basis. |
+| `matrix_vmax` | `null` | Value at the high end; `null` uses 1 for `fraction` and the largest supplied cell for another basis. |
+| `matrix_annotate` | `true` | Write the value in each cell. |
+| `matrix_annotation_format` | `.2f` | Number format. Exact zero is written `0`; a positive value that rounds to zero is written `≈0`. |
+| `matrix_annotation_size` | `7.5` | Cell text size, *pt*. |
+| `matrix_annotation_light_color` | `white` | Text color on dark cells. |
+| `matrix_annotation_dark_color` | `#203544` | Text color on light cells. |
+| `matrix_contrast_threshold` | `.30` | Relative luminance (0–1) below which a cell counts as dark. |
+| `matrix_totals_visible` | `true` | Write row and column totals, marked Σ. |
+| `matrix_total_size` | `6.5` | Totals text size, *pt*. |
+| `matrix_tick_size` | `7` | Row and column label size, *pt*. |
+| `matrix_tick_wrap` | `12` | Characters per line in column labels; `null` disables wrapping. |
+| `matrix_title_pad` | `15` | Space between a matrix and its record ID, *pt*. |
+| `matrix_cell_edgecolor` | `#cbd6dd` | Color of the lines between cells. |
+| `matrix_cell_linewidth` | `.6` | Width of those lines, *pt*. |
+| `matrix_link_colors` | five colors | Color shared by a matrix title and its marker, in order; they repeat after the last one. |
+| `matrix_link_linewidth` | `2.0` | Edge width of a linked marker when its fill already encodes facies, group or probability, *pt*. |
+| `matrix_id_labels_visible` | `true` | Write the record ID beside each linked marker. |
+| `matrix_id_label_halo_width` | `2.5` | Width of the outline around those IDs, *pt*. |
+| `matrix_id_label_halo_color` | `white` | Color of that outline. |
+| `matrix_colorbar_visible` | `true` | Show the color scale. |
+| `matrix_colorbar_label` | `null` | Own label; `null` writes the declared basis. |
+| `matrix_colorbar_position` | `[.885, .10, .014, .27]` | `[left, bottom, width, height]`, *figure*. |
+| `matrix_colorbar_orientation` | `vertical` | `vertical` or `horizontal`. |
+
+The proportional layout uses its own `matrix_region` and `matrix_colorbar_position`, both with height `.25`.
+
+## Example
+
+```python
+from mpldtpm import load_matrix_config, plot
+import json
+
+config = load_matrix_config("src/mpldtpm/demo/matrix_config.yaml")
+records = json.load(open("src/mpldtpm/demo/matrix_data.json", encoding="utf-8"))
+fig, axes = plot(records, config, architecture="cmfm",
+                 matrix_ids=["MATRIX-01", "MATRIX-02"],
+                 style={"architectures": {"matrix_totals_visible": False,
+                                          "matrix_annotation_format": ".3f"}})
+```

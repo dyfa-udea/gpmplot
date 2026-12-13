@@ -1,0 +1,58 @@
+id: record_id
+groups:
+  A:
+  - column: methanol_pct
+    unit: '%'
+    transform: minmax
+    bounds:
+    - 25
+    - 75
+  - column: pH
+    unit: pH
+    transform: minmax
+    bounds:
+    - 2
+    - 7
+  - column: solvent_mL_per_0p5g
+    unit: mL/0.5 g
+    transform: minmax
+    bounds:
+    - 10
+    - 20
+  B:
+  - column: temperature_C
+    unit: degC
+    transform: minmax
+    bounds:
+    - 10
+    - 70
+  - column: amplitude_pct
+    unit: '%'
+    transform: minmax
+    bounds:
+    - 30
+    - 70
+  - column: cycle_s
+    unit: s
+    transform: minmax
+    bounds:
+    - 0.2
+    - 0.7
+group_labels:
+  A: Group A
+  B: Group B
+responses:
+- column: anthocyanins_mg_g_pred
+  label: anthocyanins_mg_g
+  unit: mg/g
+  bounds:
+  - 19.91
+  - 40.0
+  kind: out_of_fold_prediction
+- column: phenolics_mg_g_pred
+  label: phenolics_mg_g
+  unit: mg GAE/g
+  bounds:
+  - 35.11
+  - 71.07
+  kind: out_of_fold_prediction

@@ -1,0 +1,69 @@
+# Changelog
+
+## 0.5.0.dev0 — corrections from the code review, 2026-12-13
+
+- Density cells and their clip now stretch with the response diamond and the TRPM rhombi in the proportional layout; they no longer appear separated or cut.
+- The note on synthetic thresholds appears only in Demo. Other cases state that facies follow the declared thresholds.
+- Axis numbers in the proportional layout are computed from `side_axes.tick_fractions`. The presentation key `triangle_axis_values` can no longer be overridden.
+- Record IDs are compared as stripped text in every layer, so numeric IDs and IDs with surrounding spaces work with selection, facies, and groups.
+- `resolve_style` rejects wrong types, negative sizes, invalid colors, and lists of the wrong length, and names the setting.
+- Equal input now gives identical SVG and PDF files, as was already the case for PNG.
+- `plot` and `render_profile` close the figures they opened when they fail.
+
+## 0.5.0.dev0 — focal percentage, intensity, and actual shares, 2026-12-13
+
+- Separate the focal percentage from axis autoscale. Scaled inputs always read `focal %` with their limits; inputs in one shared unit read `%`.
+- Ternary autoscale now enlarges a window equally in all directions, so its ticks show actual values. The earlier method remains as `ternary_scale.autoscale_method="affine_closure"`.
+- Marker area shows the group sum removed by closure in DTPM and TRPM, with a legend that also lists records without a position.
+- Add the style blocks `ternary_scale` and `magnitude`. This changes the default appearance of DTPM and TRPM; source values, exported coordinates, and facies are unchanged.
+
+## 0.5.0.dev0 — TRPM and CMFM on the DTPM visual system, 2026-12-12
+
+- TRPM now uses the DTPM drawing path. It gains axis ticks and named ratio titles, density, groups, legends, selection labels, facies regions, reference points, panel gap, figure size, interaction, linear ratio focus, and an open marker for undefined ratios. It now omits the same out-of-range records as DTPM; the earlier version drew them.
+- CMFM now compares several matrices linked by color and ID to the response diamond, with totals, automatic text contrast, profile-derived colors, facies regions, groups, and optional click selection. Percent or other bases no longer saturate silently at one.
+- Both architectures use the five named profiles and the proportional layout, from Python and the command line. `render_profile` accepts partial overrides.
+- Add `matrix_records`, `find_hidden_pairs`, `trpm_coordinates`, and a synthetic matrix fixture. `mpldtpm demo` also exports `trpm/` and `cmfm/`.
+- Document every TRPM and CMFM key in `PARAMETERS.md`, the arguments of `plot` and `render_profile`, and the command help; extend the tutorial. A test fails if a key or argument lacks its description.
+- Unreleased `style.architectures` keys for ratio text and the CMFM canvas were replaced.
+- DTPM figures and coordinates are unchanged: 44 Demo PNG, CSV and JSON files are byte-identical to the previous code.
+
+## 0.4.0rc15 — embedded descriptions and command help, 2026-12-10
+
+- Replace the obsolete G3 package description, document the Demo entry point, and clarify CLI help for profile/layout fallback, density options, and the P02 calculated reference. Keep help text legible in Windows consoles. No numerical or plotting behavior changed.
+
+## 0.4.0rc13–rc14 — documentation synchronized with the verified local build, 2026-12-10
+
+- Document the five current palettes, the protected Demo baseline, the shared legend position, the vertical Demo density scale, and the CLI layout boundary. No plotting or numerical behavior changed from rc12.
+
+## 0.4.0rc12 — distinct visual profiles, 2026-12-10
+
+- Keep the accepted `demo` baseline and monochrome `grayscale` profile; give `journal` muted blue/violet, `high_contrast` saturated blue/yellow/magenta/turquoise, and `exploratory` violet/pink/turquoise/lime facies palettes.
+- Regenerate the synthetic gallery from the installed wheel and verify five distinct palettes, visible right-side legends, identical coordinates, and 49 passing tests.
+
+## 0.4.0rc7–rc11 — synthetic Demo and visual completion, 2026-12-10
+
+- Make the deterministic 60-record Demo the software test and tutorial reference, add `mpldtpm demo`, and export four illustrative facies, density, groups, selection, target matches, and five protected profiles.
+- Use the proportional Demo presentation for the main and companion figures. Move the shared legend beside the diamond and make the Demo density colorbar vertical. Keep the generic colorbar orientation configurable.
+- Retain P02 as a historical observed-data example; preserve its source attribution and case-specific thresholds.
+
+## 0.4.0rc4–rc6 — provenance and profile foundations, 2026-12-10
+
+- Replace the formerly adapted density and category implementation with local code; keep compatibility names and the historical provenance notice.
+- Add protected profile definitions with bundled-source hash checks and reproducible output manifests.
+- Add linked facies focus and matched-scale per-facies exports; draw boundary markers without clipping by default.
+
+## 0.4.0rc3 — English output and documentation audit, 2026-12-10
+
+- Converted bundled P02 figure labels, legends, annotations, selector text, facies labels, reference label, companion filenames, and package documentation to English.
+- Documented every public top-level function and class and added an architecture and dependency inventory.
+- Replaced pandas use in the packaged P02 example with Python's CSV reader; removed unused analysis extras for pandas, SciPy, and scikit-learn.
+- Added an end-to-end test that regenerates P02 and checks English SVG labels and companion filenames.
+
+## 0.4.0rc1 — release candidate, 2026-12-08
+
+- Package the six-input, two-response numerical encoding and Matplotlib figure API for offline use.
+- Include deterministic G4 comparison utilities and GPL-3.0 D-Piper adaptation notices.
+- Add a source-distribution tutorial, example data, release checks and Windows/Linux CI.
+- Keep the one-response and three-response design sketches outside the release API; they are unvalidated proposals.
+
+This is a local release candidate. No PyPI publication, repository tag or archival DOI has been assigned.

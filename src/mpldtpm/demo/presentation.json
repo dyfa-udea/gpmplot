@@ -1,0 +1,83 @@
+{
+  "diamond_stretch": 1.7320508075688772,
+  "diamond_ylim": [
+    -1.58,
+    1.78
+  ],
+  "diamond_position": [
+    0.28,
+    0.36,
+    0.44,
+    0.56
+  ],
+  "panel_gap": 0.34,
+  "panel_shift_y": 0.25,
+  "triangle_axis_values": [
+    80,
+    60,
+    40,
+    20
+  ],
+  "top_texts": [
+    {
+      "text": "Demo | DUAL TERNARY FOOD MAP",
+      "visible": true,
+      "x": 0.5,
+      "ha": "center",
+      "fontsize": 15,
+      "fontfamily": "DejaVu Sans",
+      "fontweight": "bold",
+      "fontstyle": "normal",
+      "color": "#203544",
+      "alpha": 1.0,
+      "linespacing": 1.2
+    },
+    {
+      "text": "Synthetic records · six inputs · two supplied responses",
+      "visible": true,
+      "x": 0.5,
+      "ha": "center",
+      "fontsize": 8,
+      "fontfamily": "DejaVu Sans",
+      "fontweight": "normal",
+      "fontstyle": "normal",
+      "color": "#5b6e79",
+      "alpha": 1.0,
+      "linespacing": 1.2
+    }
+  ],
+  "bottom_texts": [
+    {
+      "text": "Both triangles: focus % of transformed inputs; original values and units by ID.",
+      "visible": true,
+      "x": 0.5,
+      "ha": "center",
+      "fontsize": 7,
+      "fontfamily": "DejaVu Sans",
+      "fontweight": "normal",
+      "fontstyle": "normal",
+      "color": "#5b6e79",
+      "alpha": 1.0,
+      "linespacing": 1.2
+    },
+    {
+      "text": "Synthetic responses and illustrative thresholds only.",
+      "visible": true,
+      "x": 0.5,
+      "ha": "center",
+      "fontsize": 7.5,
+      "fontfamily": "DejaVu Sans",
+      "fontweight": "normal",
+      "fontstyle": "normal",
+      "color": "#6e4a37",
+      "alpha": 1.0,
+      "linespacing": 1.2
+    }
+  ],
+  "export_formats": [
+    "png",
+    "svg",
+    "pdf"
+  ],
+  "export_dpi": 220
+}

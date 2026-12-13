@@ -1,0 +1,58 @@
+id: record_id
+groups:
+  A:
+  - column: AC
+    unit: source scale
+    transform: minmax
+    bounds:
+    - 2.0
+    - 27.7
+  - column: GT
+    unit: source scale
+    transform: minmax
+    bounds:
+    - 67.12
+    - 81.68
+  - column: GC
+    unit: source scale
+    transform: minmax
+    bounds:
+    - 60.0
+    - 100.0
+  B:
+  - column: PV
+    unit: source scale
+    transform: minmax
+    bounds:
+    - 131.75
+    - 4248.0
+  - column: TV
+    unit: source scale
+    transform: minmax
+    bounds:
+    - 107.58
+    - 3363.0
+  - column: PkT
+    unit: source scale
+    transform: minmax
+    bounds:
+    - 3.7
+    - 7.0
+group_labels:
+  A: Group A
+  B: Group B
+responses:
+- column: HRD_pred
+  label: HRD
+  unit: panel score
+  bounds:
+  - 15.0
+  - 78.0
+  kind: out_of_fold_prediction
+- column: COH_pred
+  label: COH
+  unit: panel score
+  bounds:
+  - 31.0
+  - 98.0
+  kind: out_of_fold_prediction

@@ -1,0 +1,8 @@
+id: record_id
+matrix_field: matrix
+basis: fraction
+row_labels: [Type 1, Type 2, Type 3]
+column_labels: [Class A, Class B, Class C, Class D]
+responses:
+  - {column: hardness_supplied, label: Hardness, unit: N, bounds: [10, 45], kind: synthetic}
+  - {column: expansion_supplied, label: Expansion, unit: ratio, bounds: [1, 3.6], kind: synthetic}

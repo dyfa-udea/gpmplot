@@ -1,0 +1,9 @@
+{
+  "canvas": {"panel_gap": 0.08, "figsize": [10.8, 8.8]},
+  "frame": {"fills": ["#eef6f4", "#fff6e8", "#f3f0f8"],
+            "grid_levels": [0.25, 0.5, 0.75], "grid_width": 0.45},
+  "text": {"title": "DTPM | ejemplo configurable", "title_size": 14},
+  "markers": {"size": 30, "selected_size": 70},
+  "legend": {"show": true, "frame": true, "location": "upper right"},
+  "export": {"formats": ["svg", "png", "pdf"], "dpi": 220}
+}

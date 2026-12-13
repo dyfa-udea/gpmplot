@@ -1,0 +1,170 @@
+{
+  "canvas": {
+    "figsize": [
+      10.8,
+      8.8
+    ],
+    "facecolor": "white"
+  },
+  "frame": {
+    "ink": "#203544",
+    "grid": "#7199aa",
+    "muted": "#5b6e79",
+    "fills": [
+      "#eef6f4",
+      "#fff6e8",
+      "#f3f0f8"
+    ],
+    "outline_width": 1.35,
+    "grid_width": 0.75,
+    "grid_levels": [
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "grid_visible": true,
+    "grid_linestyle": "--",
+    "grid_alpha": 0.65,
+    "grid_zorder": 1,
+    "fill_visibles": [
+      true,
+      true,
+      true
+    ],
+    "fill_alphas": [
+      0.92,
+      0.9,
+      1.0
+    ],
+    "fill_hatches": [
+      null,
+      null,
+      null
+    ],
+    "fill_hatch_colors": [
+      "#b3d2d5",
+      "#dccaa9",
+      "#d0b7c7"
+    ],
+    "fill_hatch_linewidths": [
+      0.35,
+      0.45,
+      0.35
+    ],
+    "fill_zorders": [
+      0,
+      0,
+      0
+    ]
+  },
+  "text": {
+    "title_size": 15,
+    "subtitle_size": 8,
+    "footer_size": 7
+  },
+  "markers": {
+    "size": 34,
+    "marker": "D",
+    "color": "#247c96",
+    "edgecolor": "#173b4c",
+    "linewidth": 0.85,
+    "alpha": 0.72,
+    "selected_size": 56,
+    "panels": {
+      "A": {
+        "marker": "o",
+        "size": 29,
+        "color": "#267b95",
+        "edgecolor": "#174356",
+        "linewidth": 0.65,
+        "alpha": 0.72,
+        "selected_size": 58,
+        "selected_colors": [
+          "#075a79"
+        ],
+        "selected_edgecolor": "white",
+        "selected_linewidth": 1.1,
+        "selected_alpha": 1.0,
+        "hover_edgecolor": "#152c3b",
+        "hover_linewidth": 2.0
+      },
+      "B": {
+        "marker": "^",
+        "size": 35,
+        "color": "#ca7839",
+        "edgecolor": "#75421f",
+        "linewidth": 0.75,
+        "alpha": 0.76,
+        "selected_size": 64,
+        "selected_colors": [
+          "#9f4e13"
+        ],
+        "selected_edgecolor": "white",
+        "selected_linewidth": 1.2,
+        "selected_alpha": 1.0,
+        "hover_edgecolor": "#5a2e13",
+        "hover_linewidth": 2.1
+      },
+      "R": {
+        "marker": "D",
+        "size": 34,
+        "color": "#7c659e",
+        "edgecolor": "#4d3b69",
+        "linewidth": 0.8,
+        "alpha": 0.72,
+        "selected_size": 62,
+        "selected_colors": [
+          "#654093"
+        ],
+        "selected_edgecolor": "white",
+        "selected_linewidth": 1.2,
+        "selected_alpha": 1.0,
+        "hover_edgecolor": "#392750",
+        "hover_linewidth": 2.2
+      }
+    }
+  },
+  "side_axes": {
+    "tick_offset_px": 14,
+    "title_tick_gap_px": 23,
+    "inner_tick_offset_px": 12,
+    "tick_size": 6.5,
+    "title_size": 8
+  },
+  "bottom_texts": {
+    "gap_from_axes_px": 10,
+    "line_gap_px": 5,
+    "auto_crop": true,
+    "pad_inches": 0.08
+  },
+  "top_texts": {
+    "gap_from_diamond_px": 10,
+    "line_gap_px": 5,
+    "auto_crop": true,
+    "pad_inches": 0.08
+  },
+  "facies": {
+    "colors": ["#6c9f8b", "#256d59", "#dfa57f", "#aa5837"],
+    "fill_visible": true,
+    "fill_colors": ["#b9ddca", "#6fbaa0", "#f7d2bd", "#e89973"],
+    "fill_alpha": 0.62,
+    "boundary_styles": {
+      "R1": {"visible": true, "color": "#9c562b", "linewidth": 1.8},
+      "R2": {"visible": true, "color": "#9c562b", "linewidth": 1.8}
+    }
+  },
+  "legend": {
+    "show": true,
+    "location": "upper left",
+    "anchor": [0.61, 0.82],
+    "frame": true,
+    "font_size": 7,
+    "title_size": 8,
+    "marker_size": 5
+  },
+  "density": {
+    "colorbar_position": [0.755, 0.45, 0.014, 0.30],
+    "colorbar_orientation": "vertical"
+  }
+}

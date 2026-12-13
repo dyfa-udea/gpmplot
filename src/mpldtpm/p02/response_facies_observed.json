@@ -1,0 +1,6 @@
+{
+  "response": "moisture_pct",
+  "kind": "published_observation",
+  "thresholds": [14],
+  "labels": ["≤14 %", ">14 %"]
+}
