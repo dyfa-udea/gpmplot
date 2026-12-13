@@ -110,6 +110,7 @@ def draw_records(ax, rows, keys, mark, *, selected, color_of, scale, batch_thres
         """Return the marker-area multiplier of one record."""
         return area_factor(row[scale[0]], scale[1], style, *scale[2:]) if scale else 1
 
+    special = style["markers"]["selected_by_id"] if style else {}
     points, batches = {}, []
     undefined = {row["record_id"] for row in rows if undefined_key and row[undefined_key]}
     plain = [row for row in rows if row["record_id"] not in selected]
@@ -129,13 +130,23 @@ def draw_records(ax, rows, keys, mark, *, selected, color_of, scale, batch_thres
         kind = "selected_" if record_id in selected else ""
         artist = ax.scatter(row[keys[0]], row[keys[1]], s=factor(row) * mark[kind + "size"],
                             marker=mark["marker"], c=[color_of(record_id)],
-                            alpha=mark[kind + "alpha"], edgecolors=mark[kind + "edgecolor"],
+                            alpha=mark[kind + "alpha"],
+                            edgecolors=(special.get(record_id, {}) if kind else {}).get(
+                                "edgecolor", mark[kind + "edgecolor"]),
                             linewidths=mark[kind + "linewidth"], zorder=5 if kind else 4,
                             clip_on=mark["clip_on"], **transform)
         if record_id in undefined:
             mark_undefined(artist, artist.get_facecolor(), style)
         points[artist] = record_id
     return points, batches
+
+
+def label_placement(record_id, color, style):
+    """Return offset, alignment and color of the ID written beside a selected record."""
+    look = style["markers"]["selected_by_id"].get(record_id, {})
+    offset = look.get("label_offset", style["text"]["selected_id_offset"])
+    return {"xytext": tuple(offset), "ha": "right" if offset[0] < 0 else "left",
+            "color": look.get("edgecolor", color)}
 
 
 def record_positions(fig, ax):

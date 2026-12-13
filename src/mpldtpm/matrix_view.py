@@ -17,6 +17,7 @@ from .facies_view import attach_facies_view
 from .geometry import response_to_diamond
 from .layers import matrix_note
 from .magnitude import area_factor
+from .points import label_placement
 from .style import apply_fontfamily, marker_style, resolve_style
 
 
@@ -247,9 +248,10 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                     originals[artist] = (alpha, 5 if chosen else 4)
                 if linked and a["matrix_id_labels_visible"]:
                     id_labels.append(response_ax.annotate(
-                        rid, artist.get_offsets()[0], xytext=text["selected_id_offset"],
+                        rid, artist.get_offsets()[0],
                         textcoords="offset points", fontsize=text["selected_id_size"],
-                        fontweight="bold", color=color, zorder=6,
+                        fontweight="bold", zorder=6,
+                        **{**label_placement(rid, color, style), "color": color},
                         path_effects=[withStroke(linewidth=a["matrix_id_label_halo_width"],
                                                  foreground=a["matrix_id_label_halo_color"])]))
             if text["fontfamily"] is not None:

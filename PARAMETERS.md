@@ -44,6 +44,8 @@
 | **`target.legend_size`** | `7` | Legend text size in points. |
 | **`target.legend_location`**, **`target.legend_position`** | `center right`, `[-.42, .64]` | Anchor name and position, in panel units before the proportional stretch. |
 | **`markers.batch_threshold`** | `200` | Largest number of unselected records per panel drawn as separate artists; above it they share one collection. `0` always batches and `null` never does. DTPM and TRPM. |
+| **`markers.selected_by_id`** | `{}` | Own look of selected records: `{"ID": {"edgecolor": color, "label_offset": [dx, dy]}}`, offset in points. A negative `dx` writes the ID to the left. The edge color also colors the ID; in CMFM both follow `matrix_link_colors`. |
+| **`markers.selected_legend`** | `false` | List the IDs of `selected_by_id` with their edge color in the legend of the optional layers, for records too close to carry their name. |
 
 Names are not style: use `label` in the YAML configuration, `with_labels(config, mapping)`, or `--labels`.
 
@@ -134,7 +136,7 @@ Units: *figure* = fraction of figure width or height; *panel* = panel data units
 | `ratio_subtitle_position` | `[0, .755]` | Panel subtitle position, *panel*, standard layout. |
 | `ratio_labels_visible` | `true` | Show the two ratio titles, standard layout. |
 | `ratio_labels` | `{"A": [null, null], "B": [null, null]}` | Own titles for `[u, v]` in each panel; `null` builds them from the variable names. |
-| `ratio_label_form` | `formula` | `formula` writes `first / group total (%)`; `question` writes `1. How much first? (%)` and `2. Of the rest, second? (%)`. `ratio_labels` wins over both. |
+| `ratio_label_form` | `formula` | `formula` writes `first / group total (%)`; `question` writes `1. first? (%)` and `2. second in the rest? (%)`. `ratio_labels` wins over both. |
 | `ratio_label_offset` | `.17` | Distance from the side to its title, *panel*, standard layout. |
 | `ratio_undefined_facecolor` | `none` | Fill of a marker whose second ratio is undefined. |
 | `ratio_undefined_linewidth` | `1.4` | Edge width of that marker, *pt*. |

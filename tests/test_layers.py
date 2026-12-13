@@ -169,7 +169,34 @@ class Layers(DemoCase):
     def test_question_titles(self):
         fig, axes = plot(self.rows, self.config, architecture="trpm",
                          style={"architectures": {"ratio_label_form": "question"}})
-        self.assertIn("1. How much starch? (%)", [t.get_text() for t in axes[0].texts])
+        self.assertIn("1. starch? (%)", [t.get_text() for t in axes[0].texts])
+
+    def test_each_selected_record_can_have_its_own_edge_and_label_side(self):
+        first, second = (row[self.id] for row in self.rows[:2])
+        look = {"markers": {"selected_by_id": {
+            first: {"edgecolor": "#ff0000", "label_offset": [-9, 4]}}}}
+        options = {"selected_ids": [first, second], "density": False}
+        plain, _ = plot(self.rows, self.config, **options)
+        fig, _ = plot(self.rows, self.config, style=look, **options)
+        self.assertEqual(self.positions(plain), self.positions(fig))
+        for artist, rid in fig.dtpm_artists["points"].items():
+            if rid == first:
+                self.assertEqual(tuple(artist.get_edgecolor()[0]), to_rgba("#ff0000"))
+        labels = {label.get_text(): label for label in fig.dtpm_artists["id_labels"]}
+        self.assertEqual((labels[first].xyann, labels[first].get_ha()), ((-9, 4), "right"))
+        self.assertEqual(to_rgba(labels[first].get_color()), to_rgba("#ff0000"))
+        self.assertEqual(labels[second].get_ha(), "left")
+        look["markers"]["selected_legend"] = True
+        fig, _ = plot(self.rows, self.config, style=look, **options)
+        self.assertEqual([text.get_text() for text in
+                          fig.dtpm_artists["layer_legend"].get_texts()], [first])
+        cmfm, _ = plot(self.matrices, self.matrix_config, architecture="cmfm",
+                       matrix_ids=["MATRIX-01", "MATRIX-02"],
+                       style={"markers": {"selected_by_id": {"MATRIX-01": {"label_offset": [-9, 4]}}}})
+        self.assertEqual([label.get_ha() for label in cmfm.dtpm_artists["id_labels"]].count("right"), 1)
+        for bad in ({"x": {"size": 3}}, {"x": {"edgecolor": "nope"}}, {"x": {"label_offset": [1]}}):
+            with self.assertRaises(ValueError):
+                resolve_style({"markers": {"selected_by_id": bad}})
 
     def test_transition_lightens_without_reclassifying(self):
         rules = deepcopy(self.facies)

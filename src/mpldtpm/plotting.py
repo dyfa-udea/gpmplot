@@ -18,7 +18,7 @@ from .facies import draw_facies_regions, facies_legend, response_facies_classes
 from .facies_view import attach_facies_view
 from .interaction import attach_cursor
 from .architectures import trpm_coordinates
-from .points import draw_records
+from .points import draw_records, label_placement
 from .ratio_view import apply_ratio_display, draw_ratio_frame
 from .magnitude import add_magnitude_legend, magnitude_scale
 from .categories import category_palette, category_legend_handles
@@ -89,13 +89,15 @@ def _share_density_scale(fig, mappables, dens, *, method, classes):
     cb.set_label(dens["colorbar_label"], fontsize=dens["colorbar_label_size"])
 
 
-def _label_selected(ax, rows, keys, color_of, txt):
+def _label_selected(ax, rows, keys, color_of, style):
     """Write the ID beside each highlighted record."""
+    txt = style["text"]
     return [ax.annotate(row["record_id"], (row[keys[0]], row[keys[1]]),
                         xycoords=triangle_display_transform(ax) if ax.name == "ternary" else "data",
-                        xytext=txt["selected_id_offset"], textcoords="offset points",
-                        fontsize=txt["selected_id_size"], color=color_of(row["record_id"]),
-                        fontweight="bold") for row in rows]
+                        textcoords="offset points", fontsize=txt["selected_id_size"],
+                        fontweight="bold",
+                        **label_placement(row["record_id"], color_of(row["record_id"]), style))
+            for row in rows]
 
 
 def _write_figure_texts(fig, report, style, *, density, ratio):
@@ -234,7 +236,7 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
         batches.extend(joined)
         id_labels.extend(_label_selected(
             ax, [row for row in visible if row["record_id"] in selected], keys,
-            color_for(group), style["text"]))
+            color_for(group), style))
     if mappables:
         _share_density_scale(fig, mappables, style["density"], method=density_method,
                              classes=density_classes)
@@ -379,7 +381,7 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
                               interactive=interactive, figsize=figsize, style=style,
                               crossing=layers.get("crossing"))
         decorate_mode(fig, mode, hybrid, by_id)
-        if layers:
+        if layers or resolved["markers"]["selected_legend"]:
             draw_layers(fig, axes, layers, config, fig.dtpm_style)
             apply_fontfamily(fig, fig.dtpm_style)
         if target is not None:
@@ -398,7 +400,7 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
                           ratio=architecture == "trpm",
                           crossing=layers.get("crossing"))
         decorate_mode(fig, mode, hybrid, by_id)
-        if layers:
+        if layers or resolved["markers"]["selected_legend"]:
             draw_layers(fig, axes, layers, config, resolved)
             apply_fontfamily(fig, resolved)
         if target is not None:

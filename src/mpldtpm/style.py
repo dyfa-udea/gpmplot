@@ -101,6 +101,7 @@ DEFAULT_STYLE = {
                 "selected_colors": ["#087e8b", "#d95d39", "#7955a4", "#a76c14", "#175c9b"],
                 "alpha": .55, "selected_alpha": 1.0,
                 "selected_edgecolor": "white", "selected_linewidth": .7,
+                "selected_by_id": {}, "selected_legend": False,
                 "hover_edgecolor": "#111111", "hover_linewidth": 1.8,
                 "category_cmap": "tab10", "category_limit": 10,
                 "auto_select_max": 10, "batch_threshold": 200,
@@ -378,6 +379,14 @@ def _check_target(target, markers):
         raise ValueError("target.legend_label must be a nonempty string")
     if target["legend_location"] not in Legend.codes:
         raise ValueError("target.legend_location must be a Matplotlib legend location")
+    for record_id, look in markers["selected_by_id"].items():
+        if not isinstance(look, Mapping) or set(look) - {"edgecolor", "label_offset"}:
+            raise ValueError("markers.selected_by_id accepts edgecolor and label_offset for each ID")
+        offset = look.get("label_offset", [0, 0])
+        if ("edgecolor" in look and not mpl.colors.is_color_like(look["edgecolor"])) or \
+                not isinstance(offset, (list, tuple)) or len(offset) != 2 or \
+                not all(map(_is_number, offset)):
+            raise ValueError(f"markers.selected_by_id has an invalid value for {record_id}")
     limit = markers["batch_threshold"]
     if limit is not None and (type(limit) is not int or limit < 0):
         raise ValueError("markers.batch_threshold must be a nonnegative integer or null")

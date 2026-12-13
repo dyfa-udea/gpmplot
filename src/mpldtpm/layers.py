@@ -279,6 +279,13 @@ def _draw_paths(fig, axes, layer, style):
 def _legend_handles(layers, style):
     """Explain the layers present in the figure."""
     handles, frame = [], style["frame"]
+    if style["markers"]["selected_legend"]:
+        mark = marker_style(style, "R")
+        handles += [Line2D([], [], linestyle="none", marker=mark["marker"], markersize=7,
+                           markerfacecolor="none", markeredgecolor=look["edgecolor"],
+                           markeredgewidth=max(mark["selected_linewidth"], 1.5), label=record_id)
+                    for record_id, look in style["markers"]["selected_by_id"].items()
+                    if "edgecolor" in look]
     if "crossing" in layers:
         settings, mark = style["crossing"], marker_style(style, "R")
         for fraction in settings["legend_fractions"]:

@@ -17,7 +17,7 @@ PANELS = ("A", "B")
 def ratio_label_text(specs, override=(None, None), form="formula"):
     """Return the two axis titles as formulas or questions; explicit overrides win."""
     first, second, third = (spec.display_name for spec in specs)
-    default = ((f"1. How much {first}? (%)", f"2. Of the rest, {second}? (%)")
+    default = ((f"1. {first}? (%)", f"2. {second} in the rest? (%)")
                if form == "question" else
                (f"{first} / group total (%)", f"{second} / ({second} + {third}) (%)"))
     return tuple(default[i] if override[i] is None else override[i] for i in (0, 1))
