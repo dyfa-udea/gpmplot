@@ -13,7 +13,7 @@ DEFAULT_PROFILE = "demo"
 _DEMO = Path(__file__).resolve().parent / "demo"
 _BASE_SHA256 = {
     "style.json": "4a93b66e363613026dc313d077712e772038151ea343ed05ead3fbed8f4d1237",
-    "presentation.json": "bcdee82ad7d8ece8cbfcb4a0995b2f12771c5c34fb34471b84047785168a530a",
+    "presentation.json": "1710d1118d7e36b4aa3bee4b9ae132e50bd75c962725dc1813230cbae124ae81",
 }
 
 # Values here are presentation choices, never data transforms or facies rules.

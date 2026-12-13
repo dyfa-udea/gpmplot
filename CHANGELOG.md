@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0.dev0 — general diagram names, 2026-12-13
+
+- The names are now dual-ternary property mapping (DTPM), triple-rhombus property mapping (TRPM) and composition matrix–facies mapping (CMFM). The default figure titles no longer say FOOD MAP. Acronyms, functions, files, data and coordinates are unchanged.
+
 ## 0.5.0.dev0 — layers that link the three diagrams, 2026-12-13
 
 - Axis titles now carry only the variable name and the kind of percentage in every diagram. The limits of scaled inputs and the meaning of the TRPM axes moved to the note below the figure. This changes the text of earlier DTPM and TRPM figures, not their data.

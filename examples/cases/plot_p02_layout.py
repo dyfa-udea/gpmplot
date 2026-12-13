@@ -36,7 +36,7 @@ def render(case: str, output: Path) -> None:
     corners = label_responses(fig, diamond, config, style)
 
     top = [dict(item) for item in presentation["top_texts"]]
-    top[0]["text"] = f"{case} | DUAL TERNARY FOOD MAP"
+    top[0]["text"] = f"{case} | DUAL TERNARY PROPERTY MAP"
     top[1]["text"] = f"{len(data)} held-out records · six inputs · two supplied predictions"
     add_top_texts(fig, diamond, corners[2], top, style=style)
     bottom = [dict(item) for item in presentation["bottom_texts"]]

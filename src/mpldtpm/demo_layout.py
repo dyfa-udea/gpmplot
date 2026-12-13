@@ -95,7 +95,7 @@ def _write_captions(fig, diamond, tip, lower, config, style, presentation, *,
     """Write the title block above the diamond and the notes below the panels."""
     architecture = fig.dtpm_architecture
     ink, muted = style["frame"]["ink"], style["frame"]["muted"]
-    title = ("DUAL TERNARY FOOD MAP" if architecture == "dtpm" else
+    title = ("DUAL TERNARY PROPERTY MAP" if architecture == "dtpm" else
              style["architectures"][f"{architecture}_title"].split("|")[-1].strip())
     kinds = {response.kind for response in config.responses}
     description = ("held-out predictions" if kinds == {"out_of_fold_prediction"}

@@ -21,7 +21,7 @@ DEFAULT_STYLE = {
               "hybrid_colorbar_label": "Supplied probability (calibration declared)"},
     # TRPM and CMFM inherit every other block; these keys have no DTPM equivalent.
     "architectures": {
-        "trpm_title": "TRPM  |  TRIPLE RHOMBUS FOOD MAP",
+        "trpm_title": "TRPM  |  TRIPLE RHOMBUS PROPERTY MAP",
         "trpm_footer": "Right axis: share of the group. Left axis: share of what is left without it; open markers: nothing left. Original values by ID.",
         "ratio_subtitle": "Conditional ratios of transformed inputs",
         "ratio_title_position": [0, .83], "ratio_subtitle_position": [0, .755],
@@ -30,7 +30,7 @@ DEFAULT_STYLE = {
         "ratio_label_form": "name",
         "ratio_label_offset": .17,
         "ratio_undefined_facecolor": "none", "ratio_undefined_linewidth": 1.4,
-        "cmfm_title": "CMFM  |  JOINT MATRIX FOOD MAP",
+        "cmfm_title": "CMFM  |  COMPOSITION MATRIX–FACIES MAP",
         "cmfm_footer": "Cells are supplied joint values and are never inferred from totals; Σ marks row and column totals.",
         "matrix_region": [.17, .10, .64, .27], "matrix_columns": 2,
         "matrix_gap": [.06, .07], "matrix_max_panel_width": .42,
@@ -82,7 +82,7 @@ DEFAULT_STYLE = {
               "response_bounds_position": [0, .755],
               "response_1_label_position": [.91, .20],
               "response_2_label_position": [-.91, .20]},
-    "text": {"fontfamily": None, "title": "DTPM  |  DUAL TERNARY FOOD MAP",
+    "text": {"fontfamily": None, "title": "DTPM  |  DUAL TERNARY PROPERTY MAP",
              "title_size": 15, "title_position": [.5, .965],
              "subtitle_size": 8, "subtitle_position": [.5, .939],
              "footer": "Ternary positions show transformed shares; original values and group magnitudes are in the ID-keyed table.",

@@ -156,7 +156,7 @@ Units: *figure* = fraction of figure width or height; *panel* = panel data units
 
 | Key in `architectures` | Default | Meaning |
 | --- | --- | --- |
-| `trpm_title` | `TRPM  \|  TRIPLE RHOMBUS FOOD MAP` | Figure title. The proportional layout shows the case name and the text after the last `\|`. |
+| `trpm_title` | `TRPM  \|  TRIPLE RHOMBUS PROPERTY MAP` | Figure title. The proportional layout shows the case name and the text after the last `\|`. |
 | `trpm_footer` | explanatory sentence | Note below the panels; an empty string hides it in the standard layout. |
 | `ratio_subtitle` | `Conditional ratios of transformed inputs` | Line under each panel title, standard layout. |
 | `ratio_title_position` | `[0, .83]` | Panel title position, *panel*, standard layout. |
@@ -174,7 +174,7 @@ The focus of each ratio axis is set in another block: `axis_autoscale.AU`, `AV`,
 
 | Key in `architectures` | Default | Meaning |
 | --- | --- | --- |
-| `cmfm_title` | `CMFM  \|  JOINT MATRIX FOOD MAP` | Figure title, with the same rule as `trpm_title`. |
+| `cmfm_title` | `CMFM  \|  COMPOSITION MATRIX–FACIES MAP` | Figure title, with the same rule as `trpm_title`. |
 | `cmfm_footer` | explanatory sentence | Note below the matrices; an empty string hides it in the standard layout. |
 | `matrix_region` | `[.17, .10, .64, .27]` | `[left, bottom, width, height]` shared by all matrices, *figure*. |
 | `matrix_columns` | `2` | Matrices per row. |
