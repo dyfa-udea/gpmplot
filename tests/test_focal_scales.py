@@ -68,12 +68,14 @@ class FocalScaleContract(unittest.TestCase):
     def test_titles_do_not_depend_on_autoscale(self):
         config, rows = demo()
         for style in ({}, {"axis_autoscale": AUTO}):
-            _, axes = plot(rows, config, density=False, style=style)
-            self.assertIn("temperature\n(focal %, 120–160 °C)", [t.get_text() for t in axes[1].texts])
+            fig, axes = plot(rows, config, density=False, style=style)
+            self.assertIn("temperature (focal %)", [t.get_text() for t in axes[1].texts])
+            self.assertTrue(any("temperature 120–160 °C" in t.get_text() for t in fig.texts))
             self.assertIn("starch (%)", [text.get_text() for text in axes[0].texts])
-        _, axes = plot(rows, config, density=False, style={"ternary_scale": {
+        fig, axes = plot(rows, config, density=False, style={"ternary_scale": {
             "bounds_visible": False, "transformed_label": "scaled share"}})
         self.assertIn("temperature (scaled share)", [t.get_text() for t in axes[1].texts])
+        self.assertFalse(any("120–160" in t.get_text() for t in fig.texts))
 
     def test_area_separates_records_with_the_same_balance(self):
         config, rows = demo(("MIDDLE", (25, 140, 150)), ("MAXIMUM", (30, 160, 200)))

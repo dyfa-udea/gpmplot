@@ -8,7 +8,7 @@ import numpy as np
 from matplotlib.collections import PathCollection
 from matplotlib.patches import Polygon
 
-from .diagram_style import (DIAMOND, TRI, annotate_side, set_panel_gap, ternary_axis_title,
+from .diagram_style import (DIAMOND, TRI, annotate_side, focal_limits, set_panel_gap, ternary_axis_title,
                             ternary_tick_text, triangle_display_transform)
 from .ratio_view import ratio_label_text
 
@@ -124,8 +124,7 @@ def label_ratios(fig, axes, config, style):
     for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
         corners = np.asarray(ax.patches[0].get_xy())[:4]
         limits = fig.dtpm_axis_scale["AB"[panel]]["bounds"]
-        titles = ratio_label_text(specs, style["architectures"]["ratio_labels"]["AB"[panel]],
-                                  style["architectures"]["ratio_label_form"])
+        titles = ratio_label_text(specs, style, "AB"[panel])
         for axis, corner in ((0, 1), (1, 3)):
             low, high = limits[axis]
             artists = annotate_side(
@@ -155,10 +154,20 @@ def label_responses(fig, diamond, config, style, *, titles=None):
     return corners
 
 
-def ternary_note(style):
-    """Explain the two kinds of ternary percentage used by the figure."""
-    if style["ternary_scale"]["autoscale_method"] == "affine_closure":
-        return "Both triangles: stretched display % of transformed inputs; original values and units by ID."
-    scale = style["ternary_scale"]
-    return (f"{scale['share_label']}: actual share. {scale['transformed_label']}: share of the inputs "
-            "after scaling each one 0–1 between its limits. Original values and units by ID.")
+def ternary_note(style, config):
+    """Explain the percentages used by the figure and give the limits of scaled inputs."""
+    scale, limits = style["ternary_scale"], focal_limits(config, style)
+    if scale["autoscale_method"] == "affine_closure":
+        note = "Both triangles: stretched display % of transformed inputs; original values and units by ID."
+    elif all(spec.transform == "identity" for spec in config.input_specs):
+        note = f"{scale['share_label']}: actual share. Original values and units by ID."
+    else:
+        note = (f"{scale['share_label']}: actual share. {scale['transformed_label']}: share of the inputs "
+                "after scaling each one 0–1 between its limits. Original values and units by ID.")
+    return f"{note}\n{limits}" if limits else note
+
+
+def ratio_note(style, config):
+    """Explain the two TRPM axes and give the limits of scaled inputs."""
+    return "\n".join(part for part in (style["architectures"]["trpm_footer"],
+                                       focal_limits(config, style)) if part)

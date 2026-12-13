@@ -40,7 +40,7 @@ def render(case: str, output: Path) -> None:
     top[1]["text"] = f"{len(data)} held-out records · six inputs · two supplied predictions"
     add_top_texts(fig, diamond, corners[2], top, style=style)
     bottom = [dict(item) for item in presentation["bottom_texts"]]
-    bottom[0]["text"] = ternary_note(style)
+    bottom[0]["text"] = ternary_note(style, config)
     bottom[1]["text"] = "Responses are supplied out-of-fold predictions; no case-specific facies thresholds were applied."
     add_bottom_texts(fig, bottom_titles, bottom, style=style)
 

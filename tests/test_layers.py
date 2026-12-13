@@ -166,10 +166,14 @@ class Layers(DemoCase):
             with self.assertRaises(ValueError):
                 plot(self.rows, self.config, third_ratio=spec, **options)
 
-    def test_question_titles(self):
-        fig, axes = plot(self.rows, self.config, architecture="trpm",
-                         style={"architectures": {"ratio_label_form": "question"}})
-        self.assertIn("1. starch? (%)", [t.get_text() for t in axes[0].texts])
+    def test_axis_titles_are_short_names(self):
+        fig, axes = plot(self.rows, self.config, architecture="trpm")
+        texts = [t.get_text() for ax in axes[:2] for t in ax.texts]
+        for title in ("starch (%)", "protein (%)", "moisture (focal %)", "temperature (focal %)"):
+            self.assertIn(title, texts)
+        for architecture in ("dtpm", "trpm"):
+            fig, _ = plot(self.rows, self.config, architecture=architecture, density=False)
+            self.assertTrue(any("Limits: moisture 20–30 %" in t.get_text() for t in fig.texts))
 
     def test_each_selected_record_can_have_its_own_edge_and_label_side(self):
         first, second = (row[self.id] for row in self.rows[:2])

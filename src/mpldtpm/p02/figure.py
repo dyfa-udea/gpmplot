@@ -232,7 +232,7 @@ def _captions(fig, args, data, style):
     if args.axes:
         top[0]["text"] += " | AUTO SCALE"
     bottom = [dict(entry) for entry in p["bottom_texts"]]
-    bottom[0]["text"] = ternary_note(style)
+    bottom[0]["text"] = ternary_note(style, config)
     if args.bivariate_facies:
         top[0]["text"] = "P02 | MOISTURE AND HARDNESS FACIES"
         top[1]["text"] = (

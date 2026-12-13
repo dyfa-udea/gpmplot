@@ -2,9 +2,10 @@
 
 ## 0.5.0.dev0 — layers that link the three diagrams, 2026-12-13
 
+- Axis titles now carry only the variable name and the kind of percentage in every diagram. The limits of scaled inputs and the meaning of the TRPM axes moved to the note below the figure. This changes the text of earlier DTPM and TRPM figures, not their data.
 - Add `crossing.py`: the share of a joint matrix that its totals hide, the expected cells and the range each cell can take. `group_matrix` adds rows or columns and `margin_records` turns 3 × 3 matrices into DTPM and TRPM records.
 - Add the arguments `crossing`, `third_ratio`, `outcome` and `paths` to `plot`, `render_profile` and the command line, and `transition` to the facies rules.
-- CMFM can mark cells above or below their expected value and write their possible range. TRPM can word its axis titles as questions.
+- CMFM can mark cells above or below their expected value and write their possible range.
 - `markers.selected_by_id` gives a selected record its own edge color and label side, so two close records stay legible.
 - Every layer is off by default. Earlier figures and coordinates are unchanged. The gallery adds `layers/`.
 

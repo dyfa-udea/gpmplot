@@ -42,7 +42,7 @@ def build_layers(out: Path, matrix_rows, matrix_config, facies) -> dict:
            architecture="trpm",
            third_ratio={"panel": "B", "numerator": "class_d", "of": "class_cd",
                         "label": "Class D within C + D (%)"},
-           style_overrides={**look, "architectures": {"ratio_label_form": "question"}}, **common)
+           style_overrides=look, **common)
     result = render(grouped, grouped_config, out / "cmfm", "Demo", stem="CMFM", crossing=True,
                     architecture="cmfm", matrix_ids=["MATRIX-01", "MATRIX-02"],
                     style_overrides={**look, "crossing": {"marks_visible": True,

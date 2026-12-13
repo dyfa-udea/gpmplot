@@ -22,12 +22,12 @@ DEFAULT_STYLE = {
     # TRPM and CMFM inherit every other block; these keys have no DTPM equivalent.
     "architectures": {
         "trpm_title": "TRPM  |  TRIPLE RHOMBUS FOOD MAP",
-        "trpm_footer": "Conditional ratios of transformed inputs; open markers: second ratio undefined. Original values and units by ID.",
+        "trpm_footer": "Right axis: share of the group. Left axis: share of what is left without it; open markers: nothing left. Original values by ID.",
         "ratio_subtitle": "Conditional ratios of transformed inputs",
         "ratio_title_position": [0, .83], "ratio_subtitle_position": [0, .755],
         "ratio_labels_visible": True,
         "ratio_labels": {"A": [None, None], "B": [None, None]},
-        "ratio_label_form": "formula",
+        "ratio_label_form": "name",
         "ratio_label_offset": .17,
         "ratio_undefined_facecolor": "none", "ratio_undefined_linewidth": 1.4,
         "cmfm_title": "CMFM  |  JOINT MATRIX FOOD MAP",
@@ -411,8 +411,8 @@ def _check_layers(result):
             raise ValueError(f"crossing.{key} must be a numeric format") from exc
     if not 0 <= result["facies"]["transition_mix"] <= 1:
         raise ValueError("facies.transition_mix must be between 0 and 1")
-    if result["architectures"]["ratio_label_form"] not in ("formula", "question"):
-        raise ValueError("architectures.ratio_label_form must be formula or question")
+    if result["architectures"]["ratio_label_form"] not in ("name", "formula"):
+        raise ValueError("architectures.ratio_label_form must be name or formula")
     if result["layers"]["legend_location"] not in Legend.codes:
         raise ValueError("layers.legend_location must be a Matplotlib legend location")
     ratio = result["third_ratio"]

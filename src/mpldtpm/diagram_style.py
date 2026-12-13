@@ -159,9 +159,10 @@ def _base(ax, outline, fill, style=None, fill_index=0):
 def ternary_axis_title(spec, specs, style, *, fitted=None, name=None):
     """Name what the ticks of one ternary axis measure.
 
-    Three inputs in one shared unit give an actual share (%). Any other triplet
-    was first put on a common dimensionless scale: its focal % is the share of
-    the 0-1 scaled value, so the limits that define it are printed.
+    The title is the name and its kind of percentage. Three inputs in one shared
+    unit give an actual share (%). Any other triplet was first put on a common
+    dimensionless scale: its focal % is the share of the 0-1 scaled value. The
+    limits that define it go in the note below the figure (``focal_limits``).
     """
     name = spec.display_name if name is None else name
     unit = "°C" if spec.unit == "degC" else spec.unit
@@ -172,10 +173,17 @@ def ternary_axis_title(spec, specs, style, *, fitted=None, name=None):
         return f"{name} (display %)"
     if all(s.transform == "identity" for s in specs) and len({s.unit for s in specs}) == 1:
         return f"{name} ({scale['share_label']})"
-    label = scale["transformed_label"]
-    if scale["bounds_visible"] and spec.bounds is not None:
-        label += f", {spec.bounds[0]:g}–{spec.bounds[1]:g} {unit}"
-    return f"{name} ({label})"
+    return f"{name} ({scale['transformed_label']})"
+
+
+def focal_limits(config, style):
+    """Return one sentence with the limits of the scaled inputs, or an empty string."""
+    if not style["ternary_scale"]["bounds_visible"]:
+        return ""
+    parts = [f"{spec.display_name} {spec.bounds[0]:g}–{spec.bounds[1]:g} "
+             f"{'°C' if spec.unit == 'degC' else spec.unit}"
+             for spec in config.input_specs if spec.bounds is not None]
+    return f"Limits: {', '.join(parts)}." if parts else ""
 
 
 def ternary_tick_text(fitted, component, percents, style):

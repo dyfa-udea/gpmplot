@@ -4,7 +4,7 @@
 
 **Share (%).** Three inputs with the `identity` transform and one shared unit, such as masses in g, are divided by their sum. The ticks show the actual share, also when `axis_autoscale` is on.
 
-**Focal percentage (focal %).** Inputs with different units, such as mm, °C and min, cannot share a triangle directly. Each value is first scaled 0–1 between its declared limits, `z = (x − lower) / (upper − lower)`, and the three `z` are divided by their sum `S`. The focal percentage is `100 z / S`. It describes the balance among the three settings within those limits. It is not a percentage of temperature, time or thickness, and it changes if the limits change; the axis title therefore prints them.
+**Focal percentage (focal %).** Inputs with different units, such as mm, °C and min, cannot share a triangle directly. Each value is first scaled 0–1 between its declared limits, `z = (x − lower) / (upper − lower)`, and the three `z` are divided by their sum `S`. The focal percentage is `100 z / S`. It describes the balance among the three settings within those limits. It is not a percentage of temperature, time or thickness, and it changes if the limits change; the note below the figure therefore prints them.
 
 **Intensity.** The focal percentage does not keep `S`: all inputs at their midpoint and all at their upper limit give the same position. Marker area shows `S`, from 0 to 3 for three scaled inputs. Position, area and limits together define the original values. A record with the three inputs at their lower limit has `S = 0` and no position; the legend lists it.
 
@@ -15,7 +15,7 @@
 | **`ternary_scale.autoscale_method`** | `subtriangle` | `subtriangle` keeps actual values on the ticks. `affine_closure` is the earlier method, which stretches each component; its axes read `display %`. |
 | **`ternary_scale.share_label`** | `%` | Axis text for inputs in one shared unit. |
 | **`ternary_scale.transformed_label`** | `focal %` | Axis text for inputs scaled 0–1. |
-| **`ternary_scale.bounds_visible`** | `true` | Print the limits and unit of each scaled input in its axis title. |
+| **`ternary_scale.bounds_visible`** | `true` | Print the limits and unit of each scaled input in the note below the figure. Axis titles carry only the name and the kind of percentage. |
 | **`ternary_scale.tick_format`** | `.3g` | Number format of the ternary ticks. |
 | **`magnitude.visible`** | `true` | Show `S` as marker area. Density layers have no individual markers and ignore it. |
 | **`magnitude.panels`** | `transformed` | `transformed` applies it to groups with scaled inputs; a list such as `["A", "B"]` selects panels. |
@@ -136,7 +136,7 @@ Units: *figure* = fraction of figure width or height; *panel* = panel data units
 | `ratio_subtitle_position` | `[0, .755]` | Panel subtitle position, *panel*, standard layout. |
 | `ratio_labels_visible` | `true` | Show the two ratio titles, standard layout. |
 | `ratio_labels` | `{"A": [null, null], "B": [null, null]}` | Own titles for `[u, v]` in each panel; `null` builds them from the variable names. |
-| `ratio_label_form` | `formula` | `formula` writes `first / group total (%)`; `question` writes `1. first? (%)` and `2. second in the rest? (%)`. `ratio_labels` wins over both. |
+| `ratio_label_form` | `name` | `name` writes only the variable, as in `starch (%)`; the footer explains that the left axis is the share of what is left. `formula` writes `first / group total (%)`. `ratio_labels` wins over both. |
 | `ratio_label_offset` | `.17` | Distance from the side to its title, *panel*, standard layout. |
 | `ratio_undefined_facecolor` | `none` | Fill of a marker whose second ratio is undefined. |
 | `ratio_undefined_linewidth` | `1.4` | Edge width of that marker, *pt*. |

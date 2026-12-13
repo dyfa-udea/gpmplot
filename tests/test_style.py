@@ -92,8 +92,8 @@ class StyleContract(unittest.TestCase):
                           (axes[1].taxis, axes[1].laxis, axes[1].raxis)]
             else:
                 labels = [artist.get_text() for artist in axes[1].texts]
-            self.assertTrue(any("temperature (focal %, 120–160 °C)" in label.replace("\n", " ") for label in labels))
-            self.assertTrue(any("moisture (focal %, 20–30 %)" in label.replace("\n", " ") for label in labels))
+            self.assertTrue(any("temperature (focal %)" in label.replace("\n", " ") for label in labels))
+            self.assertTrue(any("moisture (focal %)" in label.replace("\n", " ") for label in labels))
             if backend == "mpltern":
                 ingredients = [axis.label.get_text() for axis in
                                (axes[0].taxis, axes[0].laxis, axes[0].raxis)]
@@ -113,7 +113,7 @@ class StyleContract(unittest.TestCase):
         fig, axes = plot(rows, cfg, density=False,
                          style={"axis_autoscale": {"B1": {"enabled": True}}})
         labels = [artist.get_text() for artist in axes[1].texts]
-        self.assertIn("temperature\n(focal %, 120–160 °C)", labels)
+        self.assertIn("temperature (focal %)", labels)
         plt.close(fig)
         with self.assertRaisesRegex(ValueError, "vertex_units_visible"):
             resolve_style({"frame": {"vertex_units_visible": "yes"}})

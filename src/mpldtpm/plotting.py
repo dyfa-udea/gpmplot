@@ -5,7 +5,7 @@ from matplotlib.axes import Axes
 import numpy as np
 from matplotlib.patches import Polygon
 
-from .diagram_style import (DIAMOND, TRI, create_layout, set_panel_gap,
+from .diagram_style import (DIAMOND, TRI, create_layout, focal_limits, set_panel_gap,
                             triangle_display_transform,
                             draw_response_frame, draw_ternary_frame)
 from .density import classify_occupancy, piper_cell_collection
@@ -100,7 +100,7 @@ def _label_selected(ax, rows, keys, color_of, style):
             for row in rows]
 
 
-def _write_figure_texts(fig, report, style, *, density, ratio):
+def _write_figure_texts(fig, report, config, style, *, density, ratio):
     """Write the title, the record counts and the footer of the generic layout."""
     frame, txt = style["frame"], style["text"]
     if ratio:
@@ -117,6 +117,8 @@ def _write_figure_texts(fig, report, style, *, density, ratio):
              f"{report['n_exact_collisions_D']} exact A/B/C coincidences",
              ha="center", fontsize=txt["subtitle_size"], color=frame["muted"])
     footer = style["architectures"]["trpm_footer"] if ratio else txt["footer"]
+    if footer and focal_limits(config, style):
+        footer += "\n" + focal_limits(config, style)
     if not density and footer:
         fig.text(*txt["footer_position"], footer,
                  ha="center", fontsize=txt["footer_size"], color=frame["muted"])
@@ -247,7 +249,7 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
                    title=group_by, title_fontsize=legend["title_size"])
     if facies:
         facies_legend(fig, facies, panel_marks[2], style)
-    _write_figure_texts(fig, report, style, density=density, ratio=ratio)
+    _write_figure_texts(fig, report, config, style, density=density, ratio=ratio)
     if panel_gap is None:
         panel_gap = style["canvas"]["panel_gap"]
     if panel_gap is not None:

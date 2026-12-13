@@ -13,7 +13,7 @@ from .layers import matrix_note, restore_layers
 from .plotting import plot
 from .profiles import DEFAULT_PROFILE, _merge, resolve_profile
 from .proportional import (label_ratios, label_responses, label_triangles, place_panels,
-                           place_response, show_selected_ids, stretch_rhombus, ternary_note,
+                           place_response, ratio_note, show_selected_ids, stretch_rhombus, ternary_note,
                            tick_percents)
 from .reference import add_reference_points
 from .style import resolve_style
@@ -108,9 +108,9 @@ def _write_captions(fig, diamond, tip, lower, config, style, presentation, *,
                   (f" · {view_label}" if view_label else ""), color=muted)
     add_top_texts(fig, diamond, tip, top, style=style)
     bottom = [dict(item) for item in presentation["bottom_texts"]]
-    bottom[0].update(text=ternary_note(style) if architecture == "dtpm" else
+    bottom[0].update(text=ternary_note(style, config) if architecture == "dtpm" else
                      matrix_note(style) if architecture == "cmfm" else
-                     style["architectures"]["trpm_footer"], color=muted)
+                     ratio_note(style, config), color=muted)
     bottom[1].update(text=(
         "No case-specific facies thresholds were applied." if fig.dtpm_facies is None else
         "Facies classify supplied responses; thresholds are synthetic Demo choices."
@@ -192,6 +192,8 @@ matrix_ids, mode, hybrid, target, crossing, third_ratio, outcome, paths
         add_reference_points(fig, axes, config, reference_points, style=style)
     _arrange(fig, axes, presentation, mode, label_selected and bool(selected_ids))
     lower, corners = _label_sides(fig, axes, config, style)
+    # Short axis titles may end above the lower vertices, so both limit the notes.
+    lower = [*lower, *(ax.patches[0] for ax in axes[:-1] if ax.patches)]
     _write_captions(fig, axes[-1], corners[2], lower, config, style, presentation,
                     case=case, n_records=len(rows), view_label=view_label)
     if facies_focus is not None:
