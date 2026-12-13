@@ -7,7 +7,7 @@ from matplotlib.transforms import Affine2D
 
 from .geometry import response_to_diamond, ternary_to_xy
 from .axis_scale import ternary_tick_values
-from .style import resolve_style
+from .style import axis_titles, resolve_style
 
 
 TRI = np.array([[0, 0], [1, 0], [.5, np.sqrt(3)/2], [0, 0]])
@@ -183,7 +183,7 @@ def focal_limits(config, style):
     parts = [f"{spec.display_name} {spec.bounds[0]:g}–{spec.bounds[1]:g} "
              f"{'°C' if spec.unit == 'degC' else spec.unit}"
              for spec in config.input_specs if spec.bounds is not None]
-    return f"Limits: {', '.join(parts)}." if parts else ""
+    return f"{style['ternary_scale']['limits_label']} {', '.join(parts)}.".strip() if parts else ""
 
 
 def ternary_tick_text(fitted, component, percents, style):
@@ -200,7 +200,8 @@ def draw_ternary_frame(ax, specs, title: str, *, fill: str, style=None, fill_ind
     panel_name = "A" if fill_index == 0 else "B"
     levels = [100 * t for t in s["grid_levels"]]
     ticks = [ternary_tick_text(fitted, i, levels, style) for i in range(3)]
-    titles = [ternary_axis_title(spec, specs, style, fitted=fitted) for spec in specs]
+    titles = axis_titles(style, panel_name, [
+        ternary_axis_title(spec, specs, style, fitted=fitted) for spec in specs])
     show_percent = not s["vertex_units_visible"]
     if ax.name == "ternary":
         _apply_fill(ax.patch, fill, s, fill_index)
@@ -222,11 +223,9 @@ def draw_ternary_frame(ax, specs, title: str, *, fill: str, style=None, fill_ind
             ax.set_rlabel(titles[1], fontsize=txt["axis_size"], color=s["ink"])
         if s["panel_titles"]:
             ax.set_title(title, fontsize=txt["panel_title_size"], color=s["ink"],
-                         fontweight="bold", pad=s["native_title_pad"])
+                         fontweight=txt["heading_weight"], pad=s["native_title_pad"])
         return
     _base(ax, TRI, fill, style, fill_index)
-    # Two lines: long titles with limits would otherwise meet across the panel gap.
-    titles = [title.replace(" (", "\n(", 1) if ", " in title else title for title in titles]
     for level, t in enumerate(s["grid_levels"]):
         lines = (
             np.array([[t, 1-t, 0], [t, 0, 1-t]]),
@@ -259,10 +258,10 @@ def draw_ternary_frame(ax, specs, title: str, *, fill: str, style=None, fill_ind
                 align = "left"
             below = "\n" in label and i < 2  # Start a two-line title under the ticks.
             ax.text(TRI[i, 0]+offset[0], TRI[i, 1]+offset[1]+(.01 if below else 0), label,
-                    ha=align, va="top" if below else "center", color=s["ink"], fontsize=txt["axis_size"], fontweight="bold")
+                    ha=align, va="top" if below else "center", color=s["ink"], fontsize=txt["axis_size"], fontweight=txt["axis_weight"])
     if s["panel_titles"]:
         ax.text(.5, txt["panel_title_y"], title, ha="center", va="bottom", color=s["ink"],
-                fontsize=txt["panel_title_size"], fontweight="bold")
+                fontsize=txt["panel_title_size"], fontweight=txt["heading_weight"])
     if txt["panel_subtitle"]:
         ax.text(.5, txt["panel_subtitle_y"], txt["panel_subtitle"], ha="center",
                 va="bottom", color=s["muted"], fontsize=txt["panel_subtitle_size"])
@@ -296,7 +295,7 @@ def draw_response_frame(ax, responses, bounds, *, fill: str, style=None, fill_in
     names = [(r.display_name, r.unit) for r in responses]
     if s["panel_titles"]:
         ax.text(*s["response_heading_position"], txt["response_heading"], ha="center", va="bottom",
-                fontsize=txt["panel_title_size"], fontweight="bold", color=s["ink"])
+                fontsize=txt["panel_title_size"], fontweight=txt["heading_weight"], color=s["ink"])
     if txt["response_subheading"]:
         ax.text(*s["response_subheading_position"], txt["response_subheading"],
                 ha="center", fontsize=txt["panel_subtitle_size"], color=s["muted"])
@@ -305,10 +304,11 @@ def draw_response_frame(ax, responses, bounds, *, fill: str, style=None, fill_in
                 f"R1 {bounds[0, 0]:g}–{bounds[0, 1]:g} {names[0][1]}"
                 f"   |   R2 {bounds[1, 0]:g}–{bounds[1, 1]:g} {names[1][1]}",
                 ha="center", fontsize=txt["response_bounds_size"], color=s["muted"])
-        ax.text(*s["response_1_label_position"], f"R1 ↑ {names[0][0]} ({names[0][1]})",
-                ha="left", fontsize=txt["axis_size"], color=s["ink"], fontweight="bold")
-        ax.text(*s["response_2_label_position"], f"R2 ↑ {names[1][0]} ({names[1][1]})",
-                ha="right", fontsize=txt["axis_size"], color=s["ink"], fontweight="bold")
+        titles = axis_titles(style, "R", [f"R{i} ↑ {name} ({unit})"
+                                          for i, (name, unit) in enumerate(names, 1)])
+        for i, align in ((1, "left"), (2, "right")):
+            ax.text(*s[f"response_{i}_label_position"], titles[i - 1], ha=align,
+                    fontsize=txt["axis_size"], color=s["ink"], fontweight=txt["axis_weight"])
     ax.set_xlim(*s["diamond_xlim"])
     ax.set_ylim(*s["diamond_ylim"])
 

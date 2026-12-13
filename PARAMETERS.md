@@ -117,6 +117,33 @@ plot(grouped, grouped_config, crossing=True, architecture="cmfm")   # CMFM
 | **`paths.gap`**, **`paths.curvature`** | `2.5`, `0` | Space between arrow and record in points; bend as a fraction of its length. |
 | **`paths.zorder`**, **`paths.legend_label`** | `5.2`, `Change between records` | Drawing order, and legend text when `paths` has no `label`. |
 
+| **`layers.selected_marker_size`**, **`layers.selected_marker_linewidth`** | `7`, `1.5` | Markers of `selected_by_id` in the legend: size and smallest edge width, in points. |
+| **`crossing.legend_format`**, **`crossing.legend_linewidth`** | `.2f`, `.7` | Number format and edge width, in points, of the legend samples. |
+| **`crossing.marks_note`**, **`crossing.bounds_note`** | see `style.py` | Sentences of the note below the matrices. `marks_note` accepts `{above}`, `{below}` and `{threshold}`; `""` omits the sentence. |
+| **`crossing.bounds_label`** | `[{low}–{high}]` | Text of the range in each cell. |
+| **`third_ratio.tick_length`** | `2` | Tick length of the color scale, in points. |
+| **`outcome.count_label`**, **`outcome.weight`**, **`outcome.box_pad`** | `{positive}/{n}`, `bold`, `.2` | Text of each count, its font weight, and the padding of its box in font sizes. |
+| **`outcome.legend_label`** | `x/n: {label} / reported`, then `(gray: n < {few})` | Legend text; `""` omits it. |
+| **`paths.legend_marker`**, **`paths.legend_marker_size`** | `>`, `4` | Arrow head in the legend: Matplotlib marker and size in points. |
+
+## Texts of the figure (all architectures)
+
+Each automatic text has three states: `null` writes it, `""` hides it, and any other text replaces it. Both layouts use these keys, except `facies_note`, which only the proportional layout draws.
+
+```json
+{"captions": {"title": "Essential oils, {n_records} records", "subtitle": ""},
+ "text": {"axis_titles": {"A": ["Hydrocarbons", null, null], "R": [null, "log MIC"]}}}
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| **`captions.title`**, **`captions.subtitle`** | `null` | Lines above the response diamond. They accept `{n_records}` and `{case}`; `{case}` is empty in the generic layout. |
+| **`captions.note`** | `null` | Note below the panels: kind of percentage, limits, and meaning of the marks. Replacing it also removes the limits of scaled inputs, so state them in the caption of the article. |
+| **`captions.facies_note`** | `null` | Line that says which thresholds define the facies. |
+| **`text.axis_titles`** | all `null` | Complete axis titles: three for `A`, three for `B` and two for `R`. They replace name, percentage and unit. In TRPM, `A` and `B` use `architectures.ratio_labels`. Panels may be omitted. |
+| **`text.heading_weight`**, **`text.axis_weight`**, **`text.selected_id_weight`** | `bold` | Font weight of titles, of axis titles in the generic layout, and of record IDs. The proportional layout uses `side_axes.title_weight` for its axes. |
+| **`ternary_scale.limits_label`** | `Limits:` | Word before the limits of the scaled inputs. |
+
 # TRPM and CMFM parameters
 
 TRPM also uses `magnitude`. TRPM and CMFM inherit the DTPM style blocks `canvas`, `frame`, `text`, `markers`, `density`, `target`, `legend`, `facies`, `facies_view`, `reference_marker`, `side_axes`, `top_texts`, `bottom_texts`, `modes` and `export`. The keys below exist only because DTPM has no equivalent. None of them changes source values.
@@ -181,6 +208,7 @@ The focus of each ratio axis is set in another block: `axis_autoscale.AU`, `AV`,
 | `matrix_colorbar_label` | `null` | Own label; `null` writes the declared basis. |
 | `matrix_colorbar_position` | `[.80, .43, .014, .20]` | `[left, bottom, width, height]`, *figure*. The default is to the right of the diamond; `[.885, .10, .014, .27]` places it beside the matrices. |
 | `matrix_colorbar_orientation` | `vertical` | `vertical` or `horizontal`. |
+| `matrix_outside_label` | ` (outside response range)` | Text added to the ID of a matrix whose responses fall outside the displayed range. |
 
 The proportional layout uses its own `matrix_region`, with height `.25`, and `matrix_colorbar_position`, `[.755, .42, .014, .24]`.
 

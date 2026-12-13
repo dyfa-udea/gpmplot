@@ -16,7 +16,7 @@ from .proportional import (label_ratios, label_responses, label_triangles, place
                            place_response, ratio_note, show_selected_ids, stretch_rhombus, ternary_note,
                            tick_percents)
 from .reference import add_reference_points
-from .style import resolve_style
+from .style import caption, resolve_style
 from .validation import normalized_ids, normalized_records
 
 __all__ = ["render", "export_architecture_records", "stretch_rhombus", "ternary_note"]
@@ -103,19 +103,26 @@ def _write_captions(fig, diamond, tip, lower, config, style, presentation, *,
     inputs = (f"{len(config.row_labels)} × {len(config.column_labels)} joint matrix"
               if architecture == "cmfm" else "six inputs")
     top = [dict(item) for item in presentation["top_texts"]]
-    top[0].update(text=f"{case} | {title}", color=ink)
-    top[1].update(text=f"{n_records} records · {inputs} · two {description}" +
-                  (f" · {view_label}" if view_label else ""), color=muted)
+    fields = {"case": case, "n_records": n_records}
+
+    def write(entry, key, default, color, **values):
+        """Set one text; an empty caption leaves no artist and no space."""
+        entry.update(text=caption(style, key, default, **values), color=color)
+        if not entry["text"]:
+            entry["visible"] = False
+
+    write(top[0], "title", f"{case} | {title}", ink, **fields)
+    write(top[1], "subtitle", f"{n_records} records · {inputs} · two {description}" +
+          (f" · {view_label}" if view_label else ""), muted, **fields)
     add_top_texts(fig, diamond, tip, top, style=style)
     bottom = [dict(item) for item in presentation["bottom_texts"]]
-    bottom[0].update(text=ternary_note(style, config) if architecture == "dtpm" else
-                     matrix_note(style) if architecture == "cmfm" else
-                     ratio_note(style, config), color=muted)
-    bottom[1].update(text=(
+    write(bottom[0], "note", ternary_note(style, config) if architecture == "dtpm" else
+          matrix_note(style) if architecture == "cmfm" else ratio_note(style, config), muted)
+    write(bottom[1], "facies_note", (
         "No case-specific facies thresholds were applied." if fig.dtpm_facies is None else
         "Facies classify supplied responses; thresholds are synthetic Demo choices."
         if case == "Demo" else
-        "Facies classify supplied responses by the declared thresholds."), color=ink)
+        "Facies classify supplied responses by the declared thresholds."), ink)
     add_bottom_texts(fig, lower, bottom, style=style)
 
 

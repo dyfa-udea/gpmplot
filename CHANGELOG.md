@@ -7,6 +7,7 @@
 - Add the arguments `crossing`, `third_ratio`, `outcome` and `paths` to `plot`, `render_profile` and the command line, and `transition` to the facies rules.
 - CMFM can mark cells above or below their expected value and write their possible range.
 - `markers.selected_by_id` gives a selected record its own edge color and label side, so two close records stay legible.
+- Every text and size added by the layers is now a style key. The block `captions` replaces or hides the title, subtitle and notes, and `text.axis_titles` replaces any axis title. The defaults keep the figures unchanged.
 - Every layer is off by default. Earlier figures and coordinates are unchanged. The gallery adds `layers/`.
 
 ## 0.5.0.dev0 — CMFM color bar, 2026-12-13

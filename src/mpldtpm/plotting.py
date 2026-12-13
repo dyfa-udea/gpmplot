@@ -11,7 +11,7 @@ from .diagram_style import (DIAMOND, TRI, create_layout, focal_limits, set_panel
 from .density import classify_occupancy, piper_cell_collection
 from .axis_scale import apply_axis_autoscale
 from .schema import Config
-from .style import apply_fontfamily, marker_style, resolve_style
+from .style import apply_fontfamily, caption, marker_style, resolve_style
 from .validation import normalized_ids, normalized_records, validate
 from .export import close_on_error
 from .facies import draw_facies_regions, facies_legend, response_facies_classes
@@ -95,7 +95,7 @@ def _label_selected(ax, rows, keys, color_of, style):
     return [ax.annotate(row["record_id"], (row[keys[0]], row[keys[1]]),
                         xycoords=triangle_display_transform(ax) if ax.name == "ternary" else "data",
                         textcoords="offset points", fontsize=txt["selected_id_size"],
-                        fontweight="bold",
+                        fontweight=txt["selected_id_weight"],
                         **label_placement(row["record_id"], color_of(row["record_id"]), style))
             for row in rows]
 
@@ -103,22 +103,26 @@ def _label_selected(ax, rows, keys, color_of, style):
 def _write_figure_texts(fig, report, config, style, *, density, ratio):
     """Write the title, the record counts and the footer of the generic layout."""
     frame, txt = style["frame"], style["text"]
+    fields = {"case": "", "n_records": report["n_records"]}
+    title = caption(style, "title", style["architectures"]["trpm_title"] if ratio else
+                    txt["title"], **fields)
     if ratio:
-        fig.suptitle(style["architectures"]["trpm_title"], x=txt["title_position"][0],
+        fig.suptitle(title, x=txt["title_position"][0],
                      y=txt["title_position"][1], fontsize=txt["title_size"],
-                     fontweight="bold", color=frame["ink"], va="baseline")
-    elif txt["title"]:
-        fig.text(*txt["title_position"], txt["title"], ha="center",
-                 fontsize=txt["title_size"], fontweight="bold", color=frame["ink"])
-    fig.text(*txt["subtitle_position"],
-             f"{report['n_records']} records  ·  {report['n_above_upper']} input-bound exclusions  ·  "
+                     fontweight=txt["heading_weight"], color=frame["ink"], va="baseline")
+    elif title:
+        fig.text(*txt["title_position"], title, ha="center", fontsize=txt["title_size"],
+                 fontweight=txt["heading_weight"], color=frame["ink"])
+    fig.text(*txt["subtitle_position"], caption(
+             style, "subtitle", f"{report['n_records']} records  ·  {report['n_above_upper']} input-bound exclusions  ·  "
              f"{report['n_response_outside_display']} response-display omissions  ·  "
              f"{report['n_exact_collisions_A']}/{report['n_exact_collisions_B']}/"
-             f"{report['n_exact_collisions_D']} exact A/B/C coincidences",
+             f"{report['n_exact_collisions_D']} exact A/B/C coincidences", **fields),
              ha="center", fontsize=txt["subtitle_size"], color=frame["muted"])
     footer = style["architectures"]["trpm_footer"] if ratio else txt["footer"]
     if footer and focal_limits(config, style):
         footer += "\n" + focal_limits(config, style)
+    footer = caption(style, "note", footer)
     if not density and footer:
         fig.text(*txt["footer_position"], footer,
                  ha="center", fontsize=txt["footer_size"], color=frame["muted"])

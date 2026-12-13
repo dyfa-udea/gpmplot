@@ -18,7 +18,7 @@ from .geometry import response_to_diamond
 from .layers import matrix_note
 from .magnitude import area_factor
 from .points import label_placement
-from .style import apply_fontfamily, marker_style, resolve_style
+from .style import apply_fontfamily, caption, marker_style, resolve_style
 
 
 def _colormap(style):
@@ -250,7 +250,7 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                     id_labels.append(response_ax.annotate(
                         rid, artist.get_offsets()[0],
                         textcoords="offset points", fontsize=text["selected_id_size"],
-                        fontweight="bold", zorder=6,
+                        fontweight=text["selected_id_weight"], zorder=6,
                         **{**label_placement(rid, color, style), "color": color},
                         path_effects=[withStroke(linewidth=a["matrix_id_label_halo_width"],
                                                  foreground=a["matrix_id_label_halo_color"])]))
@@ -280,7 +280,8 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                     if c["bounds_visible"]:
                         limits = [_cell_text(found[side][j, k], c["bounds_format"])
                                   for side in ("low", "high")]
-                        written.append(ax.text(k, j + c["bounds_offset"], f"[{'–'.join(limits)}]",
+                        written.append(ax.text(k, j + c["bounds_offset"], c["bounds_label"].format(
+                                                   low=limits[0], high=limits[1]),
                                                fontsize=c["bounds_size"], **options))
             return written
 
@@ -322,12 +323,12 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                         (n_columns - .5, j), xytext=(4, 0), textcoords="offset points",
                         ha="left", va="center", **options))
             annotations[panel].extend(describe_cells(ax, values))
-            note = " (outside response range)" if outside[ids.index(rid)] else ""
+            note = a["matrix_outside_label"] if outside[ids.index(rid)] else ""
             if crossing:
                 note += (f"  ·  {style['crossing']['legend_label'].lower()} "
                          f"{crossing['by_id'][rid]:{style['crossing']['title_format']}}")
             title = ax.set_title(rid + note, fontsize=text["panel_title_size"],
-                                 fontweight="bold", pad=a["matrix_title_pad"],
+                                 fontweight=text["heading_weight"], pad=a["matrix_title_pad"],
                                  color=link_colors[panel % len(link_colors)])
             if text["fontfamily"] is not None:
                 for item in (title, *annotations[panel]):
@@ -341,13 +342,15 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
             select_record(rid, panel)
         fig.dtpm_selected_record = shown[0]
 
-        fig.suptitle(a["cmfm_title"], x=text["title_position"][0], y=text["title_position"][1],
-                     fontsize=text["title_size"], fontweight="bold", color=frame["ink"], va="baseline")
-        fig.text(*text["subtitle_position"],
-                 f"{len(ids)} records  ·  {int(outside.sum())} response-display omissions  ·  "
-                 f"{len(shown)} supplied joint {'matrix' if len(shown) == 1 else 'matrices'} shown",
+        fields = {"case": "", "n_records": len(ids)}
+        fig.suptitle(caption(style, "title", a["cmfm_title"], **fields),
+                     x=text["title_position"][0], y=text["title_position"][1],
+                     fontsize=text["title_size"], fontweight=text["heading_weight"], color=frame["ink"], va="baseline")
+        fig.text(*text["subtitle_position"], caption(
+                 style, "subtitle", f"{len(ids)} records  ·  {int(outside.sum())} response-display omissions  ·  "
+                 f"{len(shown)} supplied joint {'matrix' if len(shown) == 1 else 'matrices'} shown", **fields),
                  ha="center", fontsize=text["subtitle_size"], color=frame["muted"])
-        footer = matrix_note(style)
+        footer = caption(style, "note", matrix_note(style))
         if footer:
             fig.text(*text["footer_position"], footer, ha="center",
                      fontsize=text["footer_size"], color=frame["muted"])

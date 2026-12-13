@@ -11,6 +11,7 @@ from matplotlib.patches import Polygon
 from .diagram_style import (DIAMOND, TRI, annotate_side, focal_limits, set_panel_gap, ternary_axis_title,
                             ternary_tick_text, triangle_display_transform)
 from .ratio_view import ratio_label_text
+from .style import axis_titles
 
 
 def stretch_rhombus(ax, stretch, ylim):
@@ -101,12 +102,14 @@ def label_triangles(fig, axes, config, style, *, names=None):
     bottom_titles = []
     for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
         fitted = fig.dtpm_axis_scale["AB"[panel]]
-        for edge, spec in enumerate(specs):
+        titles = axis_titles(style, "AB"[panel], [
+            ternary_axis_title(spec, specs, style, fitted=fitted,
+                               name=names[panel][edge] if names else None)
+            for edge, spec in enumerate(specs)])
+        for edge in range(3):
             inner = (panel == 0 and edge == 1) or (panel == 1 and edge == 2)
-            title = ternary_axis_title(spec, specs, style, fitted=fitted,
-                                       name=names[panel][edge] if names else None)
             artists = annotate_side(
-                fig, ax, TRI[edge], TRI[(edge + 1) % 3], title,
+                fig, ax, TRI[edge], TRI[(edge + 1) % 3], titles[edge],
                 ternary_tick_text(fitted, edge, tick_percents(style), style),
                 center=(.5, .29), inward=False, style=style,
                 tick_offset_px=style["side_axes"]["inner_tick_offset_px"] if inner else None)
@@ -143,7 +146,8 @@ def label_responses(fig, diamond, config, style, *, titles=None):
     """
     corners = np.asarray(diamond.patches[0].get_xy())[:4]
     bounds = np.asarray(fig.dtpm_axis_scale["R"]["bounds"])
-    titles = titles or [f"{spec.display_name} ({spec.unit})" for spec in config.responses]
+    titles = axis_titles(style, "R", titles or [f"{spec.display_name} ({spec.unit})"
+                                                for spec in config.responses])
     fractions = style["side_axes"]["tick_fractions"]
     for start, end, index, ascending in ((1, 2, 1, True), (2, 3, 0, False)):
         low, high = bounds[index]

@@ -50,7 +50,8 @@ DEFAULT_STYLE = {
         "matrix_id_label_halo_width": 2.5, "matrix_id_label_halo_color": "white",
         "matrix_colorbar_visible": True, "matrix_colorbar_label": None,
         "matrix_colorbar_position": [.80, .43, .014, .20],
-        "matrix_colorbar_orientation": "vertical"},
+        "matrix_colorbar_orientation": "vertical",
+        "matrix_outside_label": " (outside response range)"},
     "canvas": {"facecolor": "white", "figsize": [10.8, 8.8],
                "axes_positions": [[.06, .085, .42, .43], [.52, .085, .42, .43],
                                   [.28, .43, .44, .46]],
@@ -86,6 +87,9 @@ DEFAULT_STYLE = {
              "subtitle_size": 8, "subtitle_position": [.5, .939],
              "footer": "Ternary positions show transformed shares; original values and group magnitudes are in the ID-keyed table.",
              "footer_size": 7, "footer_position": [.5, .025],
+             "axis_titles": {"A": [None, None, None], "B": [None, None, None],
+                             "R": [None, None]},
+             "heading_weight": "bold", "axis_weight": "bold", "selected_id_weight": "bold",
              "panel_title_size": 10, "panel_title_y": 1.11,
              "panel_subtitle": "Transformed share (%) · each vertex = 100%",
              "panel_subtitle_size": 7, "panel_subtitle_y": 1.035,
@@ -94,6 +98,8 @@ DEFAULT_STYLE = {
              "selected_id_size": 7.5, "selected_id_offset": [5, 5],
              "response_heading": "C  |  SUPPLIED RESPONSES",
              "response_subheading": "Independent values, rotated for display"},
+    # null writes the automatic text, "" hides it and any other text replaces it.
+    "captions": {"title": None, "subtitle": None, "note": None, "facies_note": None},
     "markers": {"size": 22, "marker": "o", "color": "#57798a",
                 "edgecolor": "none", "linewidth": 0,
                 "clip_on": False,
@@ -170,7 +176,8 @@ DEFAULT_STYLE = {
                        for name in (*AXIS_NAMES, *RATIO_AXIS_NAMES)},
     "ternary_scale": {"autoscale_method": "subtriangle",
                       "share_label": "%", "transformed_label": "focal %",
-                      "bounds_visible": True, "tick_format": ".3g"},
+                      "bounds_visible": True, "limits_label": "Limits:",
+                      "tick_format": ".3g"},
     "magnitude": {"visible": True, "panels": "transformed",
                   "area_range": [.2, 3.2], "legend_visible": True,
                   "legend_fractions": [1/6, .5, 1], "legend_title": None,
@@ -182,25 +189,33 @@ DEFAULT_STYLE = {
     "layers": {"legend_visible": True, "legend_size": 6.5,
                "legend_location": "center right", "legend_position": [-.74, .52],
                "proportional_legend_position": [-.74, .42],
-               "legend_spacing": 1.0},
+               "legend_spacing": 1.0,
+               "selected_marker_size": 7, "selected_marker_linewidth": 1.5},
     "crossing": {"upper": None, "area_range": [.25, 3.0],
                  "legend_fractions": [0, .5, 1], "legend_label": "Crossing",
+                 "legend_format": ".2f", "legend_linewidth": .7,
                  "title_format": ".2f",
                  "marks_visible": False, "marks_threshold": .05,
                  "mark_above": "+", "mark_below": "−", "mark_size": 10,
                  "mark_position": [.38, -.28],
+                 "marks_note": "{above} / {below}: cell above / below the value expected from "
+                               "its totals by at least {threshold} % of the matrix total.",
                  "bounds_visible": False, "bounds_format": ".2f", "bounds_size": 5.5,
-                 "bounds_offset": .30},
+                 "bounds_offset": .30, "bounds_label": "[{low}–{high}]",
+                 "bounds_note": "[low–high]: range that the totals alone allow."},
     "third_ratio": {"cmap": "viridis", "undefined_color": "#9aa5ad",
                     "colorbar_visible": True,
                     "colorbar_positions": {"A": [.10, .66, .025, .30],
                                            "B": [.875, .66, .025, .30]},
-                    "label_size": 7, "tick_size": 6},
+                    "label_size": 7, "tick_size": 6, "tick_length": 2},
     "outcome": {"visible": True, "size": 9, "min_records": 10, "few_color": "#8d989e",
-                "box_color": "white", "box_alpha": .6, "zorder": 6.5, "positions": {}},
+                "box_color": "white", "box_alpha": .6, "box_pad": .2, "zorder": 6.5, "positions": {},
+                "weight": "bold", "count_label": "{positive}/{n}",
+                "legend_label": "x/n: {label} / reported\n(gray: n < {few})"},
     "paths": {"visible": True, "color": "#203544", "linewidth": 1.0, "alpha": .75,
               "arrowstyle": "-|>", "head_size": 8, "gap": 2.5, "curvature": 0.0,
-              "zorder": 5.2, "legend_label": "Change between records"},
+              "zorder": 5.2, "legend_label": "Change between records",
+              "legend_marker": ">", "legend_marker_size": 4},
     "export": {"formats": ["svg", "png", "pdf"], "dpi": 160,
                "bbox_inches": None, "transparent": False},
 }
@@ -392,6 +407,58 @@ def _check_target(target, markers):
         raise ValueError("markers.batch_threshold must be a nonnegative integer or null")
 
 
+_TEMPLATES = {("crossing", "marks_note"): ("above", "below", "threshold"),
+              ("crossing", "bounds_label"): ("low", "high"),
+              ("outcome", "count_label"): ("positive", "n"),
+              ("outcome", "legend_label"): ("label", "few"),
+              ("captions", "title"): ("case", "n_records"),
+              ("captions", "subtitle"): ("case", "n_records")}
+
+
+def _check_texts(result):
+    """Validate replaceable texts, the fields of their templates and font weights."""
+    for (block, key), fields in _TEMPLATES.items():
+        if result[block][key] is None:
+            continue
+        try:
+            result[block][key].format(**dict.fromkeys(fields, "0"))
+        except (AttributeError, KeyError, IndexError, ValueError) as exc:
+            raise ValueError(f"{block}.{key} must be text that uses only the fields "
+                             f"{', '.join('{' + field + '}' for field in fields)}") from exc
+    for key, value in result["captions"].items():
+        if value is not None and not isinstance(value, str):
+            raise ValueError(f"captions.{key} must be a string or null")
+    counts = {name: len(names) for name, names in DEFAULT_STYLE["text"]["axis_titles"].items()}
+    for panel, names in result["text"]["axis_titles"].items():
+        if (panel not in counts or not isinstance(names, (list, tuple)) or
+                len(names) != counts[panel] or
+                any(name is not None and not isinstance(name, str) for name in names)):
+            raise ValueError("text.axis_titles must map A and B to three strings or nulls, "
+                             "and R to two")
+    for block, key in (("text", "heading_weight"), ("text", "axis_weight"),
+                       ("text", "selected_id_weight"), ("outcome", "weight")):
+        try:
+            mpl.font_manager.FontProperties(weight=result[block][key])
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{block}.{key} must be a Matplotlib font weight") from exc
+    try:
+        mpl.markers.MarkerStyle(result["paths"]["legend_marker"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError("paths.legend_marker must be a valid Matplotlib marker") from exc
+
+
+def axis_titles(style, panel, defaults):
+    """Return the axis titles of one panel; names in ``text.axis_titles`` win."""
+    own = style["text"]["axis_titles"].get(panel) or [None] * len(defaults)
+    return [default if name is None else name for name, default in zip(own, defaults)]
+
+
+def caption(style, key, default, **fields):
+    """Return the text of one caption: automatic, replaced, or empty when hidden."""
+    value = style["captions"][key]
+    return default if value is None else value.format(**fields) if fields else value
+
+
 def _check_layers(result):
     """Validate the settings of the optional layers."""
     crossing = result["crossing"]
@@ -404,7 +471,7 @@ def _check_layers(result):
         raise ValueError("crossing.legend_fractions must lie between 0 and 1")
     if not 0 < crossing["marks_threshold"] < 1:
         raise ValueError("crossing.marks_threshold must be a share of the total between 0 and 1")
-    for key in ("title_format", "bounds_format"):
+    for key in ("title_format", "bounds_format", "legend_format"):
         try:
             float(format(.5, crossing[key]))
         except (TypeError, ValueError) as exc:
@@ -497,6 +564,7 @@ def resolve_style(style=None):
     _check_input_scales(result["ternary_scale"], result["magnitude"])
     _check_target(result["target"], result["markers"])
     _check_layers(result)
+    _check_texts(result)
     canvas = result["canvas"]
     if len(canvas["figsize"]) != 2 or any(not np.isfinite(float(v)) or float(v) <= 0
                                             for v in canvas["figsize"]):

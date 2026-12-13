@@ -121,10 +121,10 @@ def draw_ratio_frame(ax, specs, title, bounds, *, fill, style, fill_index):
             middle = response_to_diamond(np.array([.5, 0.] if axis == 0 else [0., .5]), unit)
             ax.text(middle[0] + sign * offset, middle[1] - offset, labels[axis],
                     rotation=45 * sign, rotation_mode="anchor", ha="center", va="center",
-                    fontsize=text["axis_size"], fontweight="bold", color=frame["ink"])
+                    fontsize=text["axis_size"], fontweight=text["axis_weight"], color=frame["ink"])
     if frame["panel_titles"]:
         ax.text(*ratio["ratio_title_position"], title, ha="center", va="bottom",
-                fontsize=text["panel_title_size"], fontweight="bold", color=frame["ink"])
+                fontsize=text["panel_title_size"], fontweight=text["heading_weight"], color=frame["ink"])
     if ratio["ratio_subtitle"]:
         ax.text(*ratio["ratio_subtitle_position"], ratio["ratio_subtitle"], ha="center",
                 va="bottom", fontsize=text["panel_subtitle_size"], color=frame["muted"])

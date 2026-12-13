@@ -20,6 +20,7 @@ from mpldtpm import (DEFAULT_STYLE, crossing_index, describe_crossing, expected_
                      margin_records, plot, read_csv, render_profile, resolve_style,
                      wilson_interval)
 from mpldtpm.cli import main
+from mpldtpm.demo_layout import _arrange, _label_sides, _resolve_look, _write_captions
 from mpldtpm.points import record_positions
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -263,7 +264,6 @@ class Layers(DemoCase):
 
     def test_proportional_layout_keeps_arrows_on_their_records(self):
         ids = [row[self.id] for row in self.rows[:2]]
-        from mpldtpm.demo_layout import _arrange, _resolve_look
         for architecture in ("dtpm", "trpm"):
             style, presentation = _resolve_look("demo", architecture, None, None)
             fig, axes = plot(self.rows, self.config, architecture=architecture, style=style,
@@ -304,16 +304,103 @@ class Layers(DemoCase):
                     {"crossing": {"bounds_format": "zz"}}, {"facies": {"transition_mix": 2}},
                     {"outcome": {"min_records": 1.5}}, {"outcome": {"positions": {"x": [1]}}},
                     {"paths": {"arrowstyle": "nope"}}, {"third_ratio": {"cmap": "nope"}},
-                    {"architectures": {"ratio_label_form": "x"}}):
+                    {"architectures": {"ratio_label_form": "x"}},
+                    {"captions": {"title": 3}}, {"captions": {"subtitle": "{unknown}"}},
+                    {"text": {"axis_titles": {"A": ["one"]}}}, {"text": {"axis_titles": {"Z": []}}},
+                    {"text": {"axis_weight": "nope"}}, {"outcome": {"count_label": "{x}"}},
+                    {"outcome": {"weight": "nope"}}, {"crossing": {"marks_note": "{"}},
+                    {"crossing": {"legend_format": "zz"}}, {"paths": {"legend_marker": "nope"}}):
             with self.assertRaises(ValueError):
                 resolve_style(bad)
         self.rows[0]["hidden"] = 1.2
         with self.assertRaises(ValueError):
             plot(self.rows, self.config, crossing="hidden")
 
+    def texts(self, fig):
+        """Return every visible text of a figure, legends included."""
+        fig.canvas.draw()
+        return [item.get_text() for item in fig.findobj(matplotlib.text.Text)
+                if item.get_visible() and item.get_text()]
+
+    def test_axis_titles_and_captions_are_replaceable_in_every_diagram(self):
+        look = {"captions": {"title": "Own {n_records}", "subtitle": "", "note": "Own note",
+                             "facies_note": "Own facies"},
+                "text": {"axis_titles": {"A": ["Own A1", None, None], "R": ["Own R1", None]}},
+                "architectures": {"ratio_labels": {"A": ["Own u", None], "B": [None, None]}}}
+        for architecture in ("dtpm", "trpm", "cmfm"):
+            rows, config = ((self.matrices, self.matrix_config) if architecture == "cmfm" else
+                            (self.rows, self.config))
+            default, _ = plot(rows, config, architecture=architecture, density=False)
+            fig, _ = plot(rows, config, architecture=architecture, density=False, style=look)
+            self.assertEqual(self.positions(default), self.positions(fig))
+            found = self.texts(fig)
+            expected = {f"Own {len(rows)}", "Own note", "Own R1"} | (
+                {"dtpm": {"Own A1"}, "trpm": {"Own u"}}.get(architecture, set()))
+            self.assertLessEqual(expected, set(found), architecture)
+            self.assertFalse([text for text in found if f"{len(rows)} records" in text])
+
+            style, presentation = _resolve_look("demo", architecture, look, None)
+            fig, axes = plot(rows, config, architecture=architecture, density=False, style=style)
+            _arrange(fig, axes, presentation, "P", False)
+            lower, corners = _label_sides(fig, axes, config, style)
+            _write_captions(fig, axes[-1], corners[2], lower, config, style, presentation,
+                            case="Demo", n_records=len(rows), view_label=None)
+            found = self.texts(fig)
+            self.assertLessEqual(expected | {"Own facies"}, set(found), architecture)
+            self.assertFalse([text for text in found if f"{len(rows)} records" in text])
+
+    def test_layer_texts_and_sizes_are_parameters(self):
+        look = {"outcome": {"count_label": "{positive} of {n}", "weight": "normal", "box_pad": .5,
+                            "legend_label": "Own count {few}"},
+                "paths": {"legend_marker": "s", "legend_marker_size": 9},
+                "crossing": {"legend_format": ".1f", "legend_linewidth": 2},
+                "layers": {"selected_marker_size": 11, "selected_marker_linewidth": 3},
+                "markers": {"selected_by_id": {"DEMO-001": {"edgecolor": "red"}},
+                            "selected_legend": True}}
+        fig, _ = plot(self.rows, self.config, density=False, response_facies=self.facies,
+                      crossing="hidden", outcome={"column": "result", "positive": "yes"},
+                      paths=[["DEMO-001", "DEMO-002"]], selected_ids=["DEMO-001"], style=look)
+        notes = [note for note in fig.dtpm_artists["layer_notes"] if note.get_text()]
+        self.assertTrue(notes)
+        for note in notes:
+            self.assertRegex(note.get_text(), r"^\d+ of \d+$")
+            self.assertEqual(note.get_fontweight(), "normal")
+        handles = {text.get_text(): handle for text, handle in zip(
+            fig.dtpm_artists["layer_legend"].get_texts(),
+            fig.dtpm_artists["layer_legend"].legend_handles)}
+        self.assertIn("Own count 10", handles)
+        self.assertIn("Crossing 0.5", handles)
+        self.assertEqual(handles["Crossing 0.5"].get_markeredgewidth(), 2)
+        self.assertEqual(handles["DEMO-001"].get_markersize(), 11)
+        self.assertEqual(handles["DEMO-001"].get_markeredgewidth(), 3)
+        self.assertEqual(handles["Change between records"].get_markersize(), 9)
+
+        fig, _ = plot(self.matrices, self.matrix_config, architecture="cmfm", style={
+            "crossing": {"marks_visible": True, "marks_note": "Marks {threshold}",
+                         "bounds_visible": True, "bounds_label": "{low} to {high}",
+                         "bounds_note": "Own range"}})
+        found = self.texts(fig)
+        self.assertTrue(any("Marks 5" in text and "Own range" in text for text in found))
+        self.assertTrue(any(re.fullmatch(r"[\d.]+ to [\d.]+", text) for text in found))
+
+        fig, _ = plot(self.rows, self.config, density=False,
+                      style={"ternary_scale": {"limits_label": "Range"}})
+        self.assertTrue(any("\nRange " in text for text in self.texts(fig)))
+
+        for length in (2, 7):
+            fig, _ = plot(self.rows, self.config, architecture="trpm", density=False,
+                          third_ratio={"panel": "A", "numerator": "part", "of": "fiber"},
+                          style={"third_ratio": {"tick_length": length}})
+            bar = fig.dtpm_artists["third_ratio_colorbar"]
+            self.assertEqual(bar.ax.yaxis.get_major_ticks()[0].tick2line.get_markersize(), length)
+
     def test_everything_is_documented(self):
         text = (ROOT / "PARAMETERS.md").read_text(encoding="utf-8")
-        for block in ("layers", "crossing", "third_ratio", "outcome", "paths"):
+        for key in ("axis_titles", "heading_weight", "axis_weight", "selected_id_weight"):
+            self.assertIn(f"`text.{key}`", text)
+        self.assertIn("`ternary_scale.limits_label`", text)
+        self.assertIn("`matrix_outside_label`", text)
+        for block in ("captions", "layers", "crossing", "third_ratio", "outcome", "paths"):
             for key in DEFAULT_STYLE[block]:
                 self.assertTrue(re.search(rf"`{block}\.{key}`", text), f"{block}.{key}")
         for key in ("transition_mix", "transition_label", "transition_legend"):

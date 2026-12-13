@@ -195,7 +195,7 @@ def _draw_third_ratio(fig, axes, layer, style):
             bar.ax.yaxis.set_ticks_position("left")
             bar.ax.yaxis.set_label_position("left")
         bar.set_label(layer["label"], fontsize=settings["label_size"], color=style["frame"]["ink"])
-        bar.ax.tick_params(labelsize=settings["tick_size"], length=2,
+        bar.ax.tick_params(labelsize=settings["tick_size"], length=settings["tick_length"],
                            labelcolor=style["frame"]["muted"])
         bar.outline.set_edgecolor(style["frame"]["ink"])
         fig.dtpm_artists["third_ratio_colorbar"] = bar
@@ -234,11 +234,12 @@ def _draw_outcome(fig, ax, layer, config, style):
                                dtype=float)
             xy = response_to_diamond(place[None], bounds)[0]
             notes.append(ax.annotate(
-                f"{positive}/{n}", tuple(xy), xytext=(0, 0), textcoords="offset points",
-                ha="center", va="center", fontsize=settings["size"], fontweight="bold",
+                settings["count_label"].format(positive=positive, n=n), tuple(xy), xytext=(0, 0), textcoords="offset points",
+                ha="center", va="center", fontsize=settings["size"],
+                fontweight=settings["weight"],
                 color=style["frame"]["ink"] if enough else settings["few_color"],
                 zorder=settings["zorder"],
-                bbox={"boxstyle": "round,pad=0.2", "facecolor": settings["box_color"],
+                bbox={"boxstyle": f"round,pad={settings['box_pad']}", "facecolor": settings["box_color"],
                       "edgecolor": "none", "alpha": settings["box_alpha"]}))
     layer["regions"] = table
     return notes
@@ -281,9 +282,12 @@ def _legend_handles(layers, style):
     handles, frame = [], style["frame"]
     if style["markers"]["selected_legend"]:
         mark = marker_style(style, "R")
-        handles += [Line2D([], [], linestyle="none", marker=mark["marker"], markersize=7,
+        handles += [Line2D([], [], linestyle="none", marker=mark["marker"],
+                           markersize=style["layers"]["selected_marker_size"],
                            markerfacecolor="none", markeredgecolor=look["edgecolor"],
-                           markeredgewidth=max(mark["selected_linewidth"], 1.5), label=record_id)
+                           markeredgewidth=max(mark["selected_linewidth"],
+                                               style["layers"]["selected_marker_linewidth"]),
+                           label=record_id)
                     for record_id, look in style["markers"]["selected_by_id"].items()
                     if "edgecolor" in look]
     if "crossing" in layers:
@@ -293,17 +297,20 @@ def _legend_handles(layers, style):
             area = mark["size"] * area_factor(value, layers["crossing"]["upper"], style, "crossing")
             handles.append(Line2D([], [], linestyle="none", marker=mark["marker"],
                                   markersize=np.sqrt(area), markerfacecolor="none",
-                                  markeredgecolor=frame["ink"], markeredgewidth=.7,
-                                  label=f"{settings['legend_label']} {value:.2f}"))
+                                  markeredgecolor=frame["ink"],
+                                  markeredgewidth=settings["legend_linewidth"],
+                                  label=f"{settings['legend_label']} "
+                                        f"{value:{settings['legend_format']}}"))
     if "outcome" in layers and style["outcome"]["visible"]:
-        few = style["outcome"]["min_records"]
-        handles.append(Line2D([], [], linestyle="none",
-                              label=f"x/n: {layers['outcome']['label']} / reported"
-                                    f"\n(gray: n < {few})"))
+        text = style["outcome"]["legend_label"].format(
+            label=layers["outcome"]["label"], few=style["outcome"]["min_records"])
+        if text:
+            handles.append(Line2D([], [], linestyle="none", label=text))
     if "paths" in layers and style["paths"]["visible"]:
         settings = style["paths"]
         handles.append(Line2D([], [], color=settings["color"], linewidth=settings["linewidth"],
-                              alpha=settings["alpha"], marker=">", markevery=[-1], markersize=4,
+                              alpha=settings["alpha"], marker=settings["legend_marker"],
+                              markevery=[-1], markersize=settings["legend_marker_size"],
                               label=layers["paths"]["label"] or settings["legend_label"]))
     return handles
 
@@ -354,9 +361,9 @@ def matrix_note(style):
     """Return the CMFM footer with the meaning of the marks and ranges in use."""
     settings, parts = style["crossing"], [style["architectures"]["cmfm_footer"]]
     if settings["marks_visible"]:
-        parts.append(f"{settings['mark_above']} / {settings['mark_below']}: cell above / below the value "
-                     f"expected from its totals by at least {100 * settings['marks_threshold']:.3g} % "
-                     "of the matrix total.")
+        parts.append(settings["marks_note"].format(
+            above=settings["mark_above"], below=settings["mark_below"],
+            threshold=f"{100 * settings['marks_threshold']:.3g}"))
     if settings["bounds_visible"]:
-        parts.append("[low–high]: range that the totals alone allow.")
+        parts.append(settings["bounds_note"])
     return "\n".join(part for part in parts if part)
