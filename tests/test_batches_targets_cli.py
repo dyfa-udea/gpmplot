@@ -190,6 +190,24 @@ class DrawnTarget(DemoCase):
         self.assertEqual(saved["ids"], summary["target"]["ids"])
 
 
+class MatrixColorBar(DemoCase):
+    def test_bar_is_right_of_the_diamond_for_one_or_more_rows(self):
+        from mpldtpm import resolve_profile
+        ids = [row["record_id"] for row in self.matrices]
+        for style in (None, resolve_profile("demo", "cmfm")[0]):
+            for count in (1, 2, 4):
+                with self.subTest(profile=style is not None, count=count):
+                    fig, axes = plot(self.matrices, self.matrix_config, architecture="cmfm",
+                                     matrix_ids=ids[:count], style=style)
+                    fig.canvas.draw()
+                    bar = fig.dtpm_artists["colorbar"].ax.get_window_extent()
+                    corners = axes[-1].transData.transform(axes[-1].patches[0].get_xy()[:4])
+                    self.assertGreater(bar.x0, corners[:, 0].max())
+                    self.assertGreater(bar.y1, corners[:, 1].min())
+                    self.assertLess(bar.y0, corners[:, 1].max())
+                    self.assertGreater(bar.y0, max(ax.get_window_extent().y1 for ax in axes[:-1]))
+
+
 class Labels(DemoCase):
     def test_labels_change_only_the_names_shown(self):
         config = with_labels(self.config, {"starch": "Corn starch", "hardness_supplied": "Firmness"})

@@ -64,9 +64,12 @@ def _lifted(style, extra_inches):
     x, y, w, h = style["architectures"]["matrix_region"]
     result["architectures"]["matrix_region"] = [x, y * height / total, w,
                                                 (h * height + extra_inches) / total]
+    region_top = y + h
     x, y, w, h = style["architectures"]["matrix_colorbar_position"]
-    result["architectures"]["matrix_colorbar_position"] = [
-        x, y * height / total, w, (h * height + extra_inches) / total]
+    # Beside the diamond the bar moves with it; beside the matrices it grows with them.
+    result["architectures"]["matrix_colorbar_position"] = (
+        lift([x, y, w, h]) if y >= region_top else
+        [x, y * height / total, w, (h * height + extra_inches) / total])
     return result, lift
 
 

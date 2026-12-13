@@ -108,10 +108,10 @@ The focus of each ratio axis is set in another block: `axis_autoscale.AU`, `AV`,
 | `matrix_id_label_halo_color` | `white` | Color of that outline. |
 | `matrix_colorbar_visible` | `true` | Show the color scale. |
 | `matrix_colorbar_label` | `null` | Own label; `null` writes the declared basis. |
-| `matrix_colorbar_position` | `[.885, .10, .014, .27]` | `[left, bottom, width, height]`, *figure*. |
+| `matrix_colorbar_position` | `[.80, .43, .014, .20]` | `[left, bottom, width, height]`, *figure*. The default is to the right of the diamond; `[.885, .10, .014, .27]` places it beside the matrices. |
 | `matrix_colorbar_orientation` | `vertical` | `vertical` or `horizontal`. |
 
-The proportional layout uses its own `matrix_region` and `matrix_colorbar_position`, both with height `.25`.
+The proportional layout uses its own `matrix_region`, with height `.25`, and `matrix_colorbar_position`, `[.755, .42, .014, .24]`.
 
 ## Example
 

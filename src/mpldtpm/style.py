@@ -48,7 +48,7 @@ DEFAULT_STYLE = {
         "matrix_link_linewidth": 2.0, "matrix_id_labels_visible": True,
         "matrix_id_label_halo_width": 2.5, "matrix_id_label_halo_color": "white",
         "matrix_colorbar_visible": True, "matrix_colorbar_label": None,
-        "matrix_colorbar_position": [.885, .10, .014, .27],
+        "matrix_colorbar_position": [.80, .43, .014, .20],
         "matrix_colorbar_orientation": "vertical"},
     "canvas": {"facecolor": "white", "figsize": [10.8, 8.8],
                "axes_positions": [[.06, .085, .42, .43], [.52, .085, .42, .43],

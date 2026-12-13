@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0.dev0 — CMFM color bar, 2026-12-13
+
+- The matrix color bar is now to the right of the response diamond. `architectures.matrix_colorbar_position` still moves it.
+
 ## 0.5.0.dev0 — batched markers, drawn targets, one command-line presentation, 2026-12-13
 
 - Draw more than 200 unselected records per panel as one collection. Exporting 5000 synthetic records took 0.6 s instead of 17.8 s on the development computer. `markers.batch_threshold` sets the limit.

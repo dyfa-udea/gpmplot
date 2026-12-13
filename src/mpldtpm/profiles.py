@@ -89,7 +89,7 @@ _ARCHITECTURE_OVERRIDES = {
     "cmfm": (
         {"canvas": {"figsize": [10.8, 8.8]},
          "architectures": {"matrix_region": [.17, .10, .64, .25],
-                           "matrix_colorbar_position": [.885, .10, .014, .25]}},
+                           "matrix_colorbar_position": [.755, .42, .014, .24]}},
         {"diamond_position": [.28, .36, .44, .56], "panel_shift_y": .02}),
 }
 
