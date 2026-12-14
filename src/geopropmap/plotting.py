@@ -2,6 +2,7 @@
 
 import matplotlib as mpl
 from matplotlib.axes import Axes
+from matplotlib.collections import PolyCollection
 import numpy as np
 from matplotlib.patches import Polygon
 
@@ -23,6 +24,7 @@ from .magnitude import add_magnitude_legend, magnitude_scale
 from .categories import category_palette, category_legend_handles
 from .target_view import draw_target
 from .layers import draw_layers, prepare_layers
+from .legends import bar_orientation, finish_legends
 
 
 PANELS = ("A", "B", "R")
@@ -63,29 +65,39 @@ def _draw_density_cells(ax, group, xy, style, *, bins, geometry, ratio):
         ax.add_collection(cells)
         return cells
     shape = "triangle" if triangle else "diamond"
-    cells = Axes.hexbin(ax, xy[:, 0], xy[:, 1], gridsize=bins,
-                        extent=(*frame[f"{shape}_xlim"], *frame[f"{shape}_ylim"]), mincnt=1,
-                        cmap=dens["cmap"], linewidths=dens["hex_linewidth"], zorder=3)
+    counted = Axes.hexbin(ax, xy[:, 0], xy[:, 1], gridsize=bins,
+                          extent=(*frame[f"{shape}_xlim"], *frame[f"{shape}_ylim"]), mincnt=1)
+    # One polygon per cell in panel units: the PDF backend of Matplotlib 3.11 drops the
+    # hexagons that hexbin places at negative offsets.
+    hexagon = counted.get_paths()[0].vertices
+    cells = PolyCollection([hexagon + center for center in counted.get_offsets()],
+                           closed=False, cmap=dens["cmap"], edgecolors="face",
+                           linewidths=dens["hex_linewidth"], zorder=3)
+    cells.set_array(counted.get_array())
+    counted.remove()
+    ax.add_collection(cells, autolim=False)
     cells.set_clip_path(Polygon(TRI if triangle else DIAMOND, closed=True,
                                 transform=ax.transData))
     return cells
 
 
-def _share_density_scale(fig, mappables, dens, *, method, classes):
-    """Give every panel one frequency scale and draw its color bar."""
+def _share_density_scale(fig, mappables, style, *, method, classes):
+    """Give every panel one frequency scale and draw and return its color bar."""
+    dens = style["density"]
     scale = classify_occupancy((cells.get_array() for _, cells in mappables),
                                method=method, classes=classes)
     fig.dtpm_density_scale = scale
     for _, cells in mappables:
         cells.set_norm(scale.norm)
     cb = fig.colorbar(mappables[0][1], cax=fig.add_axes(dens["colorbar_position"]),
-                      orientation=dens["colorbar_orientation"])
+                      orientation=bar_orientation(style, dens["colorbar_orientation"]))
     low, high = int(np.ceil(scale.breaks[0])), int(np.floor(scale.breaks[-1]))
     ticks = (np.arange(low, high + 1) if high - low <= dens["colorbar_all_ticks_max_span"] else
              np.unique(np.rint(np.linspace(low, high, dens["colorbar_sparse_tick_count"])).astype(int)))
     cb.set_ticks(ticks)
     cb.ax.tick_params(labelsize=dens["colorbar_tick_size"], length=dens["colorbar_tick_length"])
     cb.set_label(dens["colorbar_label"], fontsize=dens["colorbar_label_size"])
+    return cb
 
 
 def _label_selected(ax, rows, keys, color_of, style):
@@ -239,9 +251,8 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
         id_labels.extend(_label_selected(
             ax, [row for row in visible if row["record_id"] in selected], keys,
             color_for(group), style))
-    if mappables:
-        _share_density_scale(fig, mappables, style["density"], method=density_method,
-                             classes=density_classes)
+    density_bar = (_share_density_scale(fig, mappables, style, method=density_method,
+                                        classes=density_classes) if mappables else None)
     if categories and not density and legend["show"]:
         fig.legend(handles=category_legend_handles(panel_marks, category_colors, legend),
                    loc=legend["location"], bbox_to_anchor=legend["anchor"],
@@ -257,7 +268,8 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
     fig.dtpm_style = style
     fig.dtpm_facies = facies
     fig.dtpm_artists = {"points": points, "batches": batches, "axes": axes,
-                        "density": mappables, "legend": fig.legends,
+                        "density": mappables, "density_colorbar": density_bar,
+                        "legend": fig.legends,
                         "facies_boundaries": boundaries, "id_labels": id_labels,
                         "magnitude_legends": magnitude_legends,
                         "texts": fig.texts,
@@ -391,6 +403,7 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
             apply_fontfamily(fig, fig.dtpm_style)
         if target is not None:
             draw_target(fig, axes, data, config, target, fig.dtpm_style)
+        finish_legends(fig, fig.dtpm_style)
         return fig, axes
     if matrix_ids is not None:
         raise ValueError("matrix_ids requires architecture='cmfm'")
@@ -411,6 +424,7 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
         if target is not None:
             draw_target(fig, axes, data, config, target, resolved)
             apply_fontfamily(fig, resolved)
+        finish_legends(fig, resolved)
         return fig, axes
 
 

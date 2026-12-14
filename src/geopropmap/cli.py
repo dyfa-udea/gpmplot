@@ -7,7 +7,7 @@ from pathlib import Path
 from .architectures import load_matrix_config, validate_matrix
 from .companions import export_companions
 from .demo_layout import render
-from .export import save_figure
+from .export import content_box, save_figure
 from .facies_view import export_facies_views
 from .plotting import plot
 from .profiles import PROFILE_NAMES, resolve_profile
@@ -149,9 +149,10 @@ def _plot_command(args, data, cfg, out):
     if args.facies_focus:
         fig.dtpm_set_facies(args.facies_focus)
     export = fig.dtpm_style["export"]
+    box = content_box(fig) if export["crop_to_content"] else export["bbox_inches"]
     for fmt in export["formats"]:
         save_figure(fig, out / f"{arch.upper()}.{fmt}", dpi=export["dpi"],
-                    bbox_inches=export["bbox_inches"], transparent=export["transparent"])
+                    bbox_inches=box, transparent=export["transparent"])
     export_companions(fig, data, cfg, out, density_geometry=args.density_geometry,
                       density_bins=args.density_bins)
     if args.export_facies_views:

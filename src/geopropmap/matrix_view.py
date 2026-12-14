@@ -16,6 +16,7 @@ from .facies import draw_facies_regions, facies_legend, response_facies_classes
 from .facies_view import attach_facies_view
 from .geometry import response_to_diamond
 from .layers import matrix_note
+from .legends import bar_orientation
 from .magnitude import area_factor
 from .points import label_placement
 from .style import apply_fontfamily, caption, marker_style, resolve_style
@@ -207,7 +208,7 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
         colorbar = None
         if a["matrix_colorbar_visible"]:
             colorbar = fig.colorbar(images[0], cax=fig.add_axes(a["matrix_colorbar_position"]),
-                                    orientation=a["matrix_colorbar_orientation"],
+                                    orientation=bar_orientation(style, a["matrix_colorbar_orientation"]),
                                     extend="max" if largest > vmax else "neither")
             colorbar.set_label(a["matrix_colorbar_label"] if a["matrix_colorbar_label"] is not None
                                else f"Joint composition ({config.basis})",

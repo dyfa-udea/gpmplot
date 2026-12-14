@@ -7,9 +7,10 @@ import matplotlib.pyplot as plt
 
 from .companions import export_architecture_records, export_companions
 from .diagram_style import add_bottom_texts, add_top_texts
-from .export import close_on_error, save_figure
+from .export import close_on_error, content_box, save_figure
 from .facies_view import export_facies_views
 from .layers import matrix_note, restore_layers
+from .legends import finish_legends
 from .plotting import plot
 from .profiles import DEFAULT_PROFILE, _merge, resolve_profile
 from .proportional import (label_ratios, label_responses, label_triangles, place_panels,
@@ -205,14 +206,17 @@ color_value
     lower = [*lower, *(ax.patches[0] for ax in axes[:-1] if ax.patches)]
     _write_captions(fig, axes[-1], corners[2], lower, config, style, presentation,
                     case=case, n_records=len(rows), view_label=view_label)
+    finish_legends(fig, style if architecture != "cmfm" else fig.dtpm_style)
     if facies_focus is not None:
         fig.dtpm_set_facies(facies_focus)
 
     output.mkdir(parents=True, exist_ok=True)
     stem = stem or _default_stem(case, profile, architecture)
+    # The content box already includes the margin.
+    crop = ({"bbox_inches": content_box(fig)} if style["export"]["crop_to_content"] else
+            {"bbox_inches": "tight", "pad_inches": 0.08})
     for fmt in presentation["export_formats"]:
-        save_figure(fig, output / f"{stem}.{fmt}", dpi=presentation["export_dpi"],
-                    bbox_inches="tight", pad_inches=0.08)
+        save_figure(fig, output / f"{stem}.{fmt}", dpi=presentation["export_dpi"], **crop)
     export_companions(fig, rows, config, output, density_geometry=density_geometry,
                       density_bins=density_bins)
     if reference_points:

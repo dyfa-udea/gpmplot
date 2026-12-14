@@ -51,6 +51,25 @@
 
 Names are not style: use `label` in the YAML configuration, `with_labels(config, mapping)`, or `--labels`.
 
+## Legend borders, color bars and margins (all architectures)
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| **`legend.frame_all`** | `false` | Draw a border around every legend box, not only the main one. |
+| **`legend.border_color`**, **`legend.border_width`** | `null`, `null` | Color and width in points of the borders. `null` keeps the Matplotlib look. |
+| **`legend.border_square`** | `false` | Square corners instead of rounded ones. |
+| **`colorbar.orientation`** | `null` | `horizontal` or `vertical` for every color bar; `null` keeps the orientation of each layer. |
+| **`colorbar.placement`** | `panel` | `panel` uses the position of each layer. `legend` stacks the bars below the main legend box: facies or groups, else target, else optional layers. |
+| **`colorbar.legend_gap`** | `12` | Space in points between the legend box and the bar, and between two bars. |
+| **`colorbar.thickness`**, **`colorbar.length`** | `9`, `null` | Size of a stacked bar in points. A `null` length equals the width of the legend box. |
+| **`export.crop_to_content`** | `false` | Cut the exported figure to what is visible, so hidden texts leave no blank margins. |
+
+```python
+plot(rows, config, color_value={"column": "hardness"}, target=target,
+     style={"legend": {"frame_all": True, "border_color": "black"},
+            "colorbar": {"orientation": "horizontal", "placement": "legend"}})
+```
+
 ## Optional layers: what the totals hide, results, and changes
 
 Each layer is drawn only when its argument is given to `plot` or `render_profile`. None of them moves a record. Their values are in `fig.dtpm_layers` and `layers.json`.

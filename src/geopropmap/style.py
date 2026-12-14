@@ -131,7 +131,13 @@ DEFAULT_STYLE = {
                "legend_frame": False},
     "legend": {"show": True, "location": "upper right", "anchor": [.965, .93],
                "frame": False, "font_size": 7, "title_size": 7,
-               "marker_size": 5},
+               "marker_size": 5,
+               # Border of every framed legend; null keeps the Matplotlib look.
+               "frame_all": False, "border_color": None, "border_width": None,
+               "border_square": False},
+    # Common to every color bar. Gap, thickness and length in points.
+    "colorbar": {"orientation": None, "placement": "panel",
+                 "legend_gap": 12, "thickness": 9, "length": None},
     "facies": {"colors": ["#278568", "#bc6a45", "#7756a0", "#b79835"],
                "fill_visible": False, "fill_colors": [], "fill_alpha": 0.62,
                "fill_zorder": 0.4,
@@ -224,7 +230,8 @@ DEFAULT_STYLE = {
               "zorder": 5.2, "legend_label": "Change between records",
               "legend_marker": ">", "legend_marker_size": 4},
     "export": {"formats": ["svg", "png", "pdf"], "dpi": 160,
-               "bbox_inches": None, "transparent": False},
+               "bbox_inches": None, "transparent": False,
+               "crop_to_content": False},
 }
 
 
@@ -765,6 +772,17 @@ def resolve_style(style=None):
         pad = spec["padding_fraction"]
         if not np.isfinite(pad) or not 0 < pad <= 1:
             raise ValueError(f"axis_autoscale.{name}.padding_fraction must be in (0, 1]")
+    bars = result["colorbar"]
+    if bars["orientation"] not in (None, "horizontal", "vertical"):
+        raise ValueError("colorbar.orientation must be horizontal, vertical or null")
+    if bars["placement"] not in ("panel", "legend"):
+        raise ValueError("colorbar.placement must be panel or legend")
+    for name, value, low in (("colorbar.legend_gap", bars["legend_gap"], 0),
+                             ("colorbar.thickness", bars["thickness"], 1),
+                             ("colorbar.length", bars["length"], 1),
+                             ("legend.border_width", result["legend"]["border_width"], 0)):
+        if value is not None and (not _is_number(value) or value < low):
+            raise ValueError(f"{name} must be a number of points, at least {low}")
     if not result["export"]["formats"] or any(
             fmt not in ("png", "svg", "pdf", "eps", "ps") for fmt in result["export"]["formats"]):
         raise ValueError("export.formats contains an unsupported format")

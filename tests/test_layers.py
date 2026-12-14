@@ -13,6 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgba
+from matplotlib.legend import Legend
 
 import geopropmap
 from geopropmap import (DEFAULT_STYLE, crossing_index, describe_crossing, expected_matrix,
@@ -460,6 +461,85 @@ class Layers(DemoCase):
             function = getattr(geopropmap, name)
             for argument in inspect.signature(function).parameters:
                 self.assertIn(argument, inspect.getdoc(function), f"{name}: {argument}")
+
+
+class DensityCellTests(unittest.TestCase):
+    def test_every_cell_is_drawn_in_panel_units(self):
+        """Cells with a separate offset disappear from PDF files when the offset is negative."""
+        rows, config = read_csv(CASE / "data.csv"), load_config(CASE / "config.yaml")
+        for architecture in ("dtpm", "trpm"):
+            _, axes = plot(rows, config, density=True, density_bins=9, architecture=architecture)
+            for ax in axes:
+                cells = ax.collections[0]
+                self.assertEqual(len(cells.get_paths()), len(cells.get_array()))
+                self.assertEqual(cells.get_array().sum(), len(rows))
+                np.testing.assert_array_equal(cells.get_offsets(), [[0, 0]])
+        plt.close("all")
+
+
+class LegendAndBarTests(unittest.TestCase):
+    """Borders, stacked color bars and margins; the records never move."""
+
+    def setUp(self):
+        self.rows = read_csv(CASE / "data.csv")
+        self.config = load_config(CASE / "config.yaml")
+        self.column = self.config.responses[0].column
+        low, high = np.array(self.config.response_bounds, dtype=float).T
+        self.common = {"density": False, "target": np.c_[low, (low + high) / 2].tolist(),
+                       "color_value": {"column": self.column}}
+        self.look = {"legend": {"frame_all": True, "border_color": "black", "border_width": 1.5},
+                     "colorbar": {"orientation": "horizontal", "placement": "legend", "legend_gap": 20}}
+
+    def tearDown(self):
+        plt.close("all")
+
+    def test_border_and_stacked_horizontal_bar(self):
+        plain, _ = plot(self.rows, self.config, **self.common)
+        for architecture in ("dtpm", "trpm"):
+            fig, _ = plot(self.rows, self.config, architecture=architecture, style=self.look, **self.common)
+            for legend in fig.findobj(Legend):
+                self.assertTrue(legend.get_frame_on())
+                self.assertEqual(legend.get_frame().get_edgecolor(), (0, 0, 0, 1))
+                self.assertEqual(legend.get_frame().get_linewidth(), 1.5)
+            bar = fig.dtpm_artists["color_value_colorbar"]
+            self.assertEqual(bar.orientation, "horizontal")
+            fig.canvas.draw()
+            box = fig.dtpm_artists["target"]["legend"].get_window_extent()
+            place = bar.ax.get_window_extent()
+            self.assertAlmostEqual(box.y0 - place.y1, 20 * fig.dpi / 72, delta=.5)
+            self.assertAlmostEqual(box.x0, place.x0, delta=.5)
+            self.assertAlmostEqual(box.width, place.width, delta=.5)
+        fig, _ = plot(self.rows, self.config, style=self.look, **self.common)
+        for new, old in zip(fig.dtpm_artists["points"], plain.dtpm_artists["points"]):
+            np.testing.assert_allclose(new.get_offsets(), old.get_offsets())
+        self.assertEqual(plain.dtpm_artists["color_value_colorbar"].orientation, "vertical")
+        with self.assertRaisesRegex(ValueError, "needs a visible legend"):
+            plot(self.rows, self.config, density=True, style={"colorbar": {"placement": "legend"}})
+        for wrong in ({"orientation": "diagonal"}, {"placement": "top"}, {"thickness": 0}):
+            with self.assertRaises(ValueError):
+                resolve_style({"colorbar": wrong})
+
+    def test_no_stray_marker_and_content_crop(self):
+        name = self.config.id
+        many = [{**row, name: f"{row[name]}-{k}"} for k in range(4) for row in self.rows]
+        fig, _ = plot(many, self.config, density=False)
+        self.assertTrue(fig.dtpm_artists["batches"])
+        fig.canvas.draw()
+        corner = np.asarray(fig.canvas.buffer_rgba())[-8:, :8, :3]
+        self.assertEqual(int(corner.min()), 255)
+        with tempfile.TemporaryDirectory() as folder:
+            sizes = []
+            for crop in (False, True):
+                render_profile(many, self.config, Path(folder) / str(crop), stem="x", presentation_overrides={
+                    "export_formats": ["png"]}, style_overrides={
+                    "captions": {"title": "", "subtitle": "", "note": "", "facies_note": ""},
+                    "export": {"crop_to_content": crop}})
+                pixels = plt.imread(Path(folder) / str(crop) / "x.png")[..., :3]
+                rows, columns = np.nonzero(pixels.min(axis=2) < .9)
+                sizes.append(pixels.shape[0])
+            self.assertLess(sizes[1], sizes[0])
+            margins = (rows.min(), pixels.shape[0] - rows.max(), columns.min(), pixels.shape[1] - columns.max())
+            self.assertLess(max(margins), .13 * 220)
 
 
 if __name__ == "__main__":

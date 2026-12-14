@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0.dev0 — legend borders, horizontal color bars and tight margins, 2026-12-14
+
+- Add `legend.frame_all`, `border_color`, `border_width` and `border_square` for the borders of all legend boxes.
+- Add the style block `colorbar`: `orientation`, `placement` (beside its panel or below the legend box), `legend_gap`, `thickness` and `length`. It applies to the density, matrix, third-ratio, measured-quantity and probability scales.
+- Add `export.crop_to_content`, which removes the blank margins left by hidden texts.
+- Fix a stray marker at the lower left corner of the canvas in figures with more than 200 records per panel. It was almost invisible, but it enlarged the exported figure.
+- Fix density maps in PDF files: with Matplotlib 3.11 the hexagons at negative panel coordinates were missing. PNG and SVG files were complete.
+- The new settings are off by default, so other figures are unchanged.
+
 ## 0.5.0.dev0 — new name, Matplotlib only, 2026-12-14
 
 - The library, the import package and the command are now called `geopropmap` (geometric property mapping). They were `mpldtpm` before. There is no alias: change `import mpldtpm` to `import geopropmap`. Diagram names, functions, data and coordinates are unchanged.

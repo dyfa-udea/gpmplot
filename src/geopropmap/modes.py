@@ -5,6 +5,8 @@ from collections.abc import Mapping
 import matplotlib as mpl
 import numpy as np
 
+from .legends import bar_orientation
+
 
 def prepare_mode(data, config, mode, hybrid):
     """Validate explicit G/H semantics before any renderer draws supplied values."""
@@ -76,7 +78,8 @@ def decorate_mode(fig, mode, hybrid, by_id):
         normalizer = mpl.colors.Normalize(0, 1)
         mappable = mpl.cm.ScalarMappable(norm=normalizer, cmap=cmap)
         colorbar = fig.colorbar(mappable,
-                                cax=fig.add_axes(settings["hybrid_colorbar_position"]))
+                                cax=fig.add_axes(settings["hybrid_colorbar_position"]),
+                                orientation=bar_orientation(fig.dtpm_style))
         colorbar.set_label(settings["hybrid_colorbar_label"])
         fig.dtpm_artists["hybrid_colorbar"] = colorbar
     fig.dtpm_hybrid_by_id = by_id

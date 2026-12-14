@@ -18,6 +18,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 
 from .crossing import crossing_index
+from .legends import bar_axes, bar_orientation
 from .geometry import response_to_diamond
 from .magnitude import area_factor
 from .points import record_positions
@@ -220,8 +221,10 @@ def _draw_third_ratio(fig, axes, layer, style):
     if settings["colorbar_visible"]:
         scale = mpl.cm.ScalarMappable(norm=mpl.colors.Normalize(0, 100), cmap=cmap)
         # Placed in axes fractions, so it follows the panel in every layout.
-        bar = fig.colorbar(scale, cax=ax.inset_axes(settings["colorbar_positions"][layer["panel"]]))
-        if layer["panel"] == "A":
+        direction = bar_orientation(style)
+        bar = fig.colorbar(scale, orientation=direction, cax=bar_axes(
+            fig, style, settings["colorbar_positions"][layer["panel"]], ax))
+        if layer["panel"] == "A" and direction == "vertical" and style["colorbar"]["placement"] == "panel":
             bar.ax.yaxis.set_ticks_position("left")
             bar.ax.yaxis.set_label_position("left")
         bar.set_label(layer["label"], fontsize=settings["label_size"], color=style["frame"]["ink"])
@@ -249,7 +252,8 @@ def _draw_color(fig, axes, layer, style):
         batch.recolor(color)
     if settings["colorbar_visible"]:
         bar = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap),
-                           cax=axes[-1].inset_axes(settings["colorbar_position"]))
+                           orientation=bar_orientation(style),
+                           cax=bar_axes(fig, style, settings["colorbar_position"], axes[-1]))
         bar.set_label(layer["label"], fontsize=settings["label_size"], color=style["frame"]["ink"])
         bar.ax.tick_params(labelsize=settings["tick_size"], length=settings["tick_length"],
                            labelcolor=style["frame"]["muted"])

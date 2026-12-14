@@ -32,6 +32,8 @@ class PointBatch:
                                alpha=self.alpha, zorder=self.zorder, **options)
         self.front = ax.scatter([], [], s=[], alpha=self.alpha, zorder=self.zorder, **options)
         self.in_front = np.zeros(len(self.ids), dtype=bool)
+        # Matplotlib draws an empty collection as one marker at the canvas corner.
+        self.front.set_visible(False)
 
     @property
     def artists(self):
@@ -58,6 +60,7 @@ class PointBatch:
             artist.set_offsets(xy[part].reshape(-1, 2))
             artist.set_sizes(self.sizes[part])
             artist.set_facecolor(self.colors[part])
+            artist.set_visible(bool(part.any()))
 
     def focus(self, active, settings):
         """Raise the IDs in ``active`` and dim the rest; None restores all."""

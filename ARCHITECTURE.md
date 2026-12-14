@@ -23,6 +23,7 @@ This document describes the current local implementation. The input panels (tria
 | `crossing.py` | Compute what the totals of a joint matrix hide: crossing index, expected cells, possible ranges, grouped matrices and their six totals. No drawing. | Matrices to arrays, records and configurations. |
 | `layers.py` | Check and draw the optional crossing, third-ratio, outcome and path layers over a finished figure. | Layer requests to artists and `fig.dtpm_layers`. |
 | `ratio_view.py` | TRPM positions, linear focus and rhombus frame, used by the DTPM drawing path in `plotting.py`. | Validated rows to display rows and frames. |
+| `legends.py` | Draw the borders of the legend boxes and stack the color bars below them. | A finished figure and its style to adjusted artists. |
 | `companions.py` | Write the coordinate, facies, target, density, matrix and probability files of a figure. | A figure and its records to CSV and JSON. |
 | `export.py` | Write repeatable PNG, SVG and PDF files; close figures after an error. | Figure and path to file. |
 | `magnitude.py` | Marker area for the group sum and the legend of records without a position. | Validated rows and style to area factors and legends. |
