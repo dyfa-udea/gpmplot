@@ -39,6 +39,8 @@ def _add_plot_options(cmd):
         help="Marker area shows how much the totals hide (0 to 1): column name, or 'cells' for cmfm")
     add("--third-ratio", metavar="JSON",
         help="trpm only: file with panel, numerator and of; colors that rhombus by the quotient")
+    add("--color-value", metavar="JSON",
+        help="dtpm and trpm: file with column; colors every marker by that measured quantity")
     add("--outcome", metavar="JSON",
         help="File with column and positive; writes positive / reported in each facies")
     add("--paths", metavar="JSON",
@@ -123,7 +125,7 @@ def _plot_command(args, data, cfg, out):
                   hybrid=_read_json(args.hybrid), architecture=arch,
                   crossing=True if is_matrix and args.crossing == "cells" else args.crossing,
                   third_ratio=_read_json(args.third_ratio), outcome=_read_json(args.outcome),
-                  paths=_read_json(args.paths),
+                  paths=_read_json(args.paths), color_value=_read_json(args.color_value),
                   target=load_target(args.target) if args.target else None,
                   density_bins=args.density_bins, density_method=args.density_method,
                   density_classes=args.density_classes, density_geometry=args.density_geometry)
@@ -131,7 +133,7 @@ def _plot_command(args, data, cfg, out):
     if args.layout == "demo" and args.ternary_backend == "matplotlib":
         plain = not (selected or args.group_by or args.response_facies or args.target or
                      args.style or args.panel_gap is not None or args.mode != "P" or density or
-                     args.crossing or args.outcome or args.paths)
+                     args.crossing or args.outcome or args.paths or args.color_value)
         render(data, cfg, out, Path(args.data).resolve().parent.name,
                profile=args.profile or "demo", density=bool(density), label_selected=True,
                facies_focus=args.facies_focus, export_views=args.export_facies_views,

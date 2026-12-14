@@ -125,7 +125,10 @@ DEFAULT_STYLE = {
                "linewidth": 1.6, "linestyle": "--", "zorder": 3.5,
                "members_visible": True, "member_linewidth": 1.2, "member_zorder": 5.5,
                "legend_visible": True, "legend_label": "Target", "legend_size": 7,
-               "legend_location": "center right", "legend_position": [-.42, .64]},
+               "legend_location": "center right", "legend_position": [-.42, .64],
+               # "" omits each entry; {n} is the number of records it describes.
+               "legend_title": "", "legend_member_label": "", "legend_other_label": "",
+               "legend_frame": False},
     "legend": {"show": True, "location": "upper right", "anchor": [.965, .93],
                "frame": False, "font_size": 7, "title_size": 7,
                "marker_size": 5},
@@ -207,6 +210,10 @@ DEFAULT_STYLE = {
                     "colorbar_visible": True,
                     "colorbar_positions": {"A": [.10, .66, .025, .30],
                                            "B": [.875, .66, .025, .30]},
+                    "label_size": 7, "tick_size": 6, "tick_length": 2},
+    "color_value": {"cmap": "viridis", "undefined_color": "#9aa5ad",
+                    "colorbar_visible": True,
+                    "colorbar_position": [1.16, .30, .025, .30],
                     "label_size": 7, "tick_size": 6, "tick_length": 2},
     "outcome": {"visible": True, "size": 9, "min_records": 10, "few_color": "#8d989e",
                 "box_color": "white", "box_alpha": .6, "box_pad": .2, "zorder": 6.5, "positions": {},
@@ -411,6 +418,8 @@ _TEMPLATES = {("crossing", "marks_note"): ("above", "below", "threshold"),
               ("crossing", "bounds_label"): ("low", "high"),
               ("outcome", "count_label"): ("positive", "n"),
               ("outcome", "legend_label"): ("label", "few"),
+              ("target", "legend_member_label"): ("n",),
+              ("target", "legend_other_label"): ("n",),
               ("captions", "title"): ("case", "n_records"),
               ("captions", "subtitle"): ("case", "n_records")}
 
@@ -483,10 +492,11 @@ def _check_layers(result):
     if result["layers"]["legend_location"] not in Legend.codes:
         raise ValueError("layers.legend_location must be a Matplotlib legend location")
     ratio = result["third_ratio"]
-    try:
-        mpl.colormaps.get_cmap(ratio["cmap"])
-    except (TypeError, ValueError, KeyError) as exc:
-        raise ValueError("third_ratio.cmap must name a Matplotlib colormap") from exc
+    for block in ("third_ratio", "color_value"):
+        try:
+            mpl.colormaps.get_cmap(result[block]["cmap"])
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ValueError(f"{block}.cmap must name a Matplotlib colormap") from exc
     if set(ratio["colorbar_positions"]) != {"A", "B"}:
         raise ValueError("third_ratio.colorbar_positions must map A and B to [x, y, w, h]")
     few = result["outcome"]["min_records"]

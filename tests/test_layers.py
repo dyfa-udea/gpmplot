@@ -167,6 +167,56 @@ class Layers(DemoCase):
             with self.assertRaises(ValueError):
                 plot(self.rows, self.config, third_ratio=spec, **options)
 
+    def test_color_value_colors_every_panel_and_moves_nothing(self):
+        column = self.config.responses[0].column
+        for row in self.rows[:1]:
+            row["shade"] = ""
+        for i, row in enumerate(self.rows[1:]):
+            row["shade"] = float(i)
+        spec = {"column": "shade", "label": "Shade (u)", "range": [0, 100]}
+        cmap = matplotlib.colormaps["viridis"]
+        for architecture in ("dtpm", "trpm"):
+            plain, _ = plot(self.rows, self.config, density=False, architecture=architecture)
+            fig, axes = plot(self.rows, self.config, density=False, architecture=architecture,
+                             color_value=spec)
+            self.assertEqual(self.positions(plain), self.positions(fig))
+            seen = set()
+            for artist, rid in fig.dtpm_artists["points"].items():
+                value = fig.dtpm_layers["color_value"]["by_id"][rid]
+                want = to_rgba("#9aa5ad") if value is None else cmap(value / 100)
+                face = artist.get_facecolor()
+                color = face[0] if len(face) else artist.get_edgecolor()[0]
+                np.testing.assert_allclose(color[:3], want[:3], atol=1e-6)
+                seen.add(artist.axes)
+            self.assertEqual(seen, set(axes))
+            bar = fig.dtpm_artists["color_value_colorbar"]
+            self.assertEqual((bar.ax.get_ylabel(), bar.vmin, bar.vmax), ("Shade (u)", 0, 100))
+        for bad in ({}, {"column": "absent"}, {"column": "shade", "range": [0, 1]},
+                    {"column": "shade", "range": [5, 5]}, {"column": "shade", "extra": 1}):
+            with self.assertRaises(ValueError):
+                plot(self.rows, self.config, color_value=bad)
+        for other in ({"response_facies": self.facies}, {"group_by": "source"}, {"density": True}):
+            with self.assertRaises(ValueError):
+                plot(self.rows, self.config, color_value={"column": column}, **other)
+        with self.assertRaises(ValueError):
+            plot(self.matrices, self.matrix_config, architecture="cmfm", color_value=spec)
+
+    def test_target_legend_can_name_both_kinds_of_record(self):
+        bounds = [list(response.bounds) for response in self.config.responses]
+        target = [[low, (low + high) / 2] for low, high in bounds]
+        fig, _ = plot(self.rows, self.config, density=False, target=target)
+        self.assertEqual(len(fig.dtpm_artists["target"]["legend"].get_texts()), 1)
+        fig, _ = plot(self.rows, self.config, density=False, target=target, style={"target": {
+            "legend_title": "Records", "legend_frame": True,
+            "legend_member_label": "Inside (n = {n})", "legend_other_label": "Outside (n = {n})"}})
+        legend, n = fig.dtpm_artists["target"]["legend"], fig.dtpm_target["n_matches"]
+        self.assertEqual([item.get_text() for item in legend.get_texts()],
+                         ["Target", f"Inside (n = {n})", f"Outside (n = {len(self.rows) - n})"])
+        self.assertEqual(legend.get_title().get_text(), "Records")
+        self.assertTrue(legend.get_frame_on())
+        with self.assertRaises(ValueError):
+            resolve_style({"target": {"legend_member_label": "{unknown}"}})
+
     def test_axis_titles_are_short_names(self):
         fig, axes = plot(self.rows, self.config, architecture="trpm")
         texts = [t.get_text() for ax in axes[:2] for t in ax.texts]

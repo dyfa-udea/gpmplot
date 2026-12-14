@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0.dev0 — color by a measured quantity, 2026-12-14
+
+- Add the argument `color_value` to `plot`, `render_profile` and the command line. It colors the markers of every DTPM or TRPM panel by one quantity and draws its color bar.
+- The target legend can name the records inside and outside the target and carry a title and a border (`target.legend_member_label`, `legend_other_label`, `legend_title`, `legend_frame`).
+- Both are off by default. Earlier figures and coordinates are unchanged.
+
 ## 0.5.0.dev0 — general diagram names, 2026-12-13
 
 - The names are now dual-ternary property mapping (DTPM), triple-rhombus property mapping (TRPM) and composition matrix–facies mapping (CMFM). The default figure titles no longer say FOOD MAP. Acronyms, functions, files, data and coordinates are unchanged.

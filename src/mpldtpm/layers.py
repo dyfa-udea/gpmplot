@@ -2,6 +2,7 @@
 
 crossing     marker area in the response diamond: what the totals hide
 third_ratio  marker color in one TRPM rhombus: a further conditional ratio
+color_value  marker color in every DTPM or TRPM panel: one measured quantity
 outcome      count of a recorded result inside each facies region
 paths        arrows between records in a declared order
 
@@ -87,6 +88,30 @@ def _prepare_ratio(rows, config, spec, architecture):
             "by_id": by_id}
 
 
+def _prepare_color(rows, config, spec, architecture, has_facies, grouped):
+    """Return one measured quantity by ID and the limits of its color scale."""
+    if architecture == "cmfm":
+        raise ValueError("color_value requires architecture='dtpm' or 'trpm'")
+    if has_facies or grouped:
+        raise ValueError("color_value cannot be combined with response_facies or group_by, "
+                         "which also use marker color")
+    _check_keys(spec, {"column"}, {"label", "range"}, "color_value")
+    if any(spec["column"] not in row for row in rows):
+        raise ValueError(f"color_value column is missing: {spec['column']}")
+    by_id = {row[config.id]: None if _blank(row[spec["column"]]) else
+             _number(row, spec["column"], "color_value") for row in rows}
+    known = [value for value in by_id.values() if value is not None]
+    if not known:
+        raise ValueError("color_value needs at least one reported value")
+    low, high = spec.get("range") or (min(known), max(known))
+    if not (np.isfinite([low, high]).all() and low < high):
+        raise ValueError("color_value.range must be two increasing finite values")
+    if min(known) < low or max(known) > high:
+        raise ValueError("color_value.range must contain every reported value")
+    return {"column": spec["column"], "label": spec.get("label") or spec["column"],
+            "range": [float(low), float(high)], "by_id": by_id}
+
+
 def wilson_interval(successes, n):
     """Return the 95 % Wilson interval of ``successes`` out of ``n``, or None when n is 0.
 
@@ -153,16 +178,22 @@ def _prepare_paths(rows, config, paths):
 
 
 def prepare_layers(rows, config, style, *, architecture, crossing=None, third_ratio=None,
-                   outcome=None, paths=None, density=None, has_facies=False):
+                   outcome=None, paths=None, color_value=None, density=None,
+                   has_facies=False, grouped=False):
     """Validate the requested layers and return their values by record ID."""
-    if density and any(item is not None for item in (crossing, third_ratio, paths)):
-        raise ValueError("crossing, third_ratio and paths need individual markers; "
+    if density and any(item is not None for item in (crossing, third_ratio, paths, color_value)):
+        raise ValueError("crossing, third_ratio, paths and color_value need individual markers; "
                          "density must be off")
     layers = {}
     if crossing is not None and crossing is not False:
         layers["crossing"] = _prepare_crossing(rows, config, crossing, architecture, style)
     if third_ratio is not None:
         layers["third_ratio"] = _prepare_ratio(rows, config, third_ratio, architecture)
+    if color_value is not None:
+        if third_ratio is not None:
+            raise ValueError("color_value and third_ratio both use marker color")
+        layers["color_value"] = _prepare_color(rows, config, color_value, architecture,
+                                               has_facies, grouped)
     if outcome is not None:
         layers["outcome"] = _prepare_outcome(rows, config, outcome, has_facies)
     if paths is not None:
@@ -199,6 +230,32 @@ def _draw_third_ratio(fig, axes, layer, style):
                            labelcolor=style["frame"]["muted"])
         bar.outline.set_edgecolor(style["frame"]["ink"])
         fig.dtpm_artists["third_ratio_colorbar"] = bar
+
+
+def _draw_color(fig, axes, layer, style):
+    """Color the markers of every panel by one quantity and add its scale beside the diamond."""
+    settings = style["color_value"]
+    cmap = mpl.colormaps.get_cmap(settings["cmap"])
+    norm = mpl.colors.Normalize(*layer["range"])
+    color = {record_id: settings["undefined_color"] if value is None else cmap(norm(value))
+             for record_id, value in layer["by_id"].items()}
+    open_key = {axes[0]: "A_v_undefined", axes[1]: "B_v_undefined"}
+    flags = fig.dtpm_coordinates if fig.dtpm_architecture == "trpm" else {}
+    for artist, record_id in fig.dtpm_artists["points"].items():
+        if flags and artist.axes in open_key and flags[record_id][open_key[artist.axes]]:
+            artist.set_edgecolor(color[record_id])  # Keep the open marker of TRPM.
+        else:
+            artist.set_facecolor(color[record_id])
+    for batch in fig.dtpm_artists["batches"]:
+        batch.recolor(color)
+    if settings["colorbar_visible"]:
+        bar = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap),
+                           cax=axes[-1].inset_axes(settings["colorbar_position"]))
+        bar.set_label(layer["label"], fontsize=settings["label_size"], color=style["frame"]["ink"])
+        bar.ax.tick_params(labelsize=settings["tick_size"], length=settings["tick_length"],
+                           labelcolor=style["frame"]["muted"])
+        bar.outline.set_edgecolor(style["frame"]["ink"])
+        fig.dtpm_artists["color_value_colorbar"] = bar
 
 
 def _draw_outcome(fig, ax, layer, config, style):
@@ -320,6 +377,8 @@ def draw_layers(fig, axes, layers, config, style):
     notes = []
     if "third_ratio" in layers:
         _draw_third_ratio(fig, axes, layers["third_ratio"], style)
+    if "color_value" in layers:
+        _draw_color(fig, axes, layers["color_value"], style)
     if "paths" in layers:
         notes += _draw_paths(fig, axes, layers["paths"], style)
     if "outcome" in layers:

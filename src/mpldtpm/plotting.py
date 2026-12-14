@@ -291,7 +291,8 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
          ternary_backend: str = "matplotlib", interactive: bool = False,
          figsize: tuple[float, float] | None = None, style=None,
          architecture: str = "dtpm", mode: str = "P", hybrid=None, matrix_ids=None,
-         target=None, crossing=None, third_ratio=None, outcome=None, paths=None):
+         target=None, crossing=None, third_ratio=None, outcome=None, paths=None,
+         color_value=None):
     """Draw DTPM by default, or opt into TRPM/CMFM with supplied responses.
 
     Parameters
@@ -343,6 +344,9 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
     third_ratio : mapping
         TRPM only: ``panel`` (A or B), ``numerator`` and ``of`` name two columns, and
         the optional ``label`` the color scale. Colors that rhombus by their quotient.
+    color_value : mapping
+        DTPM and TRPM: ``column`` names one measured quantity that colors the markers of
+        every panel; optional ``label`` and ``range``, the limits of the color scale.
     outcome : mapping
         With ``response_facies``: ``column`` and the value or values that count as
         ``positive``; optional ``label``, and ``unit``, a column with the independent
@@ -373,8 +377,9 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
     resolved = resolve_style(style)
     layers = prepare_layers(data, config, resolved, architecture=architecture,
                             crossing=crossing, third_ratio=third_ratio, outcome=outcome,
-                            paths=paths, density=density,
-                            has_facies=response_facies is not None)
+                            paths=paths, color_value=color_value, density=density,
+                            has_facies=response_facies is not None,
+                            grouped=group_by is not None)
     if layers and architecture != "cmfm":
         density = False  # These layers need the individual markers.
     if architecture == "cmfm":

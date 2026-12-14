@@ -142,7 +142,7 @@ def render(data, config, output: Path, case: str = "DTPM", *,
            selected_ids=(), label_selected=False, target=None, facies_focus=None,
            export_views=False, views_folder="views", views_prefix="facies", view_label=None,
            architecture: str = "dtpm", matrix_ids=None, mode: str = "P", hybrid=None,
-           crossing=None, third_ratio=None, outcome=None, paths=None,
+           crossing=None, third_ratio=None, outcome=None, paths=None, color_value=None,
            style_overrides=None, presentation_overrides=None, stem=None) -> dict:
     """Export any data layer using one proportional profile and shared geometry.
 
@@ -152,7 +152,8 @@ def render(data, config, output: Path, case: str = "DTPM", *,
     ----------
     data, config, architecture, density, density_bins, density_method, \
 density_classes, density_geometry, group_by, selected_ids, response_facies, \
-matrix_ids, mode, hybrid, target, crossing, third_ratio, outcome, paths
+matrix_ids, mode, hybrid, target, crossing, third_ratio, outcome, paths, \
+color_value
         Same meaning as in ``plot``; density is off unless requested.
     output : path
         Folder for the figure, coordinates and manifest.
@@ -194,7 +195,8 @@ matrix_ids, mode, hybrid, target, crossing, third_ratio, outcome, paths
                      response_facies=response_facies, selected_ids=selected_ids,
                      style=style, architecture=architecture, matrix_ids=matrix_ids,
                      mode=mode, hybrid=hybrid, target=target, crossing=crossing,
-                     third_ratio=third_ratio, outcome=outcome, paths=paths)
+                     third_ratio=third_ratio, outcome=outcome, paths=paths,
+                     color_value=color_value)
     if reference_points:
         add_reference_points(fig, axes, config, reference_points, style=style)
     _arrange(fig, axes, presentation, mode, label_selected and bool(selected_ids))

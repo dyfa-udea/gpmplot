@@ -2,12 +2,30 @@
 
 import numpy as np
 from matplotlib.colors import to_rgba
+from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Polygon
 
 from .diagram_style import triangle_display_transform
 from .geometry import response_to_diamond
 from .points import record_positions
 from .query import query_target
+
+
+def _record_handles(style, n_members, n_others):
+    """Explain the ring of the target records and the markers of the others, if requested."""
+    settings, handles = style["target"], []
+    mark = {**style["markers"], **style["markers"]["panels"]["R"]}
+    for label, n, edge, width in (
+            (settings["legend_member_label"], n_members, settings["color"],
+             settings["member_linewidth"]),
+            (settings["legend_other_label"], n_others, style["frame"]["muted"],
+             max(mark["linewidth"], .5))):
+        if label:
+            handles.append(Line2D([], [], linestyle="none", marker=mark["marker"],
+                                  markersize=np.sqrt(mark["size"]), markerfacecolor="none",
+                                  markeredgecolor=edge, markeredgewidth=width,
+                                  label=label.format(n=n)))
+    return handles
 
 
 def draw_target(fig, axes, rows, config, target, style):
@@ -54,9 +72,14 @@ def draw_target(fig, axes, rows, config, target, style):
     legend = None
     if settings["visible"] and settings["legend_visible"] and style["legend"]["show"]:
         note = "" if inside else ", outside the displayed range"
-        legend = ax.legend(handles=[Patch(label=f"{settings['legend_label']} (n = {len(ids)}{note})",
-                                          **look)],
-                           loc=settings["legend_location"], frameon=False, borderaxespad=0,
+        extra = _record_handles(style, len(ids), len(rows) - len(ids))
+        count = note.lstrip(", ") if extra else f"n = {len(ids)}{note}"
+        label = settings["legend_label"] + (f" ({count})" if count else "")
+        legend = ax.legend(handles=[Patch(label=label, **look), *extra],
+                           title=settings["legend_title"] or None,
+                           title_fontsize=settings["legend_size"],
+                           loc=settings["legend_location"], frameon=settings["legend_frame"],
+                           borderaxespad=0,
                            bbox_to_anchor=tuple(settings["legend_position"]),
                            bbox_transform=ax.transData, fontsize=settings["legend_size"],
                            labelcolor=frame["ink"])

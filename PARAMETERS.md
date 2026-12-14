@@ -42,6 +42,8 @@
 | **`target.member_linewidth`**, **`target.member_zorder`** | `1.2`, `5.5` | Width in points and drawing order of those outlines. |
 | **`target.legend_visible`**, **`target.legend_label`** | `true`, `Target` | Show the legend and its text; the number of records is added. |
 | **`target.legend_size`** | `7` | Legend text size in points. |
+| **`target.legend_title`**, **`target.legend_frame`** | `""`, `false` | Title and border of the target legend. |
+| **`target.legend_member_label`**, **`target.legend_other_label`** | `""`, `""` | Extra entries for the records inside and outside the target; `{n}` writes their number and `""` omits them. |
 | **`target.legend_location`**, **`target.legend_position`** | `center right`, `[-.42, .64]` | Anchor name and position, in panel units before the proportional stretch. |
 | **`markers.batch_threshold`** | `200` | Largest number of unselected records per panel drawn as separate artists; above it they share one collection. `0` always batches and `null` never does. DTPM and TRPM. |
 | **`markers.selected_by_id`** | `{}` | Own look of selected records: `{"ID": {"edgecolor": color, "label_offset": [dx, dy]}}`, offset in points. A negative `dx` writes the ID to the left. The edge color also colors the ID; in CMFM both follow `matrix_link_colors`. |
@@ -59,6 +61,7 @@ Each layer is drawn only when its argument is given to `plot` or `render_profile
 | **`crossing.marks_visible`** (style) | CMFM | `+` or `−` in each cell that differs from the value expected from its totals. |
 | **`crossing.bounds_visible`** (style) | CMFM | Under each cell, the range that the totals alone allow. |
 | **`third_ratio`** | TRPM | Color of one rhombus: the quotient of two further columns. |
+| **`color_value`** | DTPM, TRPM | Marker color in every panel: one measured quantity, with its color bar. |
 | **`transition`** (in a facies rule) | all | Lighter markers near a facies threshold. |
 | **`outcome`** | all, with `response_facies` | Positive / reported records in each facies region. |
 | **`paths`** | all | Arrows between records in a declared order. |
@@ -86,6 +89,8 @@ plot(grouped, grouped_config, crossing=True, architecture="cmfm")   # CMFM
 
 **Third ratio.** `{"panel": "B", "numerator": "phenols", "of": "hydroxyl", "label": "Phenols within hydroxyl (%)"}`. Records with `of = 0` use `undefined_color`.
 
+**Color value.** `{"column": "hardness", "label": "Hardness (N)", "range": [0, 30]}`. The same color marks a record in the three panels, so a reader sees which inputs go with high or low values. Blank values use `undefined_color`. `range` must contain every value; without it the scale covers the data. It cannot be combined with `response_facies`, `group_by` or `third_ratio`, which also use marker color.
+
 | Key | Default | Meaning |
 | --- | --- | --- |
 | **`layers.legend_visible`** | `true` | Show the legend that explains the active layers. |
@@ -106,6 +111,10 @@ plot(grouped, grouped_config, crossing=True, architecture="cmfm")   # CMFM
 | **`third_ratio.colorbar_visible`** | `true` | Show the color scale. |
 | **`third_ratio.colorbar_positions`** | A: `[.10, .66, .025, .30]`; B: `[.875, .66, .025, .30]` | `[left, bottom, width, height]` as fractions of the panel axes. |
 | **`third_ratio.label_size`**, **`third_ratio.tick_size`** | `7`, `6` | Text sizes in points. |
+| **`color_value.cmap`**, **`color_value.undefined_color`** | `viridis`, `#9aa5ad` | Color scale, and color of records without a value. |
+| **`color_value.colorbar_visible`** | `true` | Show the color scale. |
+| **`color_value.colorbar_position`** | `[1.16, .30, .025, .30]` | `[left, bottom, width, height]` as fractions of the diamond axes. |
+| **`color_value.label_size`**, **`color_value.tick_size`**, **`color_value.tick_length`** | `7`, `6`, `2` | Text sizes and tick length in points. |
 | **`facies.transition_mix`** | `.6` | Share of white added near a threshold, 0–1. |
 | **`facies.transition_legend`**, **`facies.transition_label`** | `true`, `Near a threshold` | Legend entry with the number of those records. |
 | **`outcome.visible`**, **`outcome.size`**, **`outcome.zorder`** | `true`, `9`, `6.5` | Show the counts, size in points and drawing order. |
