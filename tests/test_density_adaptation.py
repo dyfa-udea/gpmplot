@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from mpldtpm.density import METHODS, classify_occupancy, piper_cell_collection  # noqa: E402
-from mpldtpm import load_config, plot, read_csv, ternary_to_xy, response_to_diamond  # noqa: E402
+from geopropmap.density import METHODS, classify_occupancy, piper_cell_collection  # noqa: E402
+from geopropmap import load_config, plot, read_csv, ternary_to_xy, response_to_diamond  # noqa: E402
 
 
 BASE = Path(__file__).resolve().parents[1] / "examples"

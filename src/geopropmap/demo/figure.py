@@ -149,7 +149,7 @@ def build(out: Path) -> dict:
 def main(argv=None):
     """Build the five-profile gallery and companion outputs from bundled Demo data."""
     parser = argparse.ArgumentParser(
-        description="Build the five-profile synthetic mpldtpm Demo gallery")
+        description="Build the five-profile synthetic geopropmap Demo gallery")
     parser.add_argument("--out", type=Path, default=Path.cwd() / "Demo_output",
                         help="Gallery directory (default: ./Demo_output)")
     args = parser.parse_args(argv)

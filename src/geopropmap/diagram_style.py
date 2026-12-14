@@ -3,7 +3,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Polygon
-from matplotlib.transforms import Affine2D
 
 from .geometry import response_to_diamond, ternary_to_xy
 from .axis_scale import ternary_tick_values
@@ -15,14 +14,7 @@ DIAMOND = np.array([[0, -1/np.sqrt(2)], [1/np.sqrt(2), 0],
                     [0, 1/np.sqrt(2)], [-1/np.sqrt(2), 0], [0, -1/np.sqrt(2)]])
 
 
-def triangle_display_transform(ax):
-    """Map canonical Cartesian triangle coordinates to either backend's pixels."""
-    if ax.name == "ternary":
-        return Affine2D().scale(1, 2 / np.sqrt(3)) + ax.transAxes
-    return ax.transData
-
-
-def create_layout(ternary_backend="matplotlib", figsize=None, style=None):
+def create_layout(figsize=None, style=None):
     """Compact upper-diamond, lower-left/right-triangles layout."""
     s = resolve_style(style)
     if figsize is None:
@@ -32,16 +24,8 @@ def create_layout(ternary_backend="matplotlib", figsize=None, style=None):
     fig = plt.figure(figsize=figsize, facecolor=s["canvas"]["facecolor"])
     positions = s["canvas"]["axes_positions"]
     ax_d = fig.add_axes(positions[2])
-    if ternary_backend == "mpltern":
-        try:
-            import mpltern  # noqa: F401  register ternary projection
-        except ImportError as exc:
-            raise ValueError("ternary_backend='mpltern' requires mpltern; install mpldtpm[ternary]") from exc
-    elif ternary_backend != "matplotlib":
-        raise ValueError("ternary_backend must be 'matplotlib' or 'mpltern'")
-    projection = "ternary" if ternary_backend == "mpltern" else None
-    ax_a = fig.add_axes(positions[0], projection=projection)
-    ax_b = fig.add_axes(positions[1], projection=projection)
+    ax_a = fig.add_axes(positions[0])
+    ax_b = fig.add_axes(positions[1])
     fig.dtpm_style = s
     return fig, (ax_a, ax_b, ax_d)
 
@@ -57,8 +41,8 @@ def set_panel_gap(fig, axes, panel_gap: float):
     diamond_side = np.linalg.norm(axes[2].transData.transform(diamond_vertices[1]) -
                                   axes[2].transData.transform(diamond_vertices[0]))
     for ax in axes[:2]:
-        transform = triangle_display_transform(ax)
-        tri_side = np.linalg.norm(transform.transform(TRI[1]) - transform.transform(TRI[0]))
+        corners = ax.transData.transform(TRI[:2])
+        tri_side = np.linalg.norm(corners[1] - corners[0])
         scale = diamond_side / tri_side
         box = ax.get_position()
         ax.set_position([box.x0, box.y0, box.width * scale, box.height * scale])
@@ -66,8 +50,7 @@ def set_panel_gap(fig, axes, panel_gap: float):
     to_figure = fig.transFigure.inverted()
     def fxy(ax, point):
         """Convert a panel point to figure fractions for layout alignment."""
-        transform = triangle_display_transform(ax) if ax.name == "ternary" else ax.transData
-        return to_figure.transform(transform.transform(point))
+        return to_figure.transform(ax.transData.transform(point))
     side_x = diamond_side / fig.bbox.width
     side_y = diamond_side / fig.bbox.height
     center_x = fxy(axes[2], diamond_vertices[0])[0]
@@ -203,28 +186,6 @@ def draw_ternary_frame(ax, specs, title: str, *, fill: str, style=None, fill_ind
     titles = axis_titles(style, panel_name, [
         ternary_axis_title(spec, specs, style, fitted=fitted) for spec in specs])
     show_percent = not s["vertex_units_visible"]
-    if ax.name == "ternary":
-        _apply_fill(ax.patch, fill, s, fill_index)
-        for axis, component in ((ax.taxis, 2), (ax.laxis, 0), (ax.raxis, 1)):
-            if s["triangle_ticks"]:
-                axis.set_ticks(s["grid_levels"], labels=ticks[component])
-            else:
-                axis.set_ticks([])
-            axis.set_tick_params(labelsize=txt["tick_size"], colors=s["muted"], length=2)
-            if not show_percent:
-                axis.set_tick_params(label1On=False, label2On=False)
-        ax.grid(s["grid_visible"] and bool(s["grid_levels"]),
-                color=s["grid"], linewidth=s["grid_width"],
-                linestyle=s["grid_linestyle"], alpha=s["grid_alpha"],
-                zorder=s["grid_zorder"])
-        if s["vertex_labels"]:
-            ax.set_tlabel(titles[2], fontsize=txt["axis_size"], color=s["ink"])
-            ax.set_llabel(titles[0], fontsize=txt["axis_size"], color=s["ink"])
-            ax.set_rlabel(titles[1], fontsize=txt["axis_size"], color=s["ink"])
-        if s["panel_titles"]:
-            ax.set_title(title, fontsize=txt["panel_title_size"], color=s["ink"],
-                         fontweight=txt["heading_weight"], pad=s["native_title_pad"])
-        return
     _base(ax, TRI, fill, style, fill_index)
     for level, t in enumerate(s["grid_levels"]):
         lines = (
@@ -326,12 +287,11 @@ def annotate_side(fig, ax, start, end, title, values, *, center,
     frame = resolved["frame"]
     if len(values) != len(s["tick_fractions"]):
         raise ValueError("values must match side_axes.tick_fractions")
-    transform = triangle_display_transform(ax) if ax.name == "ternary" else ax.transData
-    p, q = transform.transform([start, end])
+    p, q = ax.transData.transform([start, end])
     tangent = (q-p) / np.linalg.norm(q-p)
     normal = np.array([-tangent[1], tangent[0]])
     midpoint = (p+q)/2
-    if np.dot(normal, transform.transform(center)-midpoint) > 0:
+    if np.dot(normal, ax.transData.transform(center)-midpoint) > 0:
         normal *= -1
     if inward:
         normal *= -1

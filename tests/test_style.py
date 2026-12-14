@@ -13,7 +13,7 @@ from matplotlib.markers import MarkerStyle
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from mpldtpm import (add_bottom_texts, add_top_texts, annotate_side, load_config, plot,
+from geopropmap import (add_bottom_texts, add_top_texts, annotate_side, load_config, plot,
                      read_csv, resolve_style, validate)  # noqa: E402
 
 
@@ -22,7 +22,7 @@ BASE = Path(__file__).resolve().parents[1] / "examples"
 
 class StyleContract(unittest.TestCase):
     def test_density_colorbar_orientation_is_configurable(self):
-        case = Path(__file__).resolve().parents[1] / "src" / "mpldtpm" / "demo"
+        case = Path(__file__).resolve().parents[1] / "src" / "geopropmap" / "demo"
         cfg = load_config(case / "config.yaml")
         rows = read_csv(case / "data.csv")
         for orientation, position in (("horizontal", [.39, .41, .22, .012]),
@@ -59,25 +59,24 @@ class StyleContract(unittest.TestCase):
                      "fiber": 0, "moisture": 30, "temperature": 120,
                      "rpm": 100, "hardness_supplied": 10,
                      "expansion_supplied": 1})
-        for backend in ("matplotlib", "mpltern"):
-            fig, axes = plot([edge], cfg, density=False, ternary_backend=backend)
-            artists = [artist for artist, rid in fig.dtpm_artists["points"].items()
-                       if rid == "EDGE"]
-            self.assertEqual({artist.axes for artist in artists}, set(axes))
-            self.assertEqual([artist.get_clip_on() for artist in artists],
-                             [False, False, False])
-            positions = [artist.get_offsets().copy() for artist in artists]
-            fig.canvas.draw()
-            plt.close(fig)
-            fig, axes = plot([edge], cfg, density=False, ternary_backend=backend,
-                             style={"markers": {"panels": {"B": {"clip_on": True}}}})
-            updated = [artist for artist, rid in fig.dtpm_artists["points"].items()
-                       if rid == "EDGE"]
-            self.assertEqual([artist.get_clip_on() for artist in updated],
-                             [False, True, False])
-            for before, after in zip(positions, updated):
-                np.testing.assert_allclose(before, after.get_offsets())
-            plt.close(fig)
+        fig, axes = plot([edge], cfg, density=False)
+        artists = [artist for artist, rid in fig.dtpm_artists["points"].items()
+                   if rid == "EDGE"]
+        self.assertEqual({artist.axes for artist in artists}, set(axes))
+        self.assertEqual([artist.get_clip_on() for artist in artists],
+                         [False, False, False])
+        positions = [artist.get_offsets().copy() for artist in artists]
+        fig.canvas.draw()
+        plt.close(fig)
+        fig, axes = plot([edge], cfg, density=False,
+                         style={"markers": {"panels": {"B": {"clip_on": True}}}})
+        updated = [artist for artist, rid in fig.dtpm_artists["points"].items()
+                   if rid == "EDGE"]
+        self.assertEqual([artist.get_clip_on() for artist in updated],
+                         [False, True, False])
+        for before, after in zip(positions, updated):
+            np.testing.assert_allclose(before, after.get_offsets())
+        plt.close(fig)
         with self.assertRaisesRegex(ValueError, "clip_on"):
             resolve_style({"markers": {"clip_on": "false"}})
 
@@ -85,24 +84,15 @@ class StyleContract(unittest.TestCase):
         cfg = load_config(BASE / "synthetic_v02.yaml")
         rows = read_csv(BASE / "synthetic_v02.csv")
         before = validate(rows, cfg)["rows"]
-        for backend in ("matplotlib", "mpltern"):
-            fig, axes = plot(rows, cfg, density=False, ternary_backend=backend)
-            if backend == "mpltern":
-                labels = [axis.label.get_text() for axis in
-                          (axes[1].taxis, axes[1].laxis, axes[1].raxis)]
-            else:
-                labels = [artist.get_text() for artist in axes[1].texts]
-            self.assertTrue(any("temperature (focal %)" in label.replace("\n", " ") for label in labels))
-            self.assertTrue(any("moisture (focal %)" in label.replace("\n", " ") for label in labels))
-            if backend == "mpltern":
-                ingredients = [axis.label.get_text() for axis in
-                               (axes[0].taxis, axes[0].laxis, axes[0].raxis)]
-            else:
-                ingredients = [artist.get_text() for artist in axes[0].texts]
-                self.assertTrue(any(text == "20" for text in labels))
-            self.assertTrue(any("starch (%)" in label for label in ingredients))
-            self.assertEqual(before, validate(rows, cfg)["rows"])
-            plt.close(fig)
+        fig, axes = plot(rows, cfg, density=False)
+        labels = [artist.get_text() for artist in axes[1].texts]
+        self.assertTrue(any("temperature (focal %)" in label.replace("\n", " ") for label in labels))
+        self.assertTrue(any("moisture (focal %)" in label.replace("\n", " ") for label in labels))
+        ingredients = [artist.get_text() for artist in axes[0].texts]
+        self.assertTrue(any(text == "20" for text in labels))
+        self.assertTrue(any("starch (%)" in label for label in ingredients))
+        self.assertEqual(before, validate(rows, cfg)["rows"])
+        plt.close(fig)
         fig, axes = plot(rows, cfg, density=False,
                          style={"frame": {"vertex_units_visible": True}})
         labels = [artist.get_text() for artist in axes[1].texts]

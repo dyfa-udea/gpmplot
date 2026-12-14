@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0.dev0 — new name, Matplotlib only, 2026-12-14
+
+- The library, the import package and the command are now called `geopropmap` (geometric property mapping). They were `mpldtpm` before. There is no alias: change `import mpldtpm` to `import geopropmap`. Diagram names, functions, data and coordinates are unchanged.
+- Remove the optional second drawing backend: the argument `ternary_backend`, the option `--ternary-backend`, the style key `frame.native_title_pad` and the extras `ternary` and `p02`. Matplotlib already drew every panel by default, so default figures are unchanged.
+
 ## 0.5.0.dev0 — color by a measured quantity, 2026-12-14
 
 - Add the argument `color_value` to `plot`, `render_profile` and the command line. It colors the markers of every DTPM or TRPM panel by one quantity and draws its color bar.

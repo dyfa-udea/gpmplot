@@ -30,7 +30,7 @@ def _add_plot_options(cmd):
         help="P supplied responses (default), G geometric descriptors, H descriptors with supplied calibrated probabilities")
     add("--hybrid", help="H-mode JSON: probability_column, support_column, calibration_source")
     add("--layout", choices=("demo", "standard"), default="demo",
-        help="Proportional Demo layout (default, with every option) or the generic one; mpltern uses the generic one")
+        help="Proportional Demo layout (default, with every option) or the generic one")
     add("--profile", choices=PROFILE_NAMES, default=None,
         help="Protected visual style; proportional default is demo, standard default is generic")
     add("--select", default="", help="Comma-separated IDs to highlight")
@@ -62,15 +62,13 @@ def _add_plot_options(cmd):
         help="Export one matched-scale figure per occupied facies")
     add("--panel-gap", type=float,
         help="Gap between the lower panels divided by the panel side length (0 to 1); the demo layout needs about 0.3 to keep its inner titles clear; not for cmfm")
-    add("--ternary-backend", choices=("matplotlib", "mpltern"), default="matplotlib",
-        help="Input-triangle backend, dtpm only (default: matplotlib); mpltern selects the standard layout")
     add("--style", help="JSON with partial style changes over the chosen layout (keys in PARAMETERS.md); cannot combine with --profile")
 
 
 def build_parser():
     """Describe every command and option."""
     parser = argparse.ArgumentParser(
-        prog="mpldtpm",
+        prog="geopropmap",
         description="Linked DTPM, TRPM and CMFM diagrams for supplied responses; no model fitting.")
     sub = parser.add_subparsers(dest="command", required=True)
     demo_cmd = sub.add_parser("demo", help="Generate the bundled synthetic gallery for DTPM, TRPM and CMFM")
@@ -130,7 +128,7 @@ def _plot_command(args, data, cfg, out):
                   density_bins=args.density_bins, density_method=args.density_method,
                   density_classes=args.density_classes, density_geometry=args.density_geometry)
     density = {"auto": None, "on": True, "off": False}[args.density]
-    if args.layout == "demo" and args.ternary_backend == "matplotlib":
+    if args.layout == "demo":
         plain = not (selected or args.group_by or args.response_facies or args.target or
                      args.style or args.panel_gap is not None or args.mode != "P" or density or
                      args.crossing or args.outcome or args.paths or args.color_value)
@@ -147,7 +145,7 @@ def _plot_command(args, data, cfg, out):
     if args.profile not in (None, "demo"):
         style, _ = resolve_profile(args.profile, arch)
     fig, _ = plot(data, cfg, density=density, panel_gap=args.panel_gap,
-                  ternary_backend=args.ternary_backend, style=style, **layers)
+                  style=style, **layers)
     if args.facies_focus:
         fig.dtpm_set_facies(args.facies_focus)
     export = fig.dtpm_style["export"]

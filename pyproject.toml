@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mpldtpm"
+name = "geopropmap"
 version = "0.5.0.dev0"
 description = "Linked dual-ternary, conditional-ratio and joint-matrix diagrams for supplied responses"
 readme = "README.md"
@@ -14,16 +14,14 @@ license-files = ["LICENSE", "NOTICE.md"]
 keywords = ["ternary plot", "scientific visualization", "food engineering"]
 
 [project.optional-dependencies]
-ternary = ["mpltern>=1.0.4"]
 interactive = ["mplcursors>=0.5"]
-p02 = ["mpltern>=1.0.4"]
 
 [project.scripts]
-mpldtpm = "mpldtpm.cli:main"
+geopropmap = "geopropmap.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"mpldtpm.p02" = ["*.csv", "*.yaml", "*.json", "README.md"]
-"mpldtpm.demo" = ["*.csv", "*.yaml", "*.json", "README.md"]
+"geopropmap.p02" = ["*.csv", "*.yaml", "*.json", "README.md"]
+"geopropmap.demo" = ["*.csv", "*.yaml", "*.json", "README.md"]

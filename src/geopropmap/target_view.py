@@ -5,7 +5,6 @@ from matplotlib.colors import to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Polygon
 
-from .diagram_style import triangle_display_transform
 from .geometry import response_to_diamond
 from .points import record_positions
 from .query import query_target
@@ -61,14 +60,12 @@ def draw_target(fig, axes, rows, config, target, style):
         if not (settings["visible"] and settings["members_visible"] and members):
             continue
         mark = {**style["markers"], **style["markers"]["panels"][name]}
-        transform = ({"transform": triangle_display_transform(panel)}
-                     if panel.name == "ternary" else {})
         rings.append(panel.scatter(
             *np.array([positions[item][0] for item in members]).T,
             s=[positions[item][1] for item in members], marker=mark["marker"],
             facecolors="none", edgecolors=settings["color"],
             linewidths=settings["member_linewidth"], zorder=settings["member_zorder"],
-            clip_on=mark["clip_on"], **transform))
+            clip_on=mark["clip_on"]))
     legend = None
     if settings["visible"] and settings["legend_visible"] and style["legend"]["show"]:
         note = "" if inside else ", outside the displayed range"

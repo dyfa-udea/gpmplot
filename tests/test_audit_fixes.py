@@ -12,11 +12,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from mpldtpm import load_config, plot, read_csv, resolve_style
-from mpldtpm import demo_layout
-from mpldtpm.profiles import PROFILE_NAMES, resolve_profile
+from geopropmap import load_config, plot, read_csv, resolve_style
+from geopropmap import demo_layout
+from geopropmap.profiles import PROFILE_NAMES, resolve_profile
 
-DEMO = ROOT / "src" / "mpldtpm" / "demo"
+DEMO = ROOT / "src" / "geopropmap" / "demo"
 
 
 def demo():

@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from mpldtpm import (AXIS_NAMES, inverse_ternary_focus, load_config, plot,
+from geopropmap import (AXIS_NAMES, inverse_ternary_focus, load_config, plot,
                      read_csv, resolve_style, validate, xy_to_ternary)
 
 

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from mpldtpm import (  # noqa: E402
+from geopropmap import (  # noqa: E402
     add_reference_points, decode, encode, export_coordinates, export_facies_views,
     load_config, load_target, plot, query_target,
     read_csv, validate
@@ -77,7 +77,7 @@ class V02Contract(unittest.TestCase):
                  style={"facies_view": {"export_active_legend_weight": "not-a-weight"}})
 
     def test_cli_facies_focus_and_views(self):
-        from mpldtpm.cli import main
+        from geopropmap.cli import main
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             rules = root / "facies.json"
@@ -199,7 +199,7 @@ class V02Contract(unittest.TestCase):
         self.assertEqual(boundaries[0].get_linewidth(), 3)
         self.assertEqual(boundaries[0].get_linestyle(), "--")
         self.assertEqual(boundaries[0].get_alpha(), .5)
-        from mpldtpm.geometry import diamond_to_response
+        from geopropmap.geometry import diamond_to_response
         np.testing.assert_allclose(
             diamond_to_response(boundaries[0].get_xydata(), self.cfg.response_bounds),
             [[30, 1], [30, 3.6]])
@@ -233,7 +233,7 @@ class V02Contract(unittest.TestCase):
         plt.close(fig)
         with self.assertRaisesRegex(ValueError, "distinct responses"):
             plot(self.rows, self.cfg, response_facies={"axes": [specification, specification]})
-        from mpldtpm.cli import main
+        from geopropmap.cli import main
         with tempfile.TemporaryDirectory() as tmp:
             spec_path = Path(tmp) / "facies.json"
             spec_path.write_text(json.dumps(specification), encoding="utf-8")
@@ -246,7 +246,7 @@ class V02Contract(unittest.TestCase):
             self.assertEqual(exported["by_id"]["S002"], "firm")
 
     def test_packaged_demo_figure_inputs(self):
-        package = files("mpldtpm.demo")
+        package = files("geopropmap.demo")
         for name in ("figure.py", "data.csv", "config.yaml",
                      "presentation.json", "style.json", "facies.json",
                      "target.yaml", "generate.py"):
@@ -325,7 +325,7 @@ class V02Contract(unittest.TestCase):
         self.assertAlmostEqual(fig.dtpm_panel_gap, .25, places=5)
         self.assertAlmostEqual(fig.dtpm_horizontal_gap, .25, places=5)
         self.assertEqual(len(axes), 3)
-        from mpldtpm.diagram_style import TRI
+        from geopropmap.diagram_style import TRI
         tri_side = np.linalg.norm(axes[0].transData.transform(TRI[1]) -
                                   axes[0].transData.transform(TRI[0]))
         diamond_vertices = axes[2].patches[0].get_xy()
@@ -342,11 +342,9 @@ class V02Contract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "panel_gap"):
             plot(self.rows, self.cfg, panel_gap=-.01)
 
-    def test_mpltern_and_interactive_id_contract(self):
+    def test_interactive_id_contract(self):
         import matplotlib.pyplot as plt
-        fig, axes = plot(self.rows, self.cfg, density=False,
-                         ternary_backend="mpltern", interactive=True)
-        self.assertEqual([ax.name for ax in axes], ["ternary", "ternary", "rectilinear"])
+        fig, axes = plot(self.rows, self.cfg, density=False, interactive=True)
         self.assertIsNotNone(fig.dtpm_cursor)
         from types import SimpleNamespace
         annotation = SimpleNamespace(text=None, set_text=lambda value: setattr(annotation, "text", value))
@@ -356,14 +354,27 @@ class V02Contract(unittest.TestCase):
         fig.canvas.draw()
         plt.close(fig)
 
-    def test_mpltern_compact_layout_and_point_alignment(self):
-        import matplotlib.pyplot as plt
-        from mpldtpm.diagram_style import TRI, triangle_display_transform
+    def test_package_imports_only_declared_dependencies(self):
+        import ast
+        import sys
 
-        fig, axes = plot(self.rows, self.cfg, density=False,
-                         ternary_backend="mpltern", panel_gap=.08)
+        found = set()
+        for path in (BASE.parent / "src" / "geopropmap").rglob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Import):
+                    found |= {alias.name.split(".")[0] for alias in node.names}
+                elif isinstance(node, ast.ImportFrom) and not node.level:
+                    found.add(node.module.split(".")[0])
+        self.assertEqual(found - set(sys.stdlib_module_names),
+                         {"geopropmap", "numpy", "matplotlib", "yaml", "mplcursors"})
+
+    def test_compact_layout_and_point_alignment(self):
+        import matplotlib.pyplot as plt
+        from geopropmap.diagram_style import TRI
+
+        fig, axes = plot(self.rows, self.cfg, density=False, panel_gap=.08)
         fig.canvas.draw()
-        vertices = [triangle_display_transform(ax).transform(TRI[:3])
+        vertices = [ax.transData.transform(TRI[:3])
                     for ax in axes[:2]]
         diamond = axes[2].transData.transform(axes[2].patches[0].get_xy()[:4])
         side = np.linalg.norm(diamond[1] - diamond[0])
@@ -376,7 +387,7 @@ class V02Contract(unittest.TestCase):
         point = axes[0].collections[0]
         actual = point.get_offset_transform().transform(point.get_offsets()[0])
         row = validate(self.rows, self.cfg)["rows"][0]
-        expected = triangle_display_transform(axes[0]).transform(
+        expected = axes[0].transData.transform(
             [row["A_x"], row["A_y"]])
         np.testing.assert_allclose(actual, expected, atol=1e-6)
         plt.close(fig)

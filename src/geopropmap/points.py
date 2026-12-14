@@ -8,7 +8,6 @@ collection, which draws the same markers in the same order much faster.
 import matplotlib as mpl
 import numpy as np
 
-from .diagram_style import triangle_display_transform
 from .magnitude import area_factor
 from .ratio_view import mark_undefined
 
@@ -20,7 +19,7 @@ class PointBatch:
     facies can be raised above the others while its record order is preserved.
     """
 
-    def __init__(self, ax, ids, xy, sizes, colors, mark, transform):
+    def __init__(self, ax, ids, xy, sizes, colors, mark):
         """Draw the markers in the given order; the last one lies on top."""
         self.ids = list(ids)
         self.axes = ax
@@ -28,7 +27,7 @@ class PointBatch:
         self.colors = mpl.colors.to_rgba_array(colors)
         self.alpha, self.zorder = mark["alpha"], 4
         options = dict(marker=mark["marker"], edgecolors=mark["edgecolor"],
-                       linewidths=mark["linewidth"], clip_on=mark["clip_on"], **transform)
+                       linewidths=mark["linewidth"], clip_on=mark["clip_on"])
         self.main = ax.scatter(*np.asarray(xy, dtype=float).T, s=self.sizes, c=self.colors,
                                alpha=self.alpha, zorder=self.zorder, **options)
         self.front = ax.scatter([], [], s=[], alpha=self.alpha, zorder=self.zorder, **options)
@@ -104,7 +103,6 @@ def draw_records(ax, rows, keys, mark, *, selected, color_of, scale, batch_thres
     undefined_key : str
         TRPM flag column; flagged records are individual open markers.
     """
-    transform = {"transform": triangle_display_transform(ax)} if ax.name == "ternary" else {}
 
     def factor(row):
         """Return the marker-area multiplier of one record."""
@@ -122,7 +120,7 @@ def draw_records(ax, rows, keys, mark, *, selected, color_of, scale, batch_thres
                 ax, [row["record_id"] for row in together],
                 [[row[keys[0]], row[keys[1]]] for row in together],
                 [factor(row) * mark["size"] for row in together],
-                [color_of(row["record_id"]) for row in together], mark, transform))
+                [color_of(row["record_id"]) for row in together], mark))
         drawn = {row["record_id"] for row in together}
         single = [row for row in rows if row["record_id"] not in drawn]
     for row in single:
@@ -134,7 +132,7 @@ def draw_records(ax, rows, keys, mark, *, selected, color_of, scale, batch_thres
                             edgecolors=(special.get(record_id, {}) if kind else {}).get(
                                 "edgecolor", mark[kind + "edgecolor"]),
                             linewidths=mark[kind + "linewidth"], zorder=5 if kind else 4,
-                            clip_on=mark["clip_on"], **transform)
+                            clip_on=mark["clip_on"])
         if record_id in undefined:
             mark_undefined(artist, artist.get_facecolor(), style)
         points[artist] = record_id

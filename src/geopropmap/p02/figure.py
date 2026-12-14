@@ -11,15 +11,15 @@ from matplotlib.patches import Patch, Polygon
 from matplotlib.transforms import Bbox
 import numpy as np
 
-from mpldtpm import (add_bottom_texts, add_reference_points, add_top_texts,
+from geopropmap import (add_bottom_texts, add_reference_points, add_top_texts,
                      export_coordinates, export_facies_views, plot, resolve_style, validate)
-from mpldtpm.axis_scale import AXIS_NAMES
-from mpldtpm.export import save_figure
-from mpldtpm.geometry import response_to_diamond
-from mpldtpm.proportional import (label_responses, label_triangles, place_panels,
+from geopropmap.axis_scale import AXIS_NAMES
+from geopropmap.export import save_figure
+from geopropmap.geometry import response_to_diamond
+from geopropmap.proportional import (label_responses, label_triangles, place_panels,
                                   place_response, ternary_note)
-from mpldtpm.schema import Config, ResponseSpec, load_config
-from mpldtpm.style import marker_style
+from geopropmap.schema import Config, ResponseSpec, load_config
+from geopropmap.style import marker_style
 
 CASE = Path(__file__).resolve().parent
 
@@ -30,13 +30,11 @@ def build_parser():
         description="Reproduce the historical P02 observed-data figure and optional facies views.")
     add = parser.add_argument
     add("--show", action="store_true", help="Open interactive window with mplcursors")
-    add("--ternary-backend", choices=("matplotlib", "mpltern"), default="matplotlib",
-        help="Backend for both ternary panels")
     add("--scale", type=float, default=1.0, help="Proportional figure scale; default 1")
     add("--legend-side", choices=("left", "right"), default="right",
         help="Place the framed legend beside the diamond")
     add("--style", type=Path, default=CASE / "style_markers_by_panel.json",
-        help="Core mpldtpm style JSON")
+        help="Core geopropmap style JSON")
     add("--presentation", type=Path, default=CASE / "presentation.json",
         help="P02-specific labels, facies, legend and export JSON")
     add("--data", type=Path, default=CASE / "observed_data.csv",
@@ -300,7 +298,7 @@ def main(argv=None):
     p = args.p
     data, config = _load(args)
     rule, style = _facies_and_style(args)
-    fig, axes = plot(data, config, ternary_backend=args.ternary_backend, density=False,
+    fig, axes = plot(data, config, density=False,
                      selected_ids=[p["selected_id"]] if args.show else [], interactive=args.show,
                      figsize=tuple(v * args.scale for v in style["canvas"]["figsize"]),
                      response_facies=rule, style=style)

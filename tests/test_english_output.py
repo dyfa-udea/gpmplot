@@ -18,7 +18,7 @@ class EnglishOutput(unittest.TestCase):
             environment = dict(os.environ, MPLBACKEND="Agg",
                                PYTHONPATH=str(PACKAGE_SRC))
             subprocess.run(
-                [sys.executable, "-m", "mpldtpm.demo.figure", "--out", directory],
+                [sys.executable, "-m", "geopropmap.demo.figure", "--out", directory],
                 env=environment, check=True, capture_output=True, text=True)
             files = {path.name for path in Path(directory).iterdir()}
             self.assertIn("manifest.json", files)

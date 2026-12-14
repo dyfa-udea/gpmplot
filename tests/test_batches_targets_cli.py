@@ -12,13 +12,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgba
 
-import mpldtpm
-from mpldtpm import (load_config, load_matrix_config, load_target, plot, query_target, read_csv,
+import geopropmap
+from geopropmap import (load_config, load_matrix_config, load_target, plot, query_target, read_csv,
                      render_profile, resolve_style, with_labels)
-from mpldtpm.cli import main
-from mpldtpm.points import record_positions
+from geopropmap.cli import main
+from geopropmap.points import record_positions
 
-CASE = Path(mpldtpm.__file__).resolve().parent / "demo"
+CASE = Path(geopropmap.__file__).resolve().parent / "demo"
 BATCH = {"markers": {"batch_threshold": 0}}
 
 
@@ -192,7 +192,7 @@ class DrawnTarget(DemoCase):
 
 class MatrixColorBar(DemoCase):
     def test_bar_is_right_of_the_diamond_for_one_or_more_rows(self):
-        from mpldtpm import resolve_profile
+        from geopropmap import resolve_profile
         ids = [row["record_id"] for row in self.matrices]
         for style in (None, resolve_profile("demo", "cmfm")[0]):
             for count in (1, 2, 4):
@@ -281,7 +281,7 @@ class CommandLine(DemoCase):
 
 class P02Module(unittest.TestCase):
     def test_import_has_no_side_effects(self):
-        from mpldtpm.p02 import figure
+        from geopropmap.p02 import figure
         self.assertTrue(callable(figure.main))
         self.assertFalse(plt.get_fignums())
 

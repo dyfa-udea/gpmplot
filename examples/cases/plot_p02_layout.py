@@ -6,15 +6,15 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from mpldtpm import (add_bottom_texts, add_top_texts, export_coordinates,
+from geopropmap import (add_bottom_texts, add_top_texts, export_coordinates,
                      load_config, plot, read_csv, resolve_style, validate, with_labels)
-from mpldtpm.export import save_figure
-from mpldtpm.proportional import (label_responses, label_triangles, place_panels,
+from geopropmap.export import save_figure
+from geopropmap.proportional import (label_responses, label_triangles, place_panels,
                                   place_response, ternary_note)
 
 
 HERE = Path(__file__).resolve().parent
-P02 = Path(__file__).resolve().parents[2] / "src" / "mpldtpm" / "p02"
+P02 = Path(__file__).resolve().parents[2] / "src" / "geopropmap" / "p02"
 
 
 def render(case: str, output: Path) -> None:

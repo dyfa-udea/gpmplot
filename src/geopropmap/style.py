@@ -72,7 +72,7 @@ DEFAULT_STYLE = {
               "triangle_ticks": True, "diamond_ticks": True,
               "vertex_labels": True, "vertex_units_visible": False,
               "panel_titles": True,
-              "response_labels": True, "native_title_pad": 14,
+              "response_labels": True,
               "triangle_tick_bottom_gap": .045,
               "triangle_tick_side_gap": .025,
               "triangle_vertex_offsets": [[-.035, -.095], [.035, -.095], [0, .080]],

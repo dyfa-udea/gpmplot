@@ -2,7 +2,6 @@
 
 import numpy as np
 
-from .diagram_style import triangle_display_transform
 from .points import record_positions
 
 
@@ -11,7 +10,7 @@ def attach_cursor(fig, axes, source_rows, config, panel_marks):
     try:
         import mplcursors
     except ImportError as exc:
-        raise ValueError("interactive=True requires mplcursors; install mpldtpm[interactive]") from exc
+        raise ValueError("interactive=True requires mplcursors; install geopropmap[interactive]") from exc
     points, batches = fig.dtpm_artists["points"], fig.dtpm_artists["batches"]
     by_id = {str(row[config.id]): row for row in source_rows}
     by_artist = {}
@@ -32,12 +31,10 @@ def attach_cursor(fig, axes, source_rows, config, panel_marks):
             if not any(record_id in batch.ids for batch in batches if batch.axes is ax):
                 continue
             xy, size = record_positions(fig, ax)[record_id]
-            transform = ({"transform": triangle_display_transform(ax)}
-                         if ax.name == "ternary" else {})
             rings.append(ax.scatter(*xy, s=size, marker=mark["marker"], facecolors="none",
                                     edgecolors=mark["hover_edgecolor"],
                                     linewidths=mark["hover_linewidth"], zorder=7,
-                                    clip_on=mark["clip_on"], **transform))
+                                    clip_on=mark["clip_on"]))
 
     def on_select(selection):
         """Highlight one selected ID in every panel and show original values."""

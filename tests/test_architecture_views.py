@@ -15,13 +15,13 @@ from matplotlib.colors import to_hex
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from mpldtpm import (PROFILE_NAMES, add_reference_points, find_hidden_pairs, load_config,
+from geopropmap import (PROFILE_NAMES, add_reference_points, find_hidden_pairs, load_config,
                      load_matrix_config, matrix_records, plot, read_csv, render_profile,
                      resolve_profile, resolve_style)
-from mpldtpm.cli import main as cli_main
-from mpldtpm.demo.generate import generate_matrices
+from geopropmap.cli import main as cli_main
+from geopropmap.demo.generate import generate_matrices
 
-CASE = Path(__file__).resolve().parents[1] / "src" / "mpldtpm" / "demo"
+CASE = Path(__file__).resolve().parents[1] / "src" / "geopropmap" / "demo"
 
 
 class Views(unittest.TestCase):
@@ -87,8 +87,6 @@ class Views(unittest.TestCase):
                           group_by="scenario", figsize=(9, 9), panel_gap=.4)
         self.assertEqual(len(grouped.legends), 1)
         self.assertAlmostEqual(grouped.dtpm_panel_gap, .4, places=6)
-        with self.assertRaises(ValueError):
-            plot(self.rows, self.config, architecture="trpm", ternary_backend="mpltern")
 
     def test_reference_point_uses_ratio_position(self):
         fig, axes = plot(self.rows, self.config, architecture="trpm", density=False)
@@ -227,14 +225,14 @@ class Views(unittest.TestCase):
 
     def test_every_key_and_argument_is_documented(self):
         import inspect
-        import mpldtpm
-        from mpldtpm.style import DEFAULT_STYLE
+        import geopropmap
+        from geopropmap.style import DEFAULT_STYLE
         text = (Path(__file__).resolve().parents[1] / "PARAMETERS.md").read_text(encoding="utf-8")
         table = {line.split("`")[1] for line in text.splitlines() if line.startswith("| `")}
         self.assertEqual(table, set(DEFAULT_STYLE["architectures"]))
         for name in ("plot", "render_profile", "matrix_records", "find_hidden_pairs",
                      "validate_matrix", "trpm_ratios", "resolve_profile"):
-            function = getattr(mpldtpm, name)
+            function = getattr(geopropmap, name)
             for argument in inspect.signature(function).parameters:
                 self.assertIn(argument, inspect.getdoc(function), f"{name}: {argument}")
 

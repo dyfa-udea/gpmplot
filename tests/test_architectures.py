@@ -14,14 +14,14 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from mpldtpm.architectures import (MatrixConfig, aggregate_eo_matrix,
+from geopropmap.architectures import (MatrixConfig, aggregate_eo_matrix,
                                    trpm_ratios, trpm_to_shares, validate_matrix)
-from mpldtpm.facies_view import export_facies_views
-from mpldtpm.cli import main as cli_main
-from mpldtpm.encoding import VariableSpec, encode_inputs
-from mpldtpm.plotting import plot
-from mpldtpm.schema import Config, ResponseSpec
-from mpldtpm.validation import validate
+from geopropmap.facies_view import export_facies_views
+from geopropmap.cli import main as cli_main
+from geopropmap.encoding import VariableSpec, encode_inputs
+from geopropmap.plotting import plot
+from geopropmap.schema import Config, ResponseSpec
+from geopropmap.validation import validate
 
 
 class ArchitectureTests(unittest.TestCase):

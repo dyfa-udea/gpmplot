@@ -6,7 +6,6 @@ import numpy as np
 from matplotlib.patches import Polygon
 
 from .diagram_style import (DIAMOND, TRI, create_layout, focal_limits, set_panel_gap,
-                            triangle_display_transform,
                             draw_response_frame, draw_ternary_frame)
 from .density import classify_occupancy, piper_cell_collection
 from .axis_scale import apply_axis_autoscale
@@ -93,7 +92,6 @@ def _label_selected(ax, rows, keys, color_of, style):
     """Write the ID beside each highlighted record."""
     txt = style["text"]
     return [ax.annotate(row["record_id"], (row[keys[0]], row[keys[1]]),
-                        xycoords=triangle_display_transform(ax) if ax.name == "ternary" else "data",
                         textcoords="offset points", fontsize=txt["selected_id_size"],
                         fontweight=txt["selected_id_weight"],
                         **label_placement(row["record_id"], color_of(row["record_id"]), style))
@@ -148,7 +146,7 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
                density_classes: int = 6, density_geometry: str = "hex",
                group_by: str | None = None, response_facies=None,
                panel_gap: float | None = None,
-               ternary_backend: str = "matplotlib", interactive: bool = False,
+               interactive: bool = False,
                figsize: tuple[float, float] | None = None, style=None,
                ratio: bool = False, crossing=None):
     """Plot supplied responses; density mode retains IDs in the companion table."""
@@ -159,8 +157,6 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
     panel_marks = [marker_style(style, panel) for panel in PANELS]
     if response_facies is not None and group_by is not None:
         raise ValueError("response_facies and group_by cannot be combined")
-    if ratio and ternary_backend != "matplotlib":
-        raise ValueError("TRPM has no ternary panels; ternary_backend must be 'matplotlib'")
     facies = (response_facies_classes(source_rows, config, response_facies, style)
               if response_facies is not None else None)
     categories, category_colors = {}, [{}, {}, {}]
@@ -199,7 +195,7 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
             return category_colors[group].get(categories.get(record_id), mark["color"])
         return color
 
-    fig, axes = create_layout(ternary_backend=ternary_backend, figsize=figsize, style=style)
+    fig, axes = create_layout(figsize=figsize, style=style)
     fig.dtpm_axis_scale = axis_scale
     fig.dtpm_magnitude_scale = magnitude
     fig.dtpm_architecture = "trpm" if ratio else "dtpm"
@@ -288,7 +284,7 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
          density_classes: int = 6, density_geometry: str = "hex",
          group_by: str | None = None, response_facies=None,
          panel_gap: float | None = None,
-         ternary_backend: str = "matplotlib", interactive: bool = False,
+         interactive: bool = False,
          figsize: tuple[float, float] | None = None, style=None,
          architecture: str = "dtpm", mode: str = "P", hybrid=None, matrix_ids=None,
          target=None, crossing=None, third_ratio=None, outcome=None, paths=None,
@@ -315,8 +311,6 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
         Thresholds and labels for one or two supplied responses.
     panel_gap : float
         Gap between the lower panels divided by the panel side, 0 to 1. Not in CMFM.
-    ternary_backend : str
-        ``matplotlib`` or ``mpltern``; the latter only for DTPM.
     interactive : bool
         DTPM and TRPM show a record on click (needs mplcursors). In CMFM a click
         replaces the first matrix and needs no extra package.
@@ -383,8 +377,8 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
     if layers and architecture != "cmfm":
         density = False  # These layers need the individual markers.
     if architecture == "cmfm":
-        if density or panel_gap is not None or ternary_backend != "matplotlib":
-            raise ValueError("CMFM has no density layer, panel_gap or ternary backend; "
+        if density or panel_gap is not None:
+            raise ValueError("CMFM has no density layer or panel_gap; "
                              "use style.architectures to place its matrices")
         from .matrix_view import plot_cmfm
         fig, axes = plot_cmfm(data, config, matrix_ids=matrix_ids, selected_ids=selected_ids,
@@ -406,7 +400,7 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
                           density_classes=density_classes,
                           density_geometry=density_geometry, group_by=group_by,
                           response_facies=response_facies,
-                          panel_gap=panel_gap, ternary_backend=ternary_backend,
+                          panel_gap=panel_gap,
                           interactive=interactive, figsize=figsize, style=resolved,
                           ratio=architecture == "trpm",
                           crossing=layers.get("crossing"))

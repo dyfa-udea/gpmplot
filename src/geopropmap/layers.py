@@ -18,7 +18,6 @@ import numpy as np
 from matplotlib.lines import Line2D
 
 from .crossing import crossing_index
-from .diagram_style import triangle_display_transform
 from .geometry import response_to_diamond
 from .magnitude import area_factor
 from .points import record_positions
@@ -309,7 +308,6 @@ def _draw_paths(fig, axes, layer, style):
     notes, counts = [], {}
     for name, ax in zip(names, axes[-len(names):]):
         positions = record_positions(fig, ax)
-        coordinates = triangle_display_transform(ax) if ax.name == "ternary" else "data"
         counts[name] = {"drawn": 0, "without_position": 0, "same_position": 0}
         for path in layer["lists"]:
             for start, end in zip(path[:-1], path[1:]):
@@ -323,8 +321,8 @@ def _draw_paths(fig, axes, layer, style):
                 counts[name]["drawn"] += 1
                 if settings["visible"]:
                     notes.append(ax.annotate(
-                        "", xy=tuple(b), xytext=tuple(a), xycoords=coordinates,
-                        textcoords=coordinates, annotation_clip=False, zorder=settings["zorder"],
+                        "", xy=tuple(b), xytext=tuple(a), xycoords="data",
+                        textcoords="data", annotation_clip=False, zorder=settings["zorder"],
                         arrowprops={"arrowstyle": settings["arrowstyle"], "color": settings["color"],
                                     "linewidth": settings["linewidth"], "alpha": settings["alpha"],
                                     "mutation_scale": settings["head_size"],

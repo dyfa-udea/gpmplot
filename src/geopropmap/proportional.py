@@ -9,7 +9,7 @@ from matplotlib.collections import PathCollection
 from matplotlib.patches import Polygon
 
 from .diagram_style import (DIAMOND, TRI, annotate_side, focal_limits, set_panel_gap, ternary_axis_title,
-                            ternary_tick_text, triangle_display_transform)
+                            ternary_tick_text)
 from .ratio_view import ratio_label_text
 from .style import axis_titles
 
@@ -43,7 +43,7 @@ def _stretch_legend(fig, ax, panel, stretch):
     legend = fig.dtpm_artists["magnitude_legends"].get(panel)
     if legend is not None:
         x, y = fig.dtpm_style["magnitude"]["ratio_legend_positions"][panel]
-        legend.set_bbox_to_anchor((x, y * stretch), transform=triangle_display_transform(ax))
+        legend.set_bbox_to_anchor((x, y * stretch), transform=ax.transData)
 
 
 def place_response(diamond, presentation):
@@ -67,14 +67,6 @@ def place_panels(fig, axes, presentation):
     for ax in axes[:2]:
         for label in ax.texts:
             label.set_visible(False)
-        if ax.name == "ternary":
-            # The scales go outside the panels; keep only the native mpltern grid.
-            ax.set_title("")
-            ax.set_tlabel("")
-            ax.set_llabel("")
-            ax.set_rlabel("")
-            for native_axis in (ax.taxis, ax.laxis, ax.raxis):
-                native_axis.set_tick_params(label1On=False, label2On=False)
     for ax in axes:
         box = ax.get_position()
         ax.set_position([box.x0, box.y0 + presentation["panel_shift_y"], box.width, box.height])

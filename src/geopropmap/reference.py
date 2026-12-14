@@ -6,7 +6,6 @@ from matplotlib.colors import is_color_like
 
 from .architectures import trpm_ratios
 from .axis_scale import ternary_focus
-from .diagram_style import triangle_display_transform
 from .encoding import encode_inputs
 from .geometry import response_to_diamond, ternary_to_xy
 from .ratio_view import ratio_display_xy
@@ -80,8 +79,7 @@ def add_reference_points(fig, axes, config, points, *, style=None):
             point_artists.append(ax.scatter(*xy, marker=marker["marker"], s=marker["size"],
                                             c=marker["color"], edgecolors=marker["edgecolor"],
                                             linewidths=marker["linewidth"], alpha=marker["alpha"],
-                                            zorder=marker["zorder"], clip_on=marker["clip_on"],
-                                            transform=triangle_display_transform(ax)))
+                                            zorder=marker["zorder"], clip_on=marker["clip_on"]))
         xy = response_to_diamond(responses.reshape(1, 2), bounds)[0]
         point_artists.append(axes[2].scatter(*xy, marker=marker["marker"], s=marker["size"],
                                               c=marker["color"], edgecolors=marker["edgecolor"],

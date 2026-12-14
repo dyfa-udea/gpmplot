@@ -7,7 +7,6 @@ records with the same balance share one position; marker area separates them.
 import numpy as np
 from matplotlib.lines import Line2D
 
-from .diagram_style import triangle_display_transform
 
 
 PANELS = ("A", "B")
@@ -83,7 +82,7 @@ def add_magnitude_legend(ax, panel, specs, scale, empty_ids, mark, style, *,
     legend = ax.legend(handles=handles, title=title,
                        loc="center right" if panel == "A" else "center left",
                        bbox_to_anchor=tuple(position),
-                       bbox_transform=triangle_display_transform(ax), frameon=False,
+                       bbox_transform=ax.transData, frameon=False,
                        fontsize=settings["legend_size"], title_fontsize=settings["legend_size"],
                        labelcolor=style["frame"]["muted"], borderaxespad=0,
                        alignment="left")
