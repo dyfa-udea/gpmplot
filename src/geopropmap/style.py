@@ -174,6 +174,7 @@ DEFAULT_STYLE = {
                   "inner_tick_offset_px": 12, "inner_title_offset_px": 35,
                   "title_tick_gap_px": 23,
                   "tick_fractions": [.2, .4, .6, .8],
+                  "round_ticks": False,
                   "tick_rotation": True, "title_rotation": True,
                   "tick_size": 6.5, "title_size": 8,
                   "title_weight": "bold"},

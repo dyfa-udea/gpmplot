@@ -6,7 +6,7 @@ the positions, the display range and the frame of its two lower panels.
 
 import numpy as np
 
-from .axis_scale import apply_axis_autoscale
+from .axis_scale import apply_axis_autoscale, linear_grid_levels
 from .diagram_style import ternary_axis_title
 from .encoding import encode_inputs
 from .geometry import response_to_diamond
@@ -93,27 +93,26 @@ def apply_ratio_display(rows, config, settings):
 
 def draw_ratio_frame(ax, specs, title, bounds, *, fill, style, fill_index):
     """Draw one rhombus with percentage ticks and titles along its lower sides."""
-    from .diagram_style import DIAMOND, _base
+    from .diagram_style import DIAMOND, _base, zip_levels
     frame, text, ratio = style["frame"], style["text"], style["architectures"]
     limits = np.asarray(bounds, dtype=float)
     _base(ax, DIAMOND, fill, style, fill_index)
     unit = np.array([[0, 1], [0, 1]])
-    for t in frame["grid_levels"]:
+    for t, axis in zip_levels([linear_grid_levels(*(100 * limits[k]), style, frame["grid_levels"]) for k in (0, 1)]):
         if frame["grid_visible"]:
-            for uv in (np.array([[t, 0], [t, 1]]), np.array([[0, t], [1, t]])):
-                xy = response_to_diamond(uv, unit)
-                ax.plot(xy[:, 0], xy[:, 1], color=frame["grid"], lw=frame["grid_width"],
-                        linestyle=frame["grid_linestyle"], alpha=frame["grid_alpha"],
-                        zorder=frame["grid_zorder"])
+            uv = np.array([[t, 0], [t, 1]] if axis == 0 else [[0, t], [1, t]])
+            xy = response_to_diamond(uv, unit)
+            ax.plot(xy[:, 0], xy[:, 1], color=frame["grid"], lw=frame["grid_width"],
+                    linestyle=frame["grid_linestyle"], alpha=frame["grid_alpha"],
+                    zorder=frame["grid_zorder"])
         if frame["diamond_ticks"]:
-            for axis, point in ((0, [t, 0]), (1, [0, t])):
-                xy = response_to_diamond(np.array(point, dtype=float), unit)
-                value = 100 * (limits[axis, 0] + t * (limits[axis, 1] - limits[axis, 0]))
-                sign = 1 if axis == 0 else -1
-                ax.text(xy[0] + sign * frame["response_tick_x_gap"],
-                        xy[1] - frame["response_tick_y_gap"], f"{value:.3g}",
-                        color=frame["muted"], fontsize=text["tick_size"],
-                        ha="left" if axis == 0 else "right", va="center")
+            xy = response_to_diamond(np.array([t, 0] if axis == 0 else [0, t], dtype=float), unit)
+            value = 100 * (limits[axis, 0] + t * (limits[axis, 1] - limits[axis, 0]))
+            sign = 1 if axis == 0 else -1
+            ax.text(xy[0] + sign * frame["response_tick_x_gap"],
+                    xy[1] - frame["response_tick_y_gap"], f"{value:.3g}",
+                    color=frame["muted"], fontsize=text["tick_size"],
+                    ha="left" if axis == 0 else "right", va="center")
     if ratio["ratio_labels_visible"]:
         labels = ratio_label_text(specs, style, PANELS[fill_index])
         offset = ratio["ratio_label_offset"]

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0.dev0 — round tick values, 2026-12-14
+
+- Add `side_axes.round_ticks`. Ticks and grid lines are then placed at round values (for example 70, 75 and 80%) inside each display window, instead of at fixed fractions of the axis. Records keep their positions.
+- The setting is off by default, so other figures are unchanged.
+
 ## 0.5.0.dev0 — legend borders, horizontal color bars and tight margins, 2026-12-14
 
 - Add `legend.frame_all`, `border_color`, `border_width` and `border_square` for the borders of all legend boxes.

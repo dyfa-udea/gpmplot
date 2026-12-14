@@ -78,6 +78,46 @@ def ternary_tick_values(fitted, component, percents):
     return [100 * low + (high - low) * float(value) for value in percents]
 
 
+def round_tick_values(low, high, margin=.05):
+    """Return round values (steps of 1, 2 or 5 times a power of ten) inside a range.
+
+    Values closer to an end than ``margin`` times the range are left out, because
+    their labels would meet those of the next axis. The step gives three to six
+    values, as close to four as possible.
+    """
+    span = high - low
+    inner_low, inner_high = low + margin * span, high - margin * span
+    best = None
+    for power in range(int(np.floor(np.log10(span))) - 1, int(np.floor(np.log10(span))) + 1):
+        for factor in (1, 2, 5):
+            step = factor * 10.0 ** power
+            first, last = np.ceil(inner_low / step - 1e-9), np.floor(inner_high / step + 1e-9)
+            values = [float(k * step) for k in np.arange(first, last + 1)]
+            if len(values) >= 2 and (best is None or abs(len(values) - 4.1) < abs(len(best) - 4.1)):
+                best = values
+    return best
+
+
+def ternary_grid_levels(fitted, style):
+    """Return, per component, the display levels of the grid lines and ticks (0-1)."""
+    if not style["side_axes"]["round_ticks"]:
+        return [list(style["frame"]["grid_levels"])] * 3
+    if fitted is None or fitted["method"] == "affine_closure" or not any(fitted["enabled"]):
+        return [[value / 100 for value in round_tick_values(0, 100)]] * 3
+    levels = []
+    for low, high in zip(fitted["lower"], fitted["upper"]):
+        values = round_tick_values(100 * low, 100 * high)
+        levels.append([(value / 100 - low) / (high - low) for value in values])
+    return levels
+
+
+def linear_grid_levels(low, high, style, levels):
+    """Return the display levels of one linear axis; ``levels`` is the default choice."""
+    if not style["side_axes"]["round_ticks"]:
+        return list(levels)
+    return [(value - low) / (high - low) for value in round_tick_values(low, high)]
+
+
 def ternary_focus(xy, fitted):
     """Map original Cartesian ternary positions to a focused equilateral frame."""
     points = np.asarray(xy, dtype=float)

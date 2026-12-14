@@ -5,7 +5,7 @@ import numpy as np
 from matplotlib.patches import Polygon
 
 from .geometry import response_to_diamond, ternary_to_xy
-from .axis_scale import ternary_tick_values
+from .axis_scale import linear_grid_levels, ternary_grid_levels, ternary_tick_values
 from .style import axis_titles, resolve_style
 
 
@@ -175,36 +175,40 @@ def ternary_tick_text(fitted, component, percents, style):
             for value in ternary_tick_values(fitted, component, percents)]
 
 
+def zip_levels(levels):
+    """Return (level, axis) pairs in drawing order: every axis at the first level, then the next."""
+    longest = max(len(axis) for axis in levels)
+    return [(axis[k], index) for k in range(longest) for index, axis in enumerate(levels) if k < len(axis)]
+
+
 def draw_ternary_frame(ax, specs, title: str, *, fill: str, style=None, fill_index=0,
                        fitted=None):
     """Draw the ternary grid, with tick values from the fitted window if supplied."""
     style = resolve_style(style)
     s, txt = style["frame"], style["text"]
     panel_name = "A" if fill_index == 0 else "B"
-    levels = [100 * t for t in s["grid_levels"]]
-    ticks = [ternary_tick_text(fitted, i, levels, style) for i in range(3)]
+    levels = ternary_grid_levels(fitted, style)
+    ticks = [ternary_tick_text(fitted, i, [100 * t for t in levels[i]], style) for i in range(3)]
     titles = axis_titles(style, panel_name, [
         ternary_axis_title(spec, specs, style, fitted=fitted) for spec in specs])
     show_percent = not s["vertex_units_visible"]
     _base(ax, TRI, fill, style, fill_index)
-    for level, t in enumerate(s["grid_levels"]):
-        lines = (
-            np.array([[t, 1-t, 0], [t, 0, 1-t]]),
-            np.array([[1-t, t, 0], [0, t, 1-t]]),
-            np.array([[1-t, 0, t], [0, 1-t, t]]),
-        )
-        if s["grid_visible"]:
-            for bary in lines:
-                xy = ternary_to_xy(bary)
-                ax.plot(xy[:, 0], xy[:, 1], color=s["grid"], lw=s["grid_width"],
-                        linestyle=s["grid_linestyle"], alpha=s["grid_alpha"],
-                        zorder=s["grid_zorder"])
-        if s["triangle_ticks"] and show_percent:
-            ax.text(t, -s["triangle_tick_bottom_gap"], ticks[1][level],
+    if s["grid_visible"]:
+        for t, component in zip_levels(levels):
+            bary = (np.array([[t, 1-t, 0], [t, 0, 1-t]]), np.array([[1-t, t, 0], [0, t, 1-t]]),
+                    np.array([[1-t, 0, t], [0, 1-t, t]]))[component]
+            xy = ternary_to_xy(bary)
+            ax.plot(xy[:, 0], xy[:, 1], color=s["grid"], lw=s["grid_width"],
+                    linestyle=s["grid_linestyle"], alpha=s["grid_alpha"],
+                    zorder=s["grid_zorder"])
+    if s["triangle_ticks"] and show_percent:
+        for t, label in zip(levels[1], ticks[1]):
+            ax.text(t, -s["triangle_tick_bottom_gap"], label,
                     color=s["muted"], fontsize=txt["tick_size"],
                     ha="center", va="top")
+        for t, label in zip(levels[2], ticks[2]):
             ax.text(1-t/2+s["triangle_tick_side_gap"], np.sqrt(3)*t/2,
-                    ticks[2][level], color=s["muted"],
+                    label, color=s["muted"],
                     fontsize=txt["tick_size"], ha="left", va="center")
     if s["vertex_labels"]:
         for i, spec in enumerate(specs):
@@ -235,17 +239,15 @@ def draw_response_frame(ax, responses, bounds, *, fill: str, style=None, fill_in
     style = resolve_style(style)
     s, txt = style["frame"], style["text"]
     _base(ax, DIAMOND, fill, style, fill_index)
-    for t in s["grid_levels"]:
+    for t, axis in zip_levels([linear_grid_levels(*bounds[k], style, s["grid_levels"]) for k in (0, 1)]):
         if s["grid_visible"]:
-            for uv in (np.array([[t, 0], [t, 1]]), np.array([[0, t], [1, t]])):
-                y = uv * (bounds[:, 1]-bounds[:, 0]) + bounds[:, 0]
-                xy = response_to_diamond(y, bounds)
-                ax.plot(xy[:, 0], xy[:, 1], color=s["grid"], lw=s["grid_width"],
-                        linestyle=s["grid_linestyle"], alpha=s["grid_alpha"],
-                        zorder=s["grid_zorder"])
-        if not s["diamond_ticks"]:
-            continue
-        for direction, axis in (("R1", 0), ("R2", 1)):
+            uv = np.array([[t, 0], [t, 1]]) if axis == 0 else np.array([[0, t], [1, t]])
+            y = uv * (bounds[:, 1]-bounds[:, 0]) + bounds[:, 0]
+            xy = response_to_diamond(y, bounds)
+            ax.plot(xy[:, 0], xy[:, 1], color=s["grid"], lw=s["grid_width"],
+                    linestyle=s["grid_linestyle"], alpha=s["grid_alpha"],
+                    zorder=s["grid_zorder"])
+        if s["diamond_ticks"]:
             uv = np.array([t, 0]) if axis == 0 else np.array([0, t])
             y = uv * (bounds[:, 1]-bounds[:, 0]) + bounds[:, 0]
             xy = response_to_diamond(y, bounds)
@@ -276,16 +278,18 @@ def draw_response_frame(ax, responses, bounds, *, fill: str, style=None, fill_in
 
 def annotate_side(fig, ax, start, end, title, values, *, center,
                   inward=False, style=None, tick_offset_px=None,
-                  title_offset_px=None):
+                  title_offset_px=None, fractions=None):
     """Place scale then title parallel to a side; distances are display pixels.
 
+    ``fractions`` replaces ``side_axes.tick_fractions`` as the tick positions.
     Returns the created figure-level Text artists for further Matplotlib edits.
     Call after layout operations and before exporting the figure.
     """
     resolved = resolve_style(style)
     s = resolved["side_axes"]
     frame = resolved["frame"]
-    if len(values) != len(s["tick_fractions"]):
+    fractions = s["tick_fractions"] if fractions is None else fractions
+    if len(values) != len(fractions):
         raise ValueError("values must match side_axes.tick_fractions")
     p, q = ax.transData.transform([start, end])
     tangent = (q-p) / np.linalg.norm(q-p)
@@ -310,7 +314,7 @@ def annotate_side(fig, ax, start, end, title, values, *, center,
         title_gap = s["inner_title_offset_px"] if inward else s["title_offset_px"]
     to_figure = fig.transFigure.inverted().transform
     artists = []
-    for fraction, value in zip(s["tick_fractions"], values):
+    for fraction, value in zip(fractions, values):
         pos = to_figure(p + fraction*(q-p) + tick_gap*normal)
         artists.append(fig.text(*pos, str(value), ha="center", va="center",
                                 rotation=angle if s["tick_rotation"] else 0,

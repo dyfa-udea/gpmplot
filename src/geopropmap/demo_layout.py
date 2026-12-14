@@ -46,7 +46,8 @@ def _resolve_look(profile, architecture, style_overrides, presentation_overrides
                              "set style side_axes.tick_fractions instead")
         _merge(presentation, presentation_overrides)
     # Printed numbers come from the tick positions, so the two cannot disagree.
-    presentation["triangle_axis_values"] = tick_percents(style)
+    # Round values depend on each display window, so no common list exists for them.
+    presentation["triangle_axis_values"] = "round" if style["side_axes"]["round_ticks"] else tick_percents(style)
     return style, presentation
 
 

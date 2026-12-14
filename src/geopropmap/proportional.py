@@ -8,6 +8,7 @@ import numpy as np
 from matplotlib.collections import PathCollection
 from matplotlib.patches import Polygon
 
+from .axis_scale import linear_grid_levels, ternary_grid_levels
 from .diagram_style import (DIAMOND, TRI, annotate_side, focal_limits, set_panel_gap, ternary_axis_title,
                             ternary_tick_text)
 from .ratio_view import ratio_label_text
@@ -86,6 +87,13 @@ def tick_percents(style):
     return [100 * (1 - fraction) for fraction in style["side_axes"]["tick_fractions"]]
 
 
+def tick_fractions(style, fitted, component):
+    """Return the tick positions along one triangle side, from its own vertex to the next."""
+    if style["side_axes"]["round_ticks"]:
+        return [1 - level for level in ternary_grid_levels(fitted, style)[component]]
+    return style["side_axes"]["tick_fractions"]
+
+
 def label_triangles(fig, axes, config, style, *, names=None):
     """Write scales and titles beside both triangles; return the two lower titles.
 
@@ -99,11 +107,12 @@ def label_triangles(fig, axes, config, style, *, names=None):
                                name=names[panel][edge] if names else None)
             for edge, spec in enumerate(specs)])
         for edge in range(3):
+            fractions = tick_fractions(style, fitted, edge)
             inner = (panel == 0 and edge == 1) or (panel == 1 and edge == 2)
             artists = annotate_side(
                 fig, ax, TRI[edge], TRI[(edge + 1) % 3], titles[edge],
-                ternary_tick_text(fitted, edge, tick_percents(style), style),
-                center=(.5, .29), inward=False, style=style,
+                ternary_tick_text(fitted, edge, [100 * (1 - f) for f in fractions], style),
+                center=(.5, .29), inward=False, style=style, fractions=fractions,
                 tick_offset_px=style["side_axes"]["inner_tick_offset_px"] if inner else None)
             if style["frame"]["vertex_units_visible"]:
                 for tick in artists[:-1]:
@@ -122,11 +131,11 @@ def label_ratios(fig, axes, config, style):
         titles = ratio_label_text(specs, style, "AB"[panel])
         for axis, corner in ((0, 1), (1, 3)):
             low, high = limits[axis]
+            fractions = linear_grid_levels(100 * low, 100 * high, style, style["side_axes"]["tick_fractions"])
             artists = annotate_side(
                 fig, ax, corners[0], corners[corner], titles[axis],
-                tuple(f"{100 * (low + (high - low) * f):.3g}"
-                      for f in style["side_axes"]["tick_fractions"]),
-                center=(0, 0), style=style)
+                tuple(f"{100 * (low + (high - low) * f):.3g}" for f in fractions),
+                center=(0, 0), style=style, fractions=fractions)
             titles_made.append(artists[-1])
     return titles_made
 
@@ -140,13 +149,15 @@ def label_responses(fig, diamond, config, style, *, titles=None):
     bounds = np.asarray(fig.dtpm_axis_scale["R"]["bounds"])
     titles = axis_titles(style, "R", titles or [f"{spec.display_name} ({spec.unit})"
                                                 for spec in config.responses])
-    fractions = style["side_axes"]["tick_fractions"]
     for start, end, index, ascending in ((1, 2, 1, True), (2, 3, 0, False)):
         low, high = bounds[index]
+        fractions = linear_grid_levels(low, high, style, style["side_axes"]["tick_fractions"])
+        if style["side_axes"]["round_ticks"] and not ascending:
+            fractions = [1 - f for f in fractions]
         along = fractions if ascending else [1 - f for f in fractions]
         annotate_side(fig, diamond, corners[start], corners[end], titles[index],
                       tuple(f"{low + (high - low) * f:.3g}" for f in along),
-                      center=(0, 0), style=style)
+                      center=(0, 0), style=style, fractions=fractions)
     return corners
 
 
