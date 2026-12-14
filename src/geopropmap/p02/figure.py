@@ -217,7 +217,7 @@ def _add_legend(fig, args, style):
                fontsize=p["legend_font_size"], title_fontsize=p["legend_title_size"])
 
 
-def _captions(fig, args, data, style):
+def _captions(fig, args, data, config, style):
     """Return the title block and the notes as Matplotlib text options."""
     p, cut = args.p, args.p["facies_cut_pct"]
     n_low = sum(float(row["moisture_pct"]) <= cut for row in data)
@@ -320,7 +320,7 @@ def main(argv=None):
     _add_legend(fig, args, style)
     for item in generic_texts:
         item.set_visible(False)
-    top, bottom = _captions(fig, args, data, style)
+    top, bottom = _captions(fig, args, data, config, style)
     top_artists = add_top_texts(fig, diamond, corners[2], top, style=style)
     add_bottom_texts(fig, bottom_titles, bottom, style=style)
     _export(fig, diamond, args, data, config, style, corners[2], top_artists, len(top))

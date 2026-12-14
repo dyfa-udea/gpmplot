@@ -4,6 +4,7 @@
 
 - The library, the import package and the command are now called `geopropmap` (geometric property mapping). They were `mpldtpm` before. There is no alias: change `import mpldtpm` to `import geopropmap`. Diagram names, functions, data and coordinates are unchanged.
 - Remove the optional second drawing backend: the argument `ternary_backend`, the option `--ternary-backend`, the style key `frame.native_title_pad` and the extras `ternary` and `p02`. Matplotlib already drew every panel by default, so default figures are unchanged.
+- Fix the packaged P02 example, which stopped with a `NameError` while writing its captions.
 
 ## 0.5.0.dev0 — color by a measured quantity, 2026-12-14
 
