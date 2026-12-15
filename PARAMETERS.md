@@ -76,7 +76,7 @@ Each layer is drawn only when its argument is given to `plot` or `render_profile
 
 | Argument | Diagrams | What the reader sees |
 | --- | --- | --- |
-| **`crossing`** | all | Marker area in the diamond grows with the share of the joint matrix that its totals hide. |
+| **`crossing`** | all | Marker area in the rhombus grows with the share of the joint matrix that its totals hide. |
 | **`crossing.marks_visible`** (style) | CMFM | `+` or `−` in each cell that differs from the value expected from its totals. |
 | **`crossing.bounds_visible`** (style) | CMFM | Under each cell, the range that the totals alone allow. |
 | **`third_ratio`** | TRPM | Color of one rhombus: the quotient of two further columns. |
@@ -115,7 +115,7 @@ plot(grouped, grouped_config, crossing=True, architecture="cmfm")   # CMFM
 | **`layers.legend_visible`** | `true` | Show the legend that explains the active layers. |
 | **`layers.legend_size`**, **`layers.legend_spacing`** | `6.5`, `1.0` | Text size in points and line spacing in font sizes. |
 | **`layers.legend_location`** | `center right` | Corner of the legend placed at its position. |
-| **`layers.legend_position`**, **`layers.proportional_legend_position`** | `[-.74, .52]`, `[-.74, .42]` | Position in each layout, in diamond units before the proportional stretch. |
+| **`layers.legend_position`**, **`layers.proportional_legend_position`** | `[-.74, .52]`, `[-.74, .42]` | Position in each layout, in rhombus units before the proportional stretch. |
 | **`crossing.upper`** | `null` | Index with the largest marker; `null` uses the largest supplied. Set it to compare figures. |
 | **`crossing.area_range`** | `[.25, 3.0]` | Factors applied to the marker size at 0 and at `upper`. |
 | **`crossing.legend_fractions`**, **`crossing.legend_label`** | `[0, .5, 1]`, `Crossing` | Legend samples as fractions of `upper`, and their text. |
@@ -132,7 +132,7 @@ plot(grouped, grouped_config, crossing=True, architecture="cmfm")   # CMFM
 | **`third_ratio.label_size`**, **`third_ratio.tick_size`** | `7`, `6` | Text sizes in points. |
 | **`color_value.cmap`**, **`color_value.undefined_color`** | `viridis`, `#9aa5ad` | Color scale, and color of records without a value. |
 | **`color_value.colorbar_visible`** | `true` | Show the color scale. |
-| **`color_value.colorbar_position`** | `[1.16, .30, .025, .30]` | `[left, bottom, width, height]` as fractions of the diamond axes. |
+| **`color_value.colorbar_position`** | `[1.16, .30, .025, .30]` | `[left, bottom, width, height]` as fractions of the rhombus axes. |
 | **`color_value.label_size`**, **`color_value.tick_size`**, **`color_value.tick_length`** | `7`, `6`, `2` | Text sizes and tick length in points. |
 | **`facies.transition_mix`** | `.6` | Share of white added near a threshold, 0–1. |
 | **`facies.transition_legend`**, **`facies.transition_label`** | `true`, `Near a threshold` | Legend entry with the number of those records. |
@@ -165,7 +165,7 @@ Each automatic text has three states: `null` writes it, `""` hides it, and any o
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| **`captions.title`**, **`captions.subtitle`** | `null` | Lines above the response diamond. They accept `{n_records}` and `{case}`; `{case}` is empty in the generic layout. |
+| **`captions.title`**, **`captions.subtitle`** | `null` | Lines above the response rhombus. They accept `{n_records}` and `{case}`; `{case}` is empty in the generic layout. |
 | **`captions.note`** | `null` | Note below the panels: kind of percentage, limits, and meaning of the marks. Replacing it also removes the limits of scaled inputs, so state them in the caption of the article. |
 | **`captions.facies_note`** | `null` | Line that says which thresholds define the facies. |
 | **`text.axis_titles`** | all `null` | Complete axis titles: three for `A`, three for `B` and two for `R`. They replace name, percentage and unit. In TRPM, `A` and `B` use `architectures.ratio_labels`. Panels may be omitted. |
@@ -234,7 +234,7 @@ The focus of each ratio axis is set in another block: `axis_autoscale.AU`, `AV`,
 | `matrix_id_label_halo_color` | `white` | Color of that outline. |
 | `matrix_colorbar_visible` | `true` | Show the color scale. |
 | `matrix_colorbar_label` | `null` | Own label; `null` writes the declared basis. |
-| `matrix_colorbar_position` | `[.80, .43, .014, .20]` | `[left, bottom, width, height]`, *figure*. The default is to the right of the diamond; `[.885, .10, .014, .27]` places it beside the matrices. |
+| `matrix_colorbar_position` | `[.80, .43, .014, .20]` | `[left, bottom, width, height]`, *figure*. The default is to the right of the rhombus; `[.885, .10, .014, .27]` places it beside the matrices. |
 | `matrix_colorbar_orientation` | `vertical` | `vertical` or `horizontal`. |
 | `matrix_outside_label` | ` (outside response range)` | Text added to the ID of a matrix whose responses fall outside the displayed range. |
 

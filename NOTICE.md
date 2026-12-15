@@ -1,7 +1,7 @@
 # Code provenance and historical record
 
 The current DTPM density implementation defines its cell grid from the affine
-coordinates of the two triangular domains and the response diamond. Frequency
+coordinates of the two triangular domains and the response rhombus. Frequency
 breaks use explicit arithmetic, geometric, empirical quantile, standard
 deviation, or logarithmic formulas. The current implementation does not import
 or bundle D-Piper code. The public option `density_geometry="piper"` and the
@@ -18,6 +18,5 @@ the project changelog and methods log. The present rewrite does not by itself
 establish a legal clean-room finding or authorize relicensing. The package
 continues to use GPL-3.0-only pending a separate provenance review.
 
-Scientific antecedents for multi-panel diagrams and frequency displays belong
-in the research article. P02 data and externally sourced thresholds retain
+P02 data and externally sourced thresholds retain
 their own citations independently of this software provenance record.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0.dev0 — documentation cleanup, 2026-12-15
+
+- Documentation, docstrings and messages call the response panel a rhombus, as the article does. Style keys and functions keep `diamond` in their names, so configurations and code are unchanged.
+- Remove references to internal research documents from docstrings, tests and example notes.
+- Remove `p02_audit_output/`, a generated P02 output that no file used. `python -m gpmplot.p02.figure` regenerates it.
+
 ## 0.5.0.dev0 — round tick values, 2026-12-14
 
 - Add `side_axes.round_ticks`. Ticks and grid lines are then placed at round values (for example 70, 75 and 80%) inside each display window, instead of at fixed fractions of the axis. Records keep their positions.
@@ -16,7 +22,7 @@
 
 ## 0.5.0.dev0 — new name, Matplotlib only, 2026-12-14
 
-- The library, the import package and the command are now called `gpmplot` (geometric property mapping). They were `mpldtpm` before. There is no alias: change `import mpldtpm` to `import gpmplot`. Diagram names, functions, data and coordinates are unchanged.
+- The library, the import package and the command are now called `gpmplot` (geometric property mapping). They were `mpldtpm` until 2026-12-14 and `geopropmap` until 2026-12-15. There is no alias: change `import mpldtpm` or `import geopropmap` to `import gpmplot`. Diagram names, functions, data and coordinates are unchanged.
 - Remove the optional second drawing backend: the argument `ternary_backend`, the option `--ternary-backend`, the style key `frame.native_title_pad` and the extras `ternary` and `p02`. Matplotlib already drew every panel by default, so default figures are unchanged.
 - Fix the packaged P02 example, which stopped with a `NameError` while writing its captions.
 

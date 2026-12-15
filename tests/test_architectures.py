@@ -1,4 +1,4 @@
-"""Mathematical and cross-architecture regression checks for v3.3."""
+"""Mathematical and cross-architecture regression checks for DTPM, TRPM and CMFM."""
 
 import unittest
 import sys

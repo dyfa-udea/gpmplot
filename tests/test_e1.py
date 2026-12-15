@@ -1,4 +1,4 @@
-"""E1 fixtures: independent numeric expectations from guide v3.0 §§4.1–4.8."""
+"""Independent numeric expectations for encoding, triangle and response-rhombus coordinates."""
 
 import sys
 import unittest

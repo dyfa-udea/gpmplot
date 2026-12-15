@@ -83,7 +83,7 @@ def _domain_coordinates(points, panel):
         v = (1. + np.sqrt(2.) * (points[:, 1] - points[:, 0])) / 2.
         if np.any((u < -1e-10) | (u > 1. + 1e-10) |
                   (v < -1e-10) | (v > 1. + 1e-10)):
-            raise ValueError("Point outside response diamond")
+            raise ValueError("Point outside response rhombus")
     else:
         raise ValueError("panel must be 0, 1, or 2")
     return np.column_stack((u, v))

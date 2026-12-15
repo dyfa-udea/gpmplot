@@ -32,7 +32,7 @@ def build_parser():
     add("--show", action="store_true", help="Open interactive window with mplcursors")
     add("--scale", type=float, default=1.0, help="Proportional figure scale; default 1")
     add("--legend-side", choices=("left", "right"), default="right",
-        help="Place the framed legend beside the diamond")
+        help="Place the framed legend beside the response rhombus")
     add("--style", type=Path, default=CASE / "style_markers_by_panel.json",
         help="Core gpmplot style JSON")
     add("--presentation", type=Path, default=CASE / "presentation.json",

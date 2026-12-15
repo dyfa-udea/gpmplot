@@ -1,4 +1,4 @@
-"""Reversible two-triplet encoding defined in guide v3.0, section 4.1.
+"""Reversible encoding of two groups of three inputs.
 
 All calculations use float64. The complete encoding retains proportions, both
 group magnitudes and empty-group flags; triangle positions alone are lossy.

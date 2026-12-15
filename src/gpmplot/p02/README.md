@@ -7,8 +7,8 @@ with four observed moisture/hardness facies. Run from an installed package:
 python -m gpmplot.p02.figure --style PATH_TO_INSTALLED_PACKAGE/gpmplot/p02/style_markers_by_panel.json --auto-axes all --bivariate-facies --output-stem P02_DTPM_moisture_hardness_facies --output-dir P02_output
 ```
 
-`--style` may be omitted: the panel-marker style used for the article figure,
-`style_markers_by_panel.json`, is the bundled default. The script accepts
+`--style` may be omitted: the panel-marker style
+`style_markers_by_panel.json` is the bundled default. The script accepts
 `--data`, `--presentation`, `--style`, and `--output-dir` for controlled variants.
 `--facies` accepts a response-rule JSON; the default bivariate rule is
 `response_facies_bivariate_observed.json`. The number of regions is derived from
@@ -25,10 +25,9 @@ Use `style.reference_marker` or a point's optional `marker` mapping to set its
 shape, size, color, edge, alpha, draw order, and clipping. The figure also
 exports a `_reference_points.json` audit record with values and units.
 Its default data, configuration, and presentation resolve relative to this
-directory, so it does not require the research project checkout.
+directory, so the installed package is enough.
 
-`observed_data.csv` is a byte-for-byte copy of the curated Table 2 data in the
-research project, sourced from Natocho, Mugabi, and Muyonga (2024),
+`observed_data.csv` contains the curated Table 2 data of Natocho, Mugabi, and Muyonga (2024),
 DOI 10.1002/fsn3.4167, CC BY 4.0. The source article is authoritative.
 CSV SHA-256: `deee193498ba0055cbb820e6262d8db0e40b609891bd7bdef0cb67e82a9f9fb`. The 68
 source runs receive IDs `P02-R001` through `P02-R068` at plot time. The facies

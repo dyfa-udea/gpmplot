@@ -1,4 +1,4 @@
-"""Canonical triangle and rotated response coordinates from guide v3.0 §4.2."""
+"""Canonical triangle and rotated response-rhombus coordinates."""
 
 import numpy as np
 
@@ -52,7 +52,7 @@ def diamond_to_response(d: np.ndarray, bounds: np.ndarray) -> np.ndarray:
     coords = np.asarray(d, dtype=np.float64)
     b = _bounds(bounds)
     if coords.shape[-1] != 2 or not np.isfinite(coords).all():
-        raise ValueError("Diamond coordinates must have two finite components")
+        raise ValueError("Rhombus coordinates must have two finite components")
     u = (np.sqrt(2) * coords[..., 0] + np.sqrt(2) * coords[..., 1] + 1) / 2
     v = (-np.sqrt(2) * coords[..., 0] + np.sqrt(2) * coords[..., 1] + 1) / 2
     return np.stack((u, v), axis=-1) * (b[:, 1] - b[:, 0]) + b[:, 0]

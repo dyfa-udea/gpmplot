@@ -1,6 +1,6 @@
 # Code and output architecture
 
-This document describes the current local implementation. The input panels (triangles in DTPM, ratio rhombi in TRPM, joint matrices in CMFM) and the response diamond share record IDs, but each panel has its own mathematical coordinates. The response diamond uses supplied response values; no response model is fitted by the plotting package.
+This document describes the current local implementation. The input panels (triangles in DTPM, ratio rhombi in TRPM, joint matrices in CMFM) and the response rhombus share record IDs, but each panel has its own mathematical coordinates. The response rhombus uses supplied response values; no response model is fitted by the plotting package.
 
 | Module | Responsibility | Inputs and outputs |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ This document describes the current local implementation. The input panels (tria
 | `companions.py` | Write the coordinate, facies, target, density, matrix and probability files of a figure. | A figure and its records to CSV and JSON. |
 | `export.py` | Write repeatable PNG, SVG and PDF files; close figures after an error. | Figure and path to file. |
 | `magnitude.py` | Marker area for the group sum and the legend of records without a position. | Validated rows and style to area factors and legends. |
-| `matrix_view.py` | CMFM figure: matrices linked to the response diamond through shared style, facies and legend helpers. | Matrix records to `(fig, axes)`. |
+| `matrix_view.py` | CMFM figure: matrices linked to the response rhombus through shared style, facies and legend helpers. | Matrix records to `(fig, axes)`. |
 | `modes.py` | Enforce the opt-in G/P/H semantics; H colors supported response markers with a supplied probability and stores the calibration declaration. | Two declared descriptors and optional probability/support columns to figure metadata and a display-only layer. |
 | `facies_view.py` | Highlight a selected facies in all panels and export matched-scale views. | A figure of any architecture to radio controls, figures, and an index JSON. |
 | `reference.py` | Add sourced reference markers using original-unit inputs and supplied responses. | Reference specifications to linked artists and audit metadata. |
@@ -55,7 +55,7 @@ The software remains GPL-3.0-only while its historical provenance is reviewed; s
 
 - Each valid source record has one stable ID and retains the original input and response values.
 - In DTPM and TRPM, input triplet closure is reversible when the group magnitude is retained.
-- Each nonempty input group maps inside its equilateral triangle (DTPM) or ratio rhombus (TRPM); each supplied response pair maps independently into the diamond.
+- Each nonempty input group maps inside its equilateral triangle (DTPM) or ratio rhombus (TRPM); each supplied response pair maps independently into the rhombus.
 - Display focus changes coordinates shown on the figure, not archived source values.
 - Every valid observation belongs to exactly one density cell per visible panel. The sum of cell counts equals the number of displayed observations for that panel.
 - A facies changes point color or opacity by ID, not a response value or panel position.
