@@ -40,7 +40,7 @@ def stretch_rhombus(ax, stretch, ylim):
 
 
 def _stretch_legend(fig, ax, panel, stretch):
-    """Keep the intensity legend beside a rhombus after its vertical stretch."""
+    """Keep the group-sum legend beside a rhombus after its vertical stretch."""
     legend = fig.dtpm_artists["magnitude_legends"].get(panel)
     if legend is not None:
         x, y = fig.dtpm_style["magnitude"]["ratio_legend_positions"][panel]

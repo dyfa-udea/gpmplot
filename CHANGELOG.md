@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0.dev0 — group-sum legend title, 2026-12-15
+
+- The default marker-area legend for scaled groups is titled "Group sum (scaled inputs, 0–1 each)" instead of "Intensity (sum of 0–1 inputs)", the term the article uses. Only the default title changes; `magnitude.legend_title` still overrides it.
+
 ## 0.5.0.dev0 — documentation cleanup, 2026-12-15
 
 - Documentation, docstrings and messages call the response panel a rhombus, as the article does. Style keys and functions keep `diamond` in their names, so configurations and code are unchanged.

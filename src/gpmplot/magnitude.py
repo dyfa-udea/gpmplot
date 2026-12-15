@@ -70,7 +70,7 @@ def add_magnitude_legend(ax, panel, specs, scale, empty_ids, mark, style, *,
                                   label=f"{value:.3g}", **common))
         title = settings["legend_title"]
         if title is None:
-            title = ("Intensity\n(sum of 0–1 inputs)" if not group_is_composition(specs)
+            title = ("Group sum\n(scaled inputs, 0–1 each)" if not group_is_composition(specs)
                      else f"Group total ({specs[0].unit})")
     if empty_ids:
         handles.append(Line2D([], [], markersize=np.sqrt(mark["size"]), markerfacecolor="none",
