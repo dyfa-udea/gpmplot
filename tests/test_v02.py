@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from geopropmap import (  # noqa: E402
+from gpmplot import (  # noqa: E402
     add_reference_points, decode, encode, export_coordinates, export_facies_views,
     load_config, load_target, plot, query_target,
     read_csv, validate
@@ -77,7 +77,7 @@ class V02Contract(unittest.TestCase):
                  style={"facies_view": {"export_active_legend_weight": "not-a-weight"}})
 
     def test_cli_facies_focus_and_views(self):
-        from geopropmap.cli import main
+        from gpmplot.cli import main
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             rules = root / "facies.json"
@@ -199,7 +199,7 @@ class V02Contract(unittest.TestCase):
         self.assertEqual(boundaries[0].get_linewidth(), 3)
         self.assertEqual(boundaries[0].get_linestyle(), "--")
         self.assertEqual(boundaries[0].get_alpha(), .5)
-        from geopropmap.geometry import diamond_to_response
+        from gpmplot.geometry import diamond_to_response
         np.testing.assert_allclose(
             diamond_to_response(boundaries[0].get_xydata(), self.cfg.response_bounds),
             [[30, 1], [30, 3.6]])
@@ -233,7 +233,7 @@ class V02Contract(unittest.TestCase):
         plt.close(fig)
         with self.assertRaisesRegex(ValueError, "distinct responses"):
             plot(self.rows, self.cfg, response_facies={"axes": [specification, specification]})
-        from geopropmap.cli import main
+        from gpmplot.cli import main
         with tempfile.TemporaryDirectory() as tmp:
             spec_path = Path(tmp) / "facies.json"
             spec_path.write_text(json.dumps(specification), encoding="utf-8")
@@ -246,7 +246,7 @@ class V02Contract(unittest.TestCase):
             self.assertEqual(exported["by_id"]["S002"], "firm")
 
     def test_packaged_demo_figure_inputs(self):
-        package = files("geopropmap.demo")
+        package = files("gpmplot.demo")
         for name in ("figure.py", "data.csv", "config.yaml",
                      "presentation.json", "style.json", "facies.json",
                      "target.yaml", "generate.py"):
@@ -325,7 +325,7 @@ class V02Contract(unittest.TestCase):
         self.assertAlmostEqual(fig.dtpm_panel_gap, .25, places=5)
         self.assertAlmostEqual(fig.dtpm_horizontal_gap, .25, places=5)
         self.assertEqual(len(axes), 3)
-        from geopropmap.diagram_style import TRI
+        from gpmplot.diagram_style import TRI
         tri_side = np.linalg.norm(axes[0].transData.transform(TRI[1]) -
                                   axes[0].transData.transform(TRI[0]))
         diamond_vertices = axes[2].patches[0].get_xy()
@@ -359,18 +359,18 @@ class V02Contract(unittest.TestCase):
         import sys
 
         found = set()
-        for path in (BASE.parent / "src" / "geopropmap").rglob("*.py"):
+        for path in (BASE.parent / "src" / "gpmplot").rglob("*.py"):
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                 if isinstance(node, ast.Import):
                     found |= {alias.name.split(".")[0] for alias in node.names}
                 elif isinstance(node, ast.ImportFrom) and not node.level:
                     found.add(node.module.split(".")[0])
         self.assertEqual(found - set(sys.stdlib_module_names),
-                         {"geopropmap", "numpy", "matplotlib", "yaml", "mplcursors"})
+                         {"gpmplot", "numpy", "matplotlib", "yaml", "mplcursors"})
 
     def test_compact_layout_and_point_alignment(self):
         import matplotlib.pyplot as plt
-        from geopropmap.diagram_style import TRI
+        from gpmplot.diagram_style import TRI
 
         fig, axes = plot(self.rows, self.cfg, density=False, panel_gap=.08)
         fig.canvas.draw()

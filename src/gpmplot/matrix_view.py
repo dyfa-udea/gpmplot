@@ -28,7 +28,7 @@ def _colormap(style):
     if name is not None:
         return mpl.colormaps.get_cmap(name)
     return LinearSegmentedColormap.from_list(
-        "geopropmap_matrix", [style["architectures"]["matrix_zero_color"],
+        "gpmplot_matrix", [style["architectures"]["matrix_zero_color"],
                            marker_style(style, "A")["color"], style["frame"]["ink"]])
 
 

@@ -14,11 +14,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from geopropmap import load_config, plot, read_csv, resolve_style, validate, xy_to_ternary
-from geopropmap.axis_scale import AXIS_NAMES, inverse_ternary_focus, ternary_tick_values
-from geopropmap.style import DEFAULT_STYLE
+from gpmplot import load_config, plot, read_csv, resolve_style, validate, xy_to_ternary
+from gpmplot.axis_scale import AXIS_NAMES, inverse_ternary_focus, ternary_tick_values
+from gpmplot.style import DEFAULT_STYLE
 
-DEMO = ROOT / "src" / "geopropmap" / "demo"
+DEMO = ROOT / "src" / "gpmplot" / "demo"
 AUTO = {name: {"enabled": True} for name in AXIS_NAMES}
 
 

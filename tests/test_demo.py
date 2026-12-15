@@ -9,19 +9,19 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from geopropmap import load_config, read_csv, validate
-from geopropmap.demo.generate import N_RECORDS, SEED, generate
-from geopropmap.query import load_target, query_target
-from geopropmap.cli import main
+from gpmplot import load_config, read_csv, validate
+from gpmplot.demo.generate import N_RECORDS, SEED, generate
+from gpmplot.query import load_target, query_target
+from gpmplot.cli import main
 
 
-CASE = Path(__file__).resolve().parents[1] / "src" / "geopropmap" / "demo"
+CASE = Path(__file__).resolve().parents[1] / "src" / "gpmplot" / "demo"
 
 
 class DemoContract(unittest.TestCase):
     def test_cli_demo_command_routes_to_installed_builder(self):
         with tempfile.TemporaryDirectory() as directory:
-            with patch("geopropmap.demo.figure.build", return_value={"case": "Demo"}) as builder:
+            with patch("gpmplot.demo.figure.build", return_value={"case": "Demo"}) as builder:
                 with redirect_stdout(StringIO()) as stdout:
                     self.assertEqual(main(["demo", "--out", directory]), 0)
                 builder.assert_called_once_with(Path(directory))

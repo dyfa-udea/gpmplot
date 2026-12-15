@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from geopropmap import (  # noqa: E402
+from gpmplot import (  # noqa: E402
     VariableSpec, decode_inputs, diamond_to_response, encode_inputs,
     response_to_diamond, ternary_to_xy, xy_to_ternary,
 )

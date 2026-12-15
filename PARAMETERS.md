@@ -243,11 +243,11 @@ The proportional layout uses its own `matrix_region`, with height `.25`, and `ma
 ## Example
 
 ```python
-from geopropmap import load_matrix_config, plot
+from gpmplot import load_matrix_config, plot
 import json
 
-config = load_matrix_config("src/geopropmap/demo/matrix_config.yaml")
-records = json.load(open("src/geopropmap/demo/matrix_data.json", encoding="utf-8"))
+config = load_matrix_config("src/gpmplot/demo/matrix_config.yaml")
+records = json.load(open("src/gpmplot/demo/matrix_data.json", encoding="utf-8"))
 fig, axes = plot(records, config, architecture="cmfm",
                  matrix_ids=["MATRIX-01", "MATRIX-02"],
                  style={"architectures": {"matrix_totals_visible": False,

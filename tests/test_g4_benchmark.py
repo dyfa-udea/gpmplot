@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from geopropmap import load_config, read_csv  # noqa: E402
-from geopropmap.benchmark import (measure_views, numeric_access_rows,
+from gpmplot import load_config, read_csv  # noqa: E402
+from gpmplot.benchmark import (measure_views, numeric_access_rows,
                                render_matched_views)  # noqa: E402
 
 

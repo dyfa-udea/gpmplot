@@ -9,7 +9,7 @@ This candidate is local. Do not call it a public release until every external it
 - [x] Local 0.5.0.dev0 wheel built from a clean copy, installed in isolation and checked with the full Demo, 2026-12-13.
 - [ ] Build, install and test the final 0.5.0 wheel and source distribution.
 - [ ] Verify the actual rightsholder names for `CITATION.cff`; replace the project placeholder before publication.
-- [ ] Confirm `geopropmap` name availability with the packaging index immediately before registration.
+- [ ] Confirm `gpmplot` name availability with the packaging index immediately before registration.
 - [ ] Run CI on Windows and Linux for declared Python versions; claim macOS support only after testing it.
 - [ ] Create a public source repository, tag the exact tested version and publish wheel/sdist to PyPI.
 - [ ] Archive that exact tag and distributions in Zenodo or equivalent; record the real DOI.

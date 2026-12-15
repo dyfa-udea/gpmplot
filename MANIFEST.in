@@ -1,5 +1,5 @@
 include README.md ARCHITECTURE.md PARAMETERS.md LICENSE NOTICE.md CHANGELOG.md CITATION.cff RELEASE_CHECKLIST.md requirements-reproduction-win-py313.txt
 recursive-include examples *.csv *.yaml *.ipynb *.py *.md
 recursive-include examples *.json
-recursive-include src/geopropmap/p02 *.csv *.yaml *.json *.md
+recursive-include src/gpmplot/p02 *.csv *.yaml *.json *.md
 recursive-include tests *.py

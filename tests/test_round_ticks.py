@@ -6,8 +6,8 @@ import matplotlib
 matplotlib.use("Agg")
 import numpy as np
 
-from geopropmap.axis_scale import linear_grid_levels, round_tick_values, ternary_grid_levels
-from geopropmap.style import resolve_style
+from gpmplot.axis_scale import linear_grid_levels, round_tick_values, ternary_grid_levels
+from gpmplot.style import resolve_style
 
 
 class RoundTickTests(unittest.TestCase):

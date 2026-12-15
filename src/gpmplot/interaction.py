@@ -10,7 +10,7 @@ def attach_cursor(fig, axes, source_rows, config, panel_marks):
     try:
         import mplcursors
     except ImportError as exc:
-        raise ValueError("interactive=True requires mplcursors; install geopropmap[interactive]") from exc
+        raise ValueError("interactive=True requires mplcursors; install gpmplot[interactive]") from exc
     points, batches = fig.dtpm_artists["points"], fig.dtpm_artists["batches"]
     by_id = {str(row[config.id]): row for row in source_rows}
     by_artist = {}

@@ -68,7 +68,7 @@ def _add_plot_options(cmd):
 def build_parser():
     """Describe every command and option."""
     parser = argparse.ArgumentParser(
-        prog="geopropmap",
+        prog="gpmplot",
         description="Linked DTPM, TRPM and CMFM diagrams for supplied responses; no model fitting.")
     sub = parser.add_subparsers(dest="command", required=True)
     demo_cmd = sub.add_parser("demo", help="Generate the bundled synthetic gallery for DTPM, TRPM and CMFM")

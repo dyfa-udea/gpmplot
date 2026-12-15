@@ -7,11 +7,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from geopropmap import (DEFAULT_PROFILE, PROFILE_NAMES, load_config,
+from gpmplot import (DEFAULT_PROFILE, PROFILE_NAMES, load_config,
                      read_csv, render_profile, resolve_profile)
 
 
-CASE = Path(__file__).resolve().parents[1] / "src" / "geopropmap" / "demo"
+CASE = Path(__file__).resolve().parents[1] / "src" / "gpmplot" / "demo"
 
 
 class ProfileContract(unittest.TestCase):
@@ -52,7 +52,7 @@ class ProfileContract(unittest.TestCase):
     def test_missing_or_modified_bundled_source_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)
-            with patch("geopropmap.profiles._DEMO", source):
+            with patch("gpmplot.profiles._DEMO", source):
                 with self.assertRaisesRegex(ValueError, "missing"):
                     resolve_profile("demo")
                 (source / "style.json").write_text("{}", encoding="utf-8")

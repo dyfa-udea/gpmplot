@@ -4,7 +4,7 @@ This directory contains the inputs and code needed to regenerate the P02 figure
 with four observed moisture/hardness facies. Run from an installed package:
 
 ```powershell
-python -m geopropmap.p02.figure --style PATH_TO_INSTALLED_PACKAGE/geopropmap/p02/style_markers_by_panel.json --auto-axes all --bivariate-facies --output-stem P02_DTPM_moisture_hardness_facies --output-dir P02_output
+python -m gpmplot.p02.figure --style PATH_TO_INSTALLED_PACKAGE/gpmplot/p02/style_markers_by_panel.json --auto-axes all --bivariate-facies --output-stem P02_DTPM_moisture_hardness_facies --output-dir P02_output
 ```
 
 `--style` may be omitted: the panel-marker style used for the article figure,
@@ -38,7 +38,7 @@ noodles; 11.14 N is the article's observed optimum hardness (95% confidence
 interval ±0.93 N), used only as an exploratory reference, not a hardness standard.
 
 The figure script uses NumPy, Matplotlib, PyYAML, and Python's CSV reader;
-`--show` also needs `geopropmap[interactive]`. The script does not train models or alter source values.
+`--show` also needs `gpmplot[interactive]`. The script does not train models or alter source values.
 
 Facies can be selected across all three panels. `--show --bivariate-facies`
 opens a radio control with "All" and one option per facies; its default

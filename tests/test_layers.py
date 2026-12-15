@@ -15,17 +15,17 @@ import numpy as np
 from matplotlib.colors import to_rgba
 from matplotlib.legend import Legend
 
-import geopropmap
-from geopropmap import (DEFAULT_STYLE, crossing_index, describe_crossing, expected_matrix,
+import gpmplot
+from gpmplot import (DEFAULT_STYLE, crossing_index, describe_crossing, expected_matrix,
                      group_matrix, load_config, load_matrix_config, marginal_bounds,
                      margin_records, plot, read_csv, render_profile, resolve_style,
                      wilson_interval)
-from geopropmap.cli import main
-from geopropmap.demo_layout import _arrange, _label_sides, _resolve_look, _write_captions
-from geopropmap.points import record_positions
+from gpmplot.cli import main
+from gpmplot.demo_layout import _arrange, _label_sides, _resolve_look, _write_captions
+from gpmplot.points import record_positions
 
 ROOT = Path(__file__).resolve().parents[1]
-CASE = Path(geopropmap.__file__).resolve().parent / "demo"
+CASE = Path(gpmplot.__file__).resolve().parent / "demo"
 PNG = {"export_formats": ["png"]}
 THREE = {"Class A": ["Class A"], "Class B": ["Class B"], "Class C + D": ["Class C", "Class D"]}
 
@@ -458,7 +458,7 @@ class Layers(DemoCase):
             self.assertIn(f"`facies.{key}`", text)
         for name in ("crossing_index", "expected_matrix", "marginal_bounds", "describe_crossing",
                      "group_matrix", "margin_records", "wilson_interval"):
-            function = getattr(geopropmap, name)
+            function = getattr(gpmplot, name)
             for argument in inspect.signature(function).parameters:
                 self.assertIn(argument, inspect.getdoc(function), f"{name}: {argument}")
 

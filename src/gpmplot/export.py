@@ -19,7 +19,7 @@ def save_figure(fig, path, **options):
     kind = Path(path).suffix.lower().lstrip(".")
     if kind in ("svg", "pdf"):
         options["metadata"] = {**_NO_DATE[kind], **(options.get("metadata") or {})}
-    with mpl.rc_context({"svg.hashsalt": "geopropmap"}):
+    with mpl.rc_context({"svg.hashsalt": "gpmplot"}):
         fig.savefig(path, **options)
 
 

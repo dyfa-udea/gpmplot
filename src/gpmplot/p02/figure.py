@@ -11,15 +11,15 @@ from matplotlib.patches import Patch, Polygon
 from matplotlib.transforms import Bbox
 import numpy as np
 
-from geopropmap import (add_bottom_texts, add_reference_points, add_top_texts,
+from gpmplot import (add_bottom_texts, add_reference_points, add_top_texts,
                      export_coordinates, export_facies_views, plot, resolve_style, validate)
-from geopropmap.axis_scale import AXIS_NAMES
-from geopropmap.export import save_figure
-from geopropmap.geometry import response_to_diamond
-from geopropmap.proportional import (label_responses, label_triangles, place_panels,
+from gpmplot.axis_scale import AXIS_NAMES
+from gpmplot.export import save_figure
+from gpmplot.geometry import response_to_diamond
+from gpmplot.proportional import (label_responses, label_triangles, place_panels,
                                   place_response, ternary_note)
-from geopropmap.schema import Config, ResponseSpec, load_config
-from geopropmap.style import marker_style
+from gpmplot.schema import Config, ResponseSpec, load_config
+from gpmplot.style import marker_style
 
 CASE = Path(__file__).resolve().parent
 
@@ -34,7 +34,7 @@ def build_parser():
     add("--legend-side", choices=("left", "right"), default="right",
         help="Place the framed legend beside the diamond")
     add("--style", type=Path, default=CASE / "style_markers_by_panel.json",
-        help="Core geopropmap style JSON")
+        help="Core gpmplot style JSON")
     add("--presentation", type=Path, default=CASE / "presentation.json",
         help="P02-specific labels, facies, legend and export JSON")
     add("--data", type=Path, default=CASE / "observed_data.csv",

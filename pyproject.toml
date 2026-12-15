@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "geopropmap"
+name = "gpmplot"
 version = "0.5.0.dev0"
 description = "Linked dual-ternary, conditional-ratio and joint-matrix diagrams for supplied responses"
 readme = "README.md"
@@ -17,11 +17,11 @@ keywords = ["ternary plot", "scientific visualization", "food engineering"]
 interactive = ["mplcursors>=0.5"]
 
 [project.scripts]
-geopropmap = "geopropmap.cli:main"
+gpmplot = "gpmplot.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"geopropmap.p02" = ["*.csv", "*.yaml", "*.json", "README.md"]
-"geopropmap.demo" = ["*.csv", "*.yaml", "*.json", "README.md"]
+"gpmplot.p02" = ["*.csv", "*.yaml", "*.json", "README.md"]
+"gpmplot.demo" = ["*.csv", "*.yaml", "*.json", "README.md"]

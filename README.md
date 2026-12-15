@@ -1,17 +1,17 @@
-# geopropmap 0.5.0.dev0 — local development version
+# gpmplot 0.5.0.dev0 — local development version
 
-`geopropmap` draws three linked diagrams for two supplied responses: dual-ternary property mapping (DTPM), triple-rhombus property mapping (TRPM), and composition matrix–facies mapping (CMFM). Together they form geometric property mapping (GPM). DTPM shows two groups of three inputs in ternaries, TRPM shows the same groups as conditional ratios, and CMFM shows an observed joint matrix. The package does not fit a prediction model. The response diamond uses the two supplied response values; its position is independent of the positions in the input panels. The package retains original values, units, record IDs, and reversible input encoding.
+`gpmplot` draws three linked diagrams for two supplied responses: dual-ternary property mapping (DTPM), triple-rhombus property mapping (TRPM), and composition matrix–facies mapping (CMFM). Together they form geometric property mapping (GPM). DTPM shows two groups of three inputs in ternaries, TRPM shows the same groups as conditional ratios, and CMFM shows an observed joint matrix. The package does not fit a prediction model. The response diamond uses the two supplied response values; its position is independent of the positions in the input panels. The package retains original values, units, record IDs, and reversible input encoding.
 
 This version is local. It has no public package release or DOI. Scientific precedents belong in the research article; source data and thresholds keep their own citations. [NOTICE.md](NOTICE.md) records the software provenance review, and [ARCHITECTURE.md](ARCHITECTURE.md) explains each module and its dependencies.
 
 ## Install and run
 
-Install from this directory with `python -m pip install .`. The optional extra `geopropmap[interactive]` adds point picking. All panels are drawn with Matplotlib.
+Install from this directory with `python -m pip install .`. The optional extra `gpmplot[interactive]` adds point picking. All panels are drawn with Matplotlib.
 
 ```bash
-python -m geopropmap.demo.figure --out Demo_output
-geopropmap demo --out Demo_output
-python -m geopropmap.cli plot --data src/geopropmap/demo/data.csv --config src/geopropmap/demo/config.yaml --out output
+python -m gpmplot.demo.figure --out Demo_output
+gpmplot demo --out Demo_output
+python -m gpmplot.cli plot --data src/gpmplot/demo/data.csv --config src/gpmplot/demo/config.yaml --out output
 ```
 
 **Demo is the synthetic reference case for new tests and tutorials.** The CLI `plot` command uses its proportional presentation by default: tall response diamond, adjacent triangles, external side scales, panel markers and 220 dpi export. Selection, facies, category grouping, density, targets, modes, panel gap, and partial `--style` files keep this presentation. Use `--layout standard` for the generic layout. In the standard layout `--profile` supplies only the visual style. `--density auto` is off in the proportional layout and follows the 40-record rule in the standard one. Demo does not transfer its illustrative thresholds to other cases. The Python `plot()` API retains its existing Matplotlib artist layout.
@@ -31,10 +31,10 @@ Select a complete proportional-layout profile with `--profile NAME` or the `prof
 For article submission, `journal` is the provisional recommendation over `demo`: its lighter grid and 300 dpi export should remain clearer after reduction. Check the target journal's figure dimensions and print reproduction before final selection. A profile changes presentation only; source data, units, coordinates, response bounds, and classifications remain tied to the case configuration. Facies thresholds and reference points require case-specific evidence and are never copied from Demo.
 
 ```bash
-python -m geopropmap.cli plot --data examples/cases/P06/data.csv --config examples/cases/P06/config.yaml --profile journal --out output/P06
+python -m gpmplot.cli plot --data examples/cases/P06/data.csv --config examples/cases/P06/config.yaml --profile journal --out output/P06
 ```
 
-The same operations are available through `load_config`, `read_csv`, `encode`, `decode`, `validate`, `plot`, `export_coordinates`, `query_target`, and the other public functions in `src/geopropmap/__init__.py`. `plot` returns `(fig, axes)` in `(A, B, R)` order. `fig.dtpm_artists`, `fig.dtpm_style`, and the Matplotlib axes allow further editing. `scatter` is an alias of `plot`.
+The same operations are available through `load_config`, `read_csv`, `encode`, `decode`, `validate`, `plot`, `export_coordinates`, `query_target`, and the other public functions in `src/gpmplot/__init__.py`. `plot` returns `(fig, axes)` in `(A, B, R)` order. `fig.dtpm_artists`, `fig.dtpm_style`, and the Matplotlib axes allow further editing. `scatter` is an alias of `plot`.
 
 ## Data and coordinates
 
@@ -59,7 +59,7 @@ Ternary axes use two percentages. Inputs in one shared unit show their actual sh
 
 `style.architectures` holds only what DTPM has no equivalent for: titles, footers, ratio labels and their positions, the undefined-ratio marker, and the matrix region, columns, gaps, colors, number format, totals, links and colorbar. `matrix_cmap: null` derives the color scale from the active profile. [PARAMETERS.md](PARAMETERS.md) lists every key with its default, unit and meaning. Everything else comes from the shared style blocks. `render_profile` also accepts `style_overrides` and `presentation_overrides` as partial mappings; they act on a copy, and the manifest marks the figure as `customized`.
 
-Generic visual defaults are in `src/geopropmap/style.py`; the protected proportional Demo baseline is in `src/geopropmap/demo/style.json` and `presentation.json`, with named-profile changes in `profiles.py`. A partial mapping in `plot(..., style=...)` or JSON passed with `--style` overrides selected generic keys; unknown keys are rejected. The blocks include `canvas`, `frame`, `text`, `markers`, `density`, `target`, `legend`, `facies`, `facies_view`, `reference_marker`, `side_axes`, `top_texts`, `bottom_texts`, and `export`. `examples/style_custom.json` shows a partial override. Frame and side-axis parameters control fills, outlines, grids, ticks, labels, positions, colors, and line styles without changing data coordinates. `legend.anchor` uses dimensionless figure fractions and marks the corner named by `legend.location`; all five built-in profiles place the legend's upper-left corner at `[0.61, 0.82]` beside the diamond. `density.colorbar_position` gives `[left, bottom, width, height]` in figure fractions and `density.colorbar_orientation` accepts `horizontal` or `vertical`; the Demo baseline uses `[0.755, 0.45, 0.014, 0.30]` and `vertical`, while the generic default remains horizontal. `annotate_side()` draws a scale and title parallel to a panel side.
+Generic visual defaults are in `src/gpmplot/style.py`; the protected proportional Demo baseline is in `src/gpmplot/demo/style.json` and `presentation.json`, with named-profile changes in `profiles.py`. A partial mapping in `plot(..., style=...)` or JSON passed with `--style` overrides selected generic keys; unknown keys are rejected. The blocks include `canvas`, `frame`, `text`, `markers`, `density`, `target`, `legend`, `facies`, `facies_view`, `reference_marker`, `side_axes`, `top_texts`, `bottom_texts`, and `export`. `examples/style_custom.json` shows a partial override. Frame and side-axis parameters control fills, outlines, grids, ticks, labels, positions, colors, and line styles without changing data coordinates. `legend.anchor` uses dimensionless figure fractions and marks the corner named by `legend.location`; all five built-in profiles place the legend's upper-left corner at `[0.61, 0.82]` beside the diamond. `density.colorbar_position` gives `[left, bottom, width, height]` in figure fractions and `density.colorbar_orientation` accepts `horizontal` or `vertical`; the Demo baseline uses `[0.755, 0.45, 0.014, 0.30]` and `vertical`, while the generic default remains horizontal. `annotate_side()` draws a scale and title parallel to a panel side.
 
 With more than 40 drawable records, `plot` uses a density display by default. Set `density=True/False` or `--density on/off` to override it. `density_bins` defaults to 12. The default geometry is Matplotlib hexagons. `--density-geometry piper` is a retained compatibility name for an affine cell grid that follows the two triangles and response diamond. The current implementation is local to DTPM. `linear`, `geometric`, `quantile`, `standard_deviation`, and `log` frequency scales use one shared three-panel scale; colors never change stored coordinates or record counts. The density summary exports breaks, occupied cells, and observations. `--select ID` highlights one record in all three panels.
 
@@ -76,14 +76,14 @@ Variables appear with their optional `label` from the configuration, or with the
 DTPM and TRPM show row and column totals; CMFM shows the cells. `crossing` tells how much each record loses in the totals, so the reader knows when the matrix is needed. `third_ratio`, `outcome`, `paths` and the facies `transition` add a further ratio, a recorded result, changes between records, and the records near a threshold.
 
 ```python
-from geopropmap import group_matrix, margin_records, plot
+from gpmplot import group_matrix, margin_records, plot
 
 totals, six_inputs = margin_records(*group_matrix(records, config, column_groups=groups))
 plot(totals, six_inputs, crossing="crossing", response_facies=facies,
      outcome={"column": "active", "positive": "yes"}, paths=[["S-1", "S-2"]])
 ```
 
-From the command line: `--crossing`, `--third-ratio`, `--outcome` and `--paths`. Definitions, limits and settings are in [PARAMETERS.md](PARAMETERS.md#optional-layers-what-the-totals-hide-results-and-changes); `geopropmap demo` writes an example in `layers/`.
+From the command line: `--crossing`, `--third-ratio`, `--outcome` and `--paths`. Definitions, limits and settings are in [PARAMETERS.md](PARAMETERS.md#optional-layers-what-the-totals-hide-results-and-changes); `gpmplot demo` writes an example in `layers/`.
 
 ## Response facies and reference points
 
@@ -95,13 +95,13 @@ With facies enabled, `fig.dtpm_set_facies(label)` highlights one class in all pa
 
 ## Demo and historical P02
 
-The bundled [Demo case](src/geopropmap/demo/README.md) is the reference for functionality and tests. It generates 60 artificial rows from a fixed seed and demonstrates the five profiles, reversible coordinates, density, scenario groups, illustrative facies, matched facies views, a synthetic reference marker, record selection, display-axis focus, and exact target lookup. Run `geopropmap demo --out Demo_output` to export the gallery and manifest. All five main profile figures show the four illustrative facies. The companion facies views, density, groups, and selection share the proportional layout and default `demo` profile; `render_profile(...)` can apply any named profile to these layers. Density and category layers intentionally encode different information, so they do not color their points by facies. The generated responses have no predictive relationship to the inputs. P02 remains a historical research example and no longer serves as a software test fixture.
+The bundled [Demo case](src/gpmplot/demo/README.md) is the reference for functionality and tests. It generates 60 artificial rows from a fixed seed and demonstrates the five profiles, reversible coordinates, density, scenario groups, illustrative facies, matched facies views, a synthetic reference marker, record selection, display-axis focus, and exact target lookup. Run `gpmplot demo --out Demo_output` to export the gallery and manifest. All five main profile figures show the four illustrative facies. The companion facies views, density, groups, and selection share the proportional layout and default `demo` profile; `render_profile(...)` can apply any named profile to these layers. Density and category layers intentionally encode different information, so they do not color their points by facies. The generated responses have no predictive relationship to the inputs. P02 remains a historical research example and no longer serves as a software test fixture.
 
-The bundled [P02 example](src/geopropmap/p02/README.md) contains 68 published observations, original-unit input and response configuration, four observed moisture/hardness facies, presentation settings, and a calculated optimum reference. The 14% moisture line is conditional on the specified Codex product category. The 11.14 N hardness line is an exploratory reference from the source study, not an instrumental standard. These thresholds must be reassessed for any other product or measurement method.
+The bundled [P02 example](src/gpmplot/p02/README.md) contains 68 published observations, original-unit input and response configuration, four observed moisture/hardness facies, presentation settings, and a calculated optimum reference. The 14% moisture line is conditional on the specified Codex product category. The 11.14 N hardness line is an exploratory reference from the source study, not an instrumental standard. These thresholds must be reassessed for any other product or measurement method.
 
 ```bash
-python -m geopropmap.p02.figure --auto-axes all --bivariate-facies --export-facies-views --output-dir P02_output
-python -m geopropmap.p02.figure --show --bivariate-facies
+python -m gpmplot.p02.figure --auto-axes all --bivariate-facies --export-facies-views --output-dir P02_output
+python -m gpmplot.p02.figure --show --bivariate-facies
 ```
 
 The second command requires a graphical Matplotlib backend and enables interactive ID selection and the facies selector. `--facies-focus LABEL` selects a class for a static output. `--hide-facies-selector`, `--hide-legend`, `--hide-top-texts`, and `--hide-bottom-texts` control visible elements. `--presentation` accepts a JSON override for P02 labels, layout, legend, and export. Every generated figure label and companion output filename uses English by default.

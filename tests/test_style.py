@@ -13,7 +13,7 @@ from matplotlib.markers import MarkerStyle
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from geopropmap import (add_bottom_texts, add_top_texts, annotate_side, load_config, plot,
+from gpmplot import (add_bottom_texts, add_top_texts, annotate_side, load_config, plot,
                      read_csv, resolve_style, validate)  # noqa: E402
 
 
@@ -22,7 +22,7 @@ BASE = Path(__file__).resolve().parents[1] / "examples"
 
 class StyleContract(unittest.TestCase):
     def test_density_colorbar_orientation_is_configurable(self):
-        case = Path(__file__).resolve().parents[1] / "src" / "geopropmap" / "demo"
+        case = Path(__file__).resolve().parents[1] / "src" / "gpmplot" / "demo"
         cfg = load_config(case / "config.yaml")
         rows = read_csv(case / "data.csv")
         for orientation, position in (("horizontal", [.39, .41, .22, .012]),
