@@ -1,0 +1,6 @@
+# Bundled Demo files whose exact bytes are checked: SHA-256 of the profile sources in
+# src/gpmplot/profiles.py, and byte comparison of the regenerated Demo data in tests/test_demo.py
+# (the csv module writes CRLF line endings on every platform). Git must not convert their line endings.
+src/gpmplot/demo/style.json -text
+src/gpmplot/demo/presentation.json -text
+src/gpmplot/demo/data.csv -text

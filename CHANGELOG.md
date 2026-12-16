@@ -5,6 +5,7 @@
 - Version 1.0.0 of the code in 0.5.0.dev0, with no change to functions, defaults or outputs.
 - Authors recorded in `CITATION.cff` and `pyproject.toml`.
 - The two tests of interactive point picking are skipped when the optional extra `gpmplot[interactive]` is not installed, and the CI workflow installs that extra so they still run there.
+- `.gitattributes` keeps the exact bytes of the bundled Demo `style.json`, `presentation.json` and `data.csv`. Git had converted their line endings on Linux checkouts, so their SHA-256 integrity check and the Demo regeneration test failed there.
 
 ## 0.5.0.dev0 — group-sum legend title, 2026-12-15
 
