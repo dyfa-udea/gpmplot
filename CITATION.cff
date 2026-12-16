@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata from this file."
-title: "gpmplot: linked dual-ternary, conditional-ratio and joint-matrix diagrams for supplied responses"
+title: "Geometric Property Mapping (gpmplot): Ternary, Ratio, and Composition Matrix Diagrams for Grouped Inputs and Paired Responses"
 type: software
 authors:
   - given-names: "Freddy"
