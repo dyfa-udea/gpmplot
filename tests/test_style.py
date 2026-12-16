@@ -1,5 +1,6 @@
 """Visual configuration must change artists without changing data geometry."""
 
+import importlib.util
 import json
 import sys
 import tempfile
@@ -108,6 +109,7 @@ class StyleContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "vertex_units_visible"):
             resolve_style({"frame": {"vertex_units_visible": "yes"}})
 
+    @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive] not installed")
     def test_marker_overrides_are_independent_by_panel(self):
         cfg = load_config(BASE / "synthetic_v02.yaml")
         rows = read_csv(BASE / "synthetic_v02.csv")

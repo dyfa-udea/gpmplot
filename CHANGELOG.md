@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — first public release, 2026-12-16
+
+- Version 1.0.0 of the code in 0.5.0.dev0, with no change to functions, defaults or outputs.
+- Authors recorded in `CITATION.cff` and `pyproject.toml`.
+- The two tests of interactive point picking are skipped when the optional extra `gpmplot[interactive]` is not installed, and the CI workflow installs that extra so they still run there.
+
 ## 0.5.0.dev0 — group-sum legend title, 2026-12-15
 
 - The default marker-area legend for scaled groups is titled "Group sum (scaled inputs, 0–1 each)" instead of "Intensity (sum of 0–1 inputs)", the term the article uses. Only the default title changes; `magnitude.legend_title` still overrides it.

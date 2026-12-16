@@ -1,5 +1,6 @@
 """Meaningful integration checks for the portable supplied-response contract."""
 
+import importlib.util
 import sys
 import tempfile
 import unittest
@@ -342,6 +343,7 @@ class V02Contract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "panel_gap"):
             plot(self.rows, self.cfg, panel_gap=-.01)
 
+    @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive] not installed")
     def test_interactive_id_contract(self):
         import matplotlib.pyplot as plt
         fig, axes = plot(self.rows, self.cfg, density=False, interactive=True)

@@ -1,8 +1,15 @@
 cff-version: 1.2.0
-message: "Please cite the archived release once a DOI is assigned."
+message: "If you use this software, please cite it using the metadata from this file."
 title: "gpmplot: linked dual-ternary, conditional-ratio and joint-matrix diagrams for supplied responses"
 type: software
 authors:
-  - name: "DTPM Food Engineering project"
-version: 0.5.0.dev0
+  - given-names: "Freddy"
+    family-names: "Forero Longas"
+  - given-names: "Adriana"
+    family-names: "Pulido Diaz"
+version: 1.0.0
 license: GPL-3.0-only
+keywords:
+  - ternary plot
+  - scientific visualization
+  - food engineering

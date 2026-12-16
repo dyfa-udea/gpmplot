@@ -1,8 +1,8 @@
-# gpmplot 0.5.0.dev0 — local development version
+# gpmplot 1.0.0
 
 `gpmplot` draws three linked diagrams for two supplied responses: dual-ternary property mapping (DTPM), triple-rhombus property mapping (TRPM), and composition matrix–facies mapping (CMFM). Together they form geometric property mapping (GPM). DTPM shows two groups of three inputs in ternaries, TRPM shows the same groups as conditional ratios, and CMFM shows an observed joint matrix. The package does not fit a prediction model. The response rhombus uses the two supplied response values; its position is independent of the positions in the input panels. Style keys and functions keep the earlier name, as in `diamond_stretch`. The package retains original values, units, record IDs, and reversible input encoding.
 
-This version is local. It has no public package release or DOI. Source data and thresholds keep their own citations. [NOTICE.md](NOTICE.md) records the software provenance review, and [ARCHITECTURE.md](ARCHITECTURE.md) explains each module and its dependencies.
+To cite the package, use the metadata in [CITATION.cff](CITATION.cff). Source data and thresholds keep their own citations. [NOTICE.md](NOTICE.md) records the software provenance review, and [ARCHITECTURE.md](ARCHITECTURE.md) explains each module and its dependencies.
 
 ## Install and run
 

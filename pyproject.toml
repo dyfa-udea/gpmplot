@@ -4,7 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gpmplot"
-version = "0.5.0.dev0"
+version = "1.0.0"
+authors = [{ name = "Freddy Forero Longas" }, { name = "Adriana Pulido Diaz" }]
 description = "Linked dual-ternary, conditional-ratio and joint-matrix diagrams for supplied responses"
 readme = "README.md"
 requires-python = ">=3.10"
