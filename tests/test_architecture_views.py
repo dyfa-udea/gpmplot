@@ -80,9 +80,9 @@ class Views(unittest.TestCase):
     def test_trpm_supports_dtpm_layers(self):
         density, _ = plot(self.rows, self.config, architecture="trpm", density=True)
         self.assertEqual(density.dtpm_density_scale.observations, 180)
-        piper, _ = plot(self.rows, self.config, architecture="trpm", density=True,
-                        density_geometry="piper")
-        self.assertEqual(piper.dtpm_density_scale.observations, 180)
+        affine, _ = plot(self.rows, self.config, architecture="trpm", density=True,
+                         density_geometry="affine")
+        self.assertEqual(affine.dtpm_density_scale.observations, 180)
         grouped, _ = plot(self.rows, self.config, architecture="trpm", density=False,
                           group_by="scenario", figsize=(9, 9), panel_gap=.4)
         self.assertEqual(len(grouped.legends), 1)

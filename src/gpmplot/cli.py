@@ -53,8 +53,8 @@ def _add_plot_options(cmd):
         default="linear", help="Shared three-panel frequency scale (default: linear)")
     add("--density-classes", type=int, default=6,
         help="Number of density color classes (default: 6)")
-    add("--density-geometry", choices=("hex", "piper"), default="hex",
-        help="Hexagons or local affine cells; 'piper' is a compatibility name")
+    add("--density-geometry", choices=("hex", "affine"), default="hex",
+        help="Hexagons or local affine cells")
     add("--group-by", help="Optional categorical column for point colors")
     add("--response-facies", help="JSON classification of one or two supplied responses, linked by ID")
     add("--facies-focus", help="Facies label to highlight in every panel with points")

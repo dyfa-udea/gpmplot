@@ -8,17 +8,17 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gpmplot import (AXIS_NAMES, inverse_ternary_focus, load_config, plot,
-                     read_csv, resolve_style, validate, xy_to_ternary)
+from gpmplot import (AXIS_NAMES, inverse_ternary_focus, plot,  # noqa: E402
+                     resolve_style, validate, xy_to_ternary)
+from demo_cases import demo_config, four_records  # noqa: E402
 
 
-BASE = Path(__file__).resolve().parents[1] / "examples"
 
 
 class AxisAutoscaleContract(unittest.TestCase):
     def test_all_eight_axes_are_independent_and_originals_recover(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        data = read_csv(BASE / "synthetic.csv")
+        cfg = demo_config()
+        data = four_records()
         original = {row["record_id"]: row for row in validate(data, cfg)["rows"]}
         for axis in AXIS_NAMES:
             style = {"axis_autoscale": {axis: {"enabled": True,

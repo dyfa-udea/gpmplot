@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gpmplot.density import METHODS, classify_occupancy, piper_cell_collection  # noqa: E402
-from gpmplot import load_config, plot, read_csv, ternary_to_xy, response_to_diamond  # noqa: E402
+from gpmplot.density import METHODS, affine_cell_collection, classify_occupancy  # noqa: E402
+from gpmplot import plot, ternary_to_xy, response_to_diamond  # noqa: E402
+from demo_cases import demo_config, demo_rows, four_records  # noqa: E402
 
 
-BASE = Path(__file__).resolve().parents[1] / "examples"
 
 
 class DensityDisplay(unittest.TestCase):
@@ -24,10 +24,10 @@ class DensityDisplay(unittest.TestCase):
             (1., np.sqrt(8.), 8.))
         self.assertEqual(classify_occupancy(values, method="quantile", classes=2).breaks,
                          (1.0, 3.0, 8.0))
-        triangle = piper_cell_collection(ternary_to_xy(np.array([[1., 0., 0.],
-                                                                   [0., 1., 0.],
-                                                                   [0., 0., 1.]])),
-                                          panel=0, bins=2)
+        triangle = affine_cell_collection(ternary_to_xy(np.array([[1., 0., 0.],
+                                                                    [0., 1., 0.],
+                                                                    [0., 0., 1.]])),
+                                           panel=0, bins=2)
         self.assertEqual(int(triangle.get_array().sum()), 3)
         self.assertTrue(all(len(path.vertices) in (4, 5) for path in triangle.get_paths()))
 
@@ -45,13 +45,13 @@ class DensityDisplay(unittest.TestCase):
         self.assertEqual(tied.observations, 7)
 
     def test_plot_options_preserve_linked_ids(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        rows = read_csv(BASE / "synthetic_dense.csv")
+        cfg = demo_config()
+        rows = demo_rows()
         fig, axes = plot(rows, cfg, density=True, density_method="quantile",
-                         selected_ids=["D001"])
+                         selected_ids=["DEMO-001"])
         self.assertEqual(fig.dtpm_density_scale.method, "quantile")
         self.assertEqual(len(axes), 3)
-        self.assertTrue(all(any(text.get_text() == "D001" for text in ax.texts)
+        self.assertTrue(all(any(text.get_text() == "DEMO-001" for text in ax.texts)
                             for ax in axes))
         import matplotlib.pyplot as plt
         plt.close(fig)
@@ -62,26 +62,26 @@ class DensityDisplay(unittest.TestCase):
         shares = np.vstack((shares, np.eye(3), [.5, .5, 0], [0, .5, .5]))
         ternary = ternary_to_xy(shares)
         for panel in (0, 1):
-            coll = piper_cell_collection(ternary, panel=panel, bins=12)
+            coll = affine_cell_collection(ternary, panel=panel, bins=12)
             self.assertEqual(int(coll.get_array().sum()), len(shares))
         uv = np.vstack((rng.random((1000, 2)), np.eye(2), [1, 1], [0, 0]))
         diamond = response_to_diamond(uv, np.array([[0, 1], [0, 1]]))
-        coll = piper_cell_collection(diamond, panel=2, bins=12)
+        coll = affine_cell_collection(diamond, panel=2, bins=12)
         self.assertEqual(int(coll.get_array().sum()), len(uv))
 
     def test_shape_following_plot_exports_same_ids(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        rows = read_csv(BASE / "synthetic_dense.csv")
-        fig, axes = plot(rows, cfg, density=True, density_geometry="piper",
-                         selected_ids=["D001"])
+        cfg = demo_config()
+        rows = demo_rows()
+        fig, axes = plot(rows, cfg, density=True, density_geometry="affine",
+                         selected_ids=["DEMO-001"])
         self.assertEqual(fig.dtpm_density_scale.observations, 180)
-        self.assertTrue(all(any(text.get_text() == "D001" for text in ax.texts)
+        self.assertTrue(all(any(text.get_text() == "DEMO-001" for text in ax.texts)
                             for ax in axes))
         import matplotlib.pyplot as plt
         plt.close(fig)
-        rows = read_csv(BASE / "synthetic.csv")
+        rows = four_records()
         for row in rows:
-            row["batch"] = "A" if row["record_id"] in ("S001", "S002") else "B"
+            row["batch"] = "A" if row["record_id"] in ("DEMO-001", "DEMO-002") else "B"
         fig, _ = plot(rows, cfg, density=False, group_by="batch")
         self.assertEqual(len(fig.legends[0].texts), 2)
         plt.close(fig)

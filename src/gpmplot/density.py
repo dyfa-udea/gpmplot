@@ -110,12 +110,9 @@ def _cell_vertices(column, row, bins, panel):
     return _display_coordinates(corners, panel)
 
 
-def piper_cell_collection(xy, *, panel: int, bins: int, cmap="cividis",
-                          edgecolor="white", linewidth=.18):
-    """Count observations in affine cells clipped to each panel domain.
-
-    The public name is retained for compatibility with saved configurations.
-    """
+def affine_cell_collection(xy, *, panel: int, bins: int, cmap="cividis",
+                           edgecolor="white", linewidth=.18):
+    """Count observations in affine cells clipped to each panel domain."""
     points = np.asarray(xy, dtype=float)
     if points.ndim != 2 or points.shape[1] != 2 or not np.isfinite(points).all():
         raise ValueError("xy must have shape (n, 2) with finite coordinates")

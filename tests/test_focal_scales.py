@@ -14,8 +14,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from gpmplot import load_config, plot, read_csv, resolve_style, validate, xy_to_ternary
-from gpmplot.axis_scale import AXIS_NAMES, inverse_ternary_focus, ternary_tick_values
+from gpmplot import load_config, plot, read_csv, resolve_style, xy_to_ternary
+from gpmplot.axis_scale import AXIS_NAMES, ternary_tick_values
 from gpmplot.style import DEFAULT_STYLE
 
 DEMO = ROOT / "src" / "gpmplot" / "demo"
@@ -52,18 +52,6 @@ class FocalScaleContract(unittest.TestCase):
                               (float(source[rid][s.name]) - s.bounds[0]) / (s.bounds[1] - s.bounds[0])
                               for s in specs])
                 np.testing.assert_allclose(read, 100 * z / z.sum(), atol=1e-9)
-
-    def test_earlier_stretched_scale_remains_available(self):
-        config, rows = demo()
-        fig, axes = plot(rows, config, density=False, style={
-            "axis_autoscale": AUTO, "ternary_scale": {"autoscale_method": "affine_closure"}})
-        source = {row["record_id"]: row for row in validate(rows, config)["rows"]}
-        for artist, rid in fig.dtpm_artists["points"].items():
-            if artist.axes is axes[0]:
-                original = xy_to_ternary([source[rid]["A_x"], source[rid]["A_y"]])
-                np.testing.assert_allclose(inverse_ternary_focus(
-                    artist.get_offsets()[0], fig.dtpm_axis_scale["A"]), original, atol=1e-10)
-        self.assertTrue(any("(display %)" in text.get_text() for text in axes[0].texts))
 
     def test_titles_do_not_depend_on_autoscale(self):
         config, rows = demo()

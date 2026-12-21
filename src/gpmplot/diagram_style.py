@@ -152,8 +152,6 @@ def ternary_axis_title(spec, specs, style, *, fitted=None, name=None):
     scale = style["ternary_scale"]
     if style["frame"]["vertex_units_visible"]:
         return f"{name} [{unit}]"
-    if fitted is not None and any(fitted["enabled"]) and fitted["method"] == "affine_closure":
-        return f"{name} (display %)"
     if all(s.transform == "identity" for s in specs) and len({s.unit for s in specs}) == 1:
         return f"{name} ({scale['share_label']})"
     return f"{name} ({scale['transformed_label']})"

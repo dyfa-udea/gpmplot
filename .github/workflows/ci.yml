@@ -24,4 +24,4 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
       - name: Installed CLI smoke test
-        run: python -m gpmplot.cli validate --data examples/synthetic.csv --config examples/synthetic.yaml
+        run: python -m gpmplot.cli validate --data src/gpmplot/demo/data.csv --config src/gpmplot/demo/config.yaml

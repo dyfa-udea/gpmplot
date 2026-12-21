@@ -60,7 +60,7 @@ class Regressions(unittest.TestCase):
 
     def test_local_cells_also_stretch(self):
         config, rows, _ = demo()
-        _, axes = plot(rows, config, density=True, density_geometry="piper")
+        _, axes = plot(rows, config, density=True, density_geometry="affine")
         cells = axes[2].collections[0]
         before = [path.vertices.copy() for path in cells.get_paths()]
         demo_layout.stretch_rhombus(axes[2], 2, (-2, 2))

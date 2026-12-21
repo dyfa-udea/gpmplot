@@ -1,9 +1,8 @@
 """Optional, reversible display autoscale for ternary and response axes.
 
-``subtriangle`` magnifies all three components equally, so the shares read on
-the ticks are the actual ones. ``affine_closure`` stretches each component
-separately and closes again; its ticks are display shares, not actual ones. It
-is kept to reproduce earlier figures. No fitted transform changes source data.
+A ternary window magnifies all three components equally (a subtriangle), so
+the shares read on the ticks are the actual ones. No fitted transform changes
+source data.
 """
 
 import numpy as np
@@ -16,14 +15,12 @@ AXIS_NAMES = ("A1", "A2", "A3", "B1", "B2", "B3", "R1", "R2")
 RATIO_AXIS_NAMES = ("AU", "AV", "BU", "BV")
 
 
-TERNARY_METHODS = ("subtriangle", "affine_closure")
 MIN_WINDOW = .02  # Smallest window side; avoids magnifying rounding differences.
 
 
-def fit_ternary_focus(xy, axis_settings, method="affine_closure"):
-    """Fit three component display bounds to finite simplex points."""
-    if method not in TERNARY_METHODS:
-        raise ValueError(f"Ternary autoscale method must be one of {TERNARY_METHODS}")
+def fit_ternary_focus(xy, axis_settings):
+    """Fit an equilateral subtriangle window to finite simplex points."""
+    method = "subtriangle"
     points = np.asarray(xy, dtype=float)
     if points.size == 0:
         points = points.reshape(0, 2)
@@ -48,16 +45,15 @@ def fit_ternary_focus(xy, axis_settings, method="affine_closure"):
         else:
             lower.append(0.0)
             upper.append(1.0)
-    if method == "subtriangle":
-        for _ in range(3):  # Repeat because a bound already at zero cannot move.
-            movable = [j for j in range(3) if lower[j] > 0]
-            missing = MIN_WINDOW - (1 - sum(lower))
-            if missing <= 0 or not movable:
-                break
-            for j in movable:
-                lower[j] = max(0.0, lower[j] - missing / len(movable))
-        side = 1 - sum(lower)
-        upper = [low + side for low in lower]
+    for _ in range(3):  # Repeat because a bound already at zero cannot move.
+        movable = [j for j in range(3) if lower[j] > 0]
+        missing = MIN_WINDOW - (1 - sum(lower))
+        if missing <= 0 or not movable:
+            break
+        for j in movable:
+            lower[j] = max(0.0, lower[j] - missing / len(movable))
+    side = 1 - sum(lower)
+    upper = [low + side for low in lower]
     if sum(lower) >= 1 or any(hi <= lo for lo, hi in zip(lower, upper)):
         raise ValueError("Ternary focus bounds are degenerate; increase padding")
     return {"enabled": enabled, "lower": lower, "upper": upper,
@@ -67,12 +63,8 @@ def fit_ternary_focus(xy, axis_settings, method="affine_closure"):
 
 
 def ternary_tick_values(fitted, component, percents):
-    """Return the percentages to print at evenly spaced ticks of one component.
-
-    With ``subtriangle`` they are actual shares. ``affine_closure`` has no
-    single actual share per tick, so its display percentages are returned.
-    """
-    if fitted is None or fitted["method"] == "affine_closure" or not any(fitted["enabled"]):
+    """Return the actual percentages to print at evenly spaced ticks of one component."""
+    if fitted is None or not any(fitted["enabled"]):
         return [float(value) for value in percents]
     low, high = fitted["lower"][component], fitted["upper"][component]
     return [100 * low + (high - low) * float(value) for value in percents]
@@ -102,7 +94,7 @@ def ternary_grid_levels(fitted, style):
     """Return, per component, the display levels of the grid lines and ticks (0-1)."""
     if not style["side_axes"]["round_ticks"]:
         return [list(style["frame"]["grid_levels"])] * 3
-    if fitted is None or fitted["method"] == "affine_closure" or not any(fitted["enabled"]):
+    if fitted is None or not any(fitted["enabled"]):
         return [[value / 100 for value in round_tick_values(0, 100)]] * 3
     levels = []
     for low, high in zip(fitted["lower"], fitted["upper"]):
@@ -163,14 +155,14 @@ def fit_response_focus(rows, full_bounds, axis_settings):
             "observed": observed, "method": "independent_linear_bounds"}
 
 
-def apply_axis_autoscale(rows, config, settings, method="affine_closure"):
+def apply_axis_autoscale(rows, config, settings):
     """Return display-only row copies and reproducible fitted scale metadata."""
     displayed = [dict(row) for row in rows]
     fitted = {}
     for panel in ("A", "B"):
         xy = np.asarray([[row[f"{panel}_x"], row[f"{panel}_y"]] for row in rows],
                         dtype=float).reshape(-1, 2)
-        meta = fit_ternary_focus(xy, [settings[f"{panel}{j}"] for j in (1, 2, 3)], method)
+        meta = fit_ternary_focus(xy, [settings[f"{panel}{j}"] for j in (1, 2, 3)])
         fitted[panel] = meta
         if any(meta["enabled"]):
             for row in displayed:

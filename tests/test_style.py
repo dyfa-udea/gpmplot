@@ -16,9 +16,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gpmplot import (add_bottom_texts, add_top_texts, annotate_side, load_config, plot,
                      read_csv, resolve_style, validate)  # noqa: E402
+from demo_cases import demo_config, demo_rows, edited_config, four_records  # noqa: E402
 
 
-BASE = Path(__file__).resolve().parents[1] / "examples"
 
 
 class StyleContract(unittest.TestCase):
@@ -37,16 +37,20 @@ class StyleContract(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolve_style({"density": {"colorbar_orientation": "diagonal"}})
 
-    def test_inner_vertex_labels_do_not_overlap_for_p06_original_units(self):
-        case = BASE / "cases" / "P06"
-        cfg = load_config(case / "config.yaml")
-        rows = read_csv(case / "data.csv")
-        fig, axes = plot(rows, cfg, density=False,
+    def test_inner_vertex_labels_with_long_units_do_not_overlap(self):
+        def long_units(data):  # Group A shares one unit because its inputs are not scaled.
+            for spec in data["groups"]["A"]:
+                spec["unit"] = "source scale"
+            data["groups"]["B"][0]["unit"] = "source scale"
+
+        with tempfile.TemporaryDirectory() as directory:
+            cfg = edited_config(directory, long_units)
+        fig, axes = plot(demo_rows(), cfg, density=False,
                          style={"frame": {"vertex_units_visible": True}})
         fig.canvas.draw()
         renderer = fig.canvas.get_renderer()
-        left = next(t for t in axes[0].texts if t.get_text().startswith("GT ["))
-        right = next(t for t in axes[1].texts if t.get_text().startswith("PV ["))
+        left = next(t for t in axes[0].texts if t.get_text() == "protein [source scale]")
+        right = next(t for t in axes[1].texts if t.get_text() == "moisture [source scale]")
         self.assertFalse(left.get_window_extent(renderer).overlaps(
             right.get_window_extent(renderer)))
         self.assertEqual(left.get_ha(), "right")
@@ -54,8 +58,8 @@ class StyleContract(unittest.TestCase):
         plt.close(fig)
 
     def test_boundary_markers_are_unclipped_in_all_three_panels(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        edge = dict(read_csv(BASE / "synthetic.csv")[0])
+        cfg = demo_config()
+        edge = dict(four_records()[0])
         edge.update({"record_id": "EDGE", "starch": 1, "protein": 0,
                      "fiber": 0, "moisture": 30, "temperature": 120,
                      "rpm": 100, "hardness_supplied": 10,
@@ -82,8 +86,8 @@ class StyleContract(unittest.TestCase):
             resolve_style({"markers": {"clip_on": "false"}})
 
     def test_ternary_titles_use_dimensionless_display_percent_in_both_groups(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        rows = read_csv(BASE / "synthetic.csv")
+        cfg = demo_config()
+        rows = four_records()
         before = validate(rows, cfg)["rows"]
         fig, axes = plot(rows, cfg, density=False)
         labels = [artist.get_text() for artist in axes[1].texts]
@@ -111,8 +115,8 @@ class StyleContract(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive] not installed")
     def test_marker_overrides_are_independent_by_panel(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        rows = read_csv(BASE / "synthetic.csv")
+        cfg = demo_config()
+        rows = four_records()
         original = validate(rows, cfg)["rows"]
         panels = {
             "A": {"marker": "o", "size": 21, "color": "#aa0000",
@@ -133,7 +137,7 @@ class StyleContract(unittest.TestCase):
                   "selected_edgecolor": "#000022", "selected_linewidth": 1.5,
                   "selected_alpha": .75, "hover_edgecolor": "#000044",
                   "hover_linewidth": 2.5}}
-        fig, axes = plot(rows, cfg, density=False, selected_ids=["S001"],
+        fig, axes = plot(rows, cfg, density=False, selected_ids=["DEMO-001"],
                          interactive=True,
                          style={"markers": {"panels": panels},
                                 "magnitude": {"visible": False}})
@@ -141,7 +145,7 @@ class StyleContract(unittest.TestCase):
             spec = panels[name]
             artists = {rid: artist for artist, rid in fig.dtpm_artists["points"].items()
                        if artist.axes is ax}
-            normal, selected = artists["S002"], artists["S001"]
+            normal, selected = artists["DEMO-002"], artists["DEMO-001"]
             self.assertAlmostEqual(normal.get_sizes()[0], spec["size"])
             self.assertAlmostEqual(normal.get_alpha(), spec["alpha"])
             self.assertAlmostEqual(normal.get_linewidths()[0], spec["linewidth"])
@@ -155,12 +159,12 @@ class StyleContract(unittest.TestCase):
                              list(mpl.colors.to_rgb(spec["color"])))
         self.assertEqual(original, validate(rows, cfg)["rows"])
         first_artist = next(artist for artist, rid in fig.dtpm_artists["points"].items()
-                            if rid == "S001" and artist.axes is axes[0])
+                            if rid == "DEMO-001" and artist.axes is axes[0])
         fig.dtpm_select_record(SimpleNamespace(artist=first_artist,
                                                annotation=SimpleNamespace(set_text=lambda _: None)))
         for ax, name in zip(axes, ("A", "B", "R")):
             selected = next(artist for artist, rid in fig.dtpm_artists["points"].items()
-                            if rid == "S001" and artist.axes is ax)
+                            if rid == "DEMO-001" and artist.axes is ax)
             np.testing.assert_allclose(selected.get_edgecolors()[0, :3],
                                        mpl.colors.to_rgb(panels[name]["hover_edgecolor"]))
             self.assertAlmostEqual(selected.get_linewidths()[0], panels[name]["hover_linewidth"])
@@ -169,8 +173,8 @@ class StyleContract(unittest.TestCase):
             resolve_style({"markers": {"panels": {"A": {"colro": "red"}}}})
 
     def test_panel_backgrounds_have_independent_fill_controls(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        rows = read_csv(BASE / "synthetic.csv")
+        cfg = demo_config()
+        rows = four_records()
         original = validate(rows, cfg)["rows"]
         settings = {"frame": {
             "fills": ["#e2f0f0", "#fff1df", "#eee5f5"],
@@ -195,8 +199,8 @@ class StyleContract(unittest.TestCase):
             resolve_style({"frame": {"fill_alphas": [1, 2, 1]}})
 
     def test_grid_controls_all_three_panels_without_changing_data(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        rows = read_csv(BASE / "synthetic.csv")
+        cfg = demo_config()
+        rows = four_records()
         original = validate(rows, cfg)["rows"]
         settings = {"frame": {"grid_visible": True, "grid": "#d04466",
                               "grid_width": 1.4, "grid_linestyle": "--",
@@ -220,8 +224,8 @@ class StyleContract(unittest.TestCase):
         plt.close(hidden)
 
     def test_marker_parameters_apply_in_all_three_panels(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        rows = read_csv(BASE / "synthetic.csv")
+        cfg = demo_config()
+        rows = four_records()
         original = validate(rows, cfg)["rows"]
         settings = {"markers": {"size": 47, "marker": "s", "color": "#376b91",
                                 "edgecolor": "#a12635", "linewidth": 1.8,
@@ -249,8 +253,8 @@ class StyleContract(unittest.TestCase):
         plt.close(fig)
 
     def test_style_mapping_json_and_data_invariance(self):
-        cfg = load_config(BASE / "synthetic.yaml")
-        rows = read_csv(BASE / "synthetic.csv")
+        cfg = demo_config()
+        rows = four_records()
         original = validate(rows, cfg)["rows"][0]
         custom = {"canvas": {"figsize": [9, 7], "panel_gap": .1},
                   "frame": {"fills": ["#ff0000", "#00ff00", "#0000ff"],

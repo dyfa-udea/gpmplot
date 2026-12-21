@@ -164,9 +164,7 @@ def label_responses(fig, diamond, config, style, *, titles=None):
 def ternary_note(style, config):
     """Explain the percentages used by the figure and give the limits of scaled inputs."""
     scale, limits = style["ternary_scale"], focal_limits(config, style)
-    if scale["autoscale_method"] == "affine_closure":
-        note = "Both triangles: stretched display % of transformed inputs; original values and units by ID."
-    elif all(spec.transform == "identity" for spec in config.input_specs):
+    if all(spec.transform == "identity" for spec in config.input_specs):
         note = f"{scale['share_label']}: actual share. Original values and units by ID."
     else:
         note = (f"{scale['share_label']}: actual share. {scale['transformed_label']}: share of the inputs "

@@ -14,18 +14,18 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gpmplot import (  # noqa: E402
     add_reference_points, decode, encode, export_coordinates, export_facies_views,
-    load_config, load_target, plot, query_target,
+    load_target, plot, query_target,
     read_csv, validate
 )
+from demo_cases import DEMO, demo_config, demo_rows, four_records, write_csv  # noqa: E402
 
 
-BASE = Path(__file__).resolve().parents[1] / "examples"
 
 
 class SuppliedResponseContract(unittest.TestCase):
     def setUp(self):
-        self.cfg = load_config(BASE / "synthetic.yaml")
-        self.rows = read_csv(BASE / "synthetic.csv")
+        self.cfg = demo_config()
+        self.rows = four_records()
 
     def test_facies_focus_links_three_panels_and_exports_shared_scales(self):
         import matplotlib.pyplot as plt
@@ -90,8 +90,9 @@ class SuppliedResponseContract(unittest.TestCase):
                 "facies_view": {"export_formats": ["png"], "export_dpi": 72,
                                 "contact_sheet": False}}), encoding="utf-8")
             out = root / "output"
-            self.assertEqual(main(["plot", "--data", str(BASE / "synthetic.csv"),
-                                   "--config", str(BASE / "synthetic.yaml"),
+            data = write_csv(self.rows, root / "data.csv")
+            self.assertEqual(main(["plot", "--data", str(data),
+                                   "--config", str(DEMO / "config.yaml"),
                                    "--out", str(out), "--response-facies", str(rules),
                                    "--style", str(styling), "--facies-focus", "firm",
                                    "--export-facies-views"]), 0)
@@ -106,7 +107,7 @@ class SuppliedResponseContract(unittest.TestCase):
         self.assertEqual(report["n_above_upper"], 1)
         self.assertLessEqual(report["max_normalized_roundtrip_error"], 1e-10)
         self.assertEqual([row["record_id"] for row in report["rows"]],
-                         ["S001", "S002", "S003", "S004"])
+                         ["DEMO-001", "DEMO-002", "DEMO-003", "DEMO-004"])
         self.assertAlmostEqual(report["rows"][0]["A_x"], .35)
         input_only = [{key: value for key, value in row.items()
                        if key not in ("hardness_supplied", "expansion_supplied")}
@@ -114,18 +115,18 @@ class SuppliedResponseContract(unittest.TestCase):
         recovered = decode(encode(input_only, self.cfg), self.cfg)
         self.assertAlmostEqual(recovered[0, 4], 150)
         collision = [dict(self.rows[0]), dict(self.rows[0])]
-        collision[1]["record_id"] = "S009"
+        collision[1]["record_id"] = "DEMO-009"
         collision[1]["starch"] = "1.20"
         collision[1]["protein"] = "0.60"
         collision[1]["fiber"] = "0.20"
         self.assertEqual(validate(collision, self.cfg)["n_exact_collisions_A"], 1)
-        target = load_target(BASE / "target.yaml")
+        target = load_target(DEMO / "target.yaml")
         matches = query_target(self.rows, self.cfg, target)
-        self.assertEqual([row["record_id"] for row in matches["rows"]], ["S001", "S002"])
+        self.assertEqual([row["record_id"] for row in matches["rows"]], ["DEMO-001", "DEMO-002"])
         with tempfile.TemporaryDirectory() as tmp:
             export_coordinates(report, Path(tmp) / "coords.csv")
             self.assertEqual(len(read_csv(Path(tmp) / "coords.csv")), 4)
-            fig, axes = plot(self.rows, self.cfg, selected_ids=["S001"])
+            fig, axes = plot(self.rows, self.cfg, selected_ids=["DEMO-001"])
             self.assertEqual(len(axes), 3)
             self.assertGreater(axes[2].get_position().y0, axes[0].get_position().y0)
             self.assertLess(axes[0].get_position().x0, axes[1].get_position().x0)
@@ -136,7 +137,7 @@ class SuppliedResponseContract(unittest.TestCase):
 
     def test_invalid_ids_empty_and_permutation(self):
         duplicate = [dict(row) for row in self.rows]
-        duplicate[1]["record_id"] = "S001"
+        duplicate[1]["record_id"] = "DEMO-001"
         with self.assertRaisesRegex(ValueError, "unique"):
             validate(duplicate, self.cfg)
         missing = [dict(row) for row in self.rows]
@@ -154,10 +155,10 @@ class SuppliedResponseContract(unittest.TestCase):
                          {r["record_id"]: r["A_x"] for r in reverse})
 
     def test_density_mode_keeps_exact_coordinates(self):
-        rows = read_csv(BASE / "synthetic_dense.csv")
+        rows = demo_rows()
         report = validate(rows, self.cfg)
         self.assertEqual(report["n_records"], 60)
-        fig, axes = plot(rows, self.cfg, selected_ids=["D001"])
+        fig, axes = plot(rows, self.cfg, selected_ids=["DEMO-001"])
         self.assertEqual(len(axes), 3)
         with tempfile.TemporaryDirectory() as tmp:
             fig.savefig(Path(tmp) / "density.png")
@@ -174,7 +175,7 @@ class SuppliedResponseContract(unittest.TestCase):
                          "thresholds": [30], "labels": ["soft", "firm"]}
         baseline = validate(self.rows, self.cfg)["rows"]
         fig, axes = plot(self.rows, self.cfg, density=False,
-                         selected_ids=["S001"], response_facies=specification,
+                         selected_ids=["DEMO-001"], response_facies=specification,
                          style={"facies": {
                              "colors": ["#278568", "#bc6a45"],
                              "boundary_styles": {"R1": {
@@ -182,8 +183,8 @@ class SuppliedResponseContract(unittest.TestCase):
                                  "linewidth": 3, "linestyle": "--",
                                  "alpha": .5, "zorder": 6, "capstyle": "round"}}}})
         self.assertEqual(fig.dtpm_facies["counts"], {"soft": 3, "firm": 1})
-        self.assertEqual(fig.dtpm_facies["by_id"]["S001"], "soft")
-        for record_id, expected in (("S001", "#278568"), ("S002", "#bc6a45")):
+        self.assertEqual(fig.dtpm_facies["by_id"]["DEMO-001"], "soft")
+        for record_id, expected in (("DEMO-001", "#278568"), ("DEMO-002", "#bc6a45")):
             artists = [artist for artist, rid in fig.dtpm_artists["points"].items()
                        if rid == record_id]
             self.assertEqual(len(artists), 3)
@@ -220,13 +221,13 @@ class SuppliedResponseContract(unittest.TestCase):
                           "R1": {"visible": True, "color": "#aa3344"},
                           "R2": {"visible": True, "color": "#3344aa",
                                  "linestyle": ":", "linewidth": 2}}}})
-        self.assertEqual(fig.dtpm_facies["by_id"]["S001"], "soft | expanded")
+        self.assertEqual(fig.dtpm_facies["by_id"]["DEMO-001"], "soft | expanded")
         self.assertEqual(len(fig.dtpm_facies["labels"]), 4)
         self.assertEqual([line.get_color() for line in fig.dtpm_artists["facies_boundaries"]],
                          ["#aa3344", "#3344aa"])
         self.assertEqual(fig.dtpm_artists["facies_boundaries"][1].get_linestyle(), ":")
         artists = [artist for artist, rid in fig.dtpm_artists["points"].items()
-                   if rid == "S001"]
+                   if rid == "DEMO-001"]
         self.assertEqual(len(artists), 3)
         for artist in artists[1:]:
             np.testing.assert_allclose(artist.get_facecolors()[0][:3],
@@ -239,12 +240,13 @@ class SuppliedResponseContract(unittest.TestCase):
             spec_path = Path(tmp) / "facies.json"
             spec_path.write_text(json.dumps(specification), encoding="utf-8")
             output = Path(tmp) / "plot"
-            self.assertEqual(main(["plot", "--data", str(BASE / "synthetic.csv"),
-                                   "--config", str(BASE / "synthetic.yaml"),
+            data = write_csv(self.rows, Path(tmp) / "data.csv")
+            self.assertEqual(main(["plot", "--data", str(data),
+                                   "--config", str(DEMO / "config.yaml"),
                                    "--out", str(output), "--response-facies",
                                    str(spec_path)]), 0)
             exported = json.loads((output / "facies_by_id.json").read_text(encoding="utf-8"))
-            self.assertEqual(exported["by_id"]["S002"], "firm")
+            self.assertEqual(exported["by_id"]["DEMO-002"], "firm")
 
     def test_packaged_demo_figure_inputs(self):
         package = files("gpmplot.demo")
@@ -351,7 +353,7 @@ class SuppliedResponseContract(unittest.TestCase):
         from types import SimpleNamespace
         annotation = SimpleNamespace(text=None, set_text=lambda value: setattr(annotation, "text", value))
         fig.dtpm_select_record(SimpleNamespace(artist=axes[0].collections[0], annotation=annotation))
-        self.assertIn("S001", annotation.text)
+        self.assertIn("DEMO-001", annotation.text)
         self.assertIn("Hardness", annotation.text)
         fig.canvas.draw()
         plt.close(fig)
@@ -361,7 +363,7 @@ class SuppliedResponseContract(unittest.TestCase):
         import sys
 
         found = set()
-        for path in (BASE.parent / "src" / "gpmplot").rglob("*.py"):
+        for path in (DEMO.parent).rglob("*.py"):
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                 if isinstance(node, ast.Import):
                     found |= {alias.name.split(".")[0] for alias in node.names}

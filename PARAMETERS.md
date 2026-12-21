@@ -12,7 +12,6 @@
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| **`ternary_scale.autoscale_method`** | `subtriangle` | `subtriangle` keeps actual values on the ticks. `affine_closure` is the earlier method, which stretches each component; its axes read `display %`. |
 | **`ternary_scale.share_label`** | `%` | Axis text for inputs in one shared unit. |
 | **`ternary_scale.transformed_label`** | `focal %` | Axis text for inputs scaled 0–1. |
 | **`ternary_scale.bounds_visible`** | `true` | Print the limits and unit of each scaled input in the note below the figure. Axis titles carry only the name and the kind of percentage. |

@@ -39,11 +39,11 @@ This document describes the implementation. The input panels (triangles in DTPM,
 | `cli.py` | Expose Demo generation, validation, plotting, and target queries in the command line. | Files and options to English reports and exports. |
 | `demo/generate.py`, `demo/figure.py` | Regenerate the synthetic reference data and export the capability gallery. | Fixed seed and bundled Demo configuration to reproducible files. |
 
-`demo/` contains the 60-row synthetic CSV, 24 synthetic joint matrices, generator, configuration, illustrative facies and target JSON/YAML, and protected presentation sources. `tests/` checks reversible encoding, geometry, styling, density, facies linkage, the CLI, and generated English Demo output. `examples/` contains additional synthetic fixtures, a tutorial, and source-attributed research cases.
+`demo/` contains the 60-row synthetic CSV, 24 synthetic joint matrices, generator, configuration, illustrative facies and target JSON/YAML, and protected presentation sources. `tests/` checks reversible encoding, geometry, styling, density, facies linkage, the CLI, and generated English Demo output. `examples/` contains a tutorial, an example style file, and source-attributed research cases.
 
 The generic plotting defaults live in `style.py`. `demo/style.json` and `demo/presentation.json` define the protected proportional baseline; `profiles.py` applies distinct color and marker overrides to four alternative profiles. The `gpmplot demo` gallery applies each profile to its main facies figure and uses the default profile for companion layers. The CLI `plot` route and `render_profile()` use the same proportional geometry with every layer; `--layout standard` uses the generic geometry, where a named profile supplies only style settings.
 
-The modules use Python standard-library code, NumPy, Matplotlib, and PyYAML. Interactive point picking optionally uses mplcursors. SciPy, scikit-learn, and pandas are not runtime dependencies of the package. No D-Piper module is imported or bundled. The public name `piper_cell_collection` and CLI choice `piper` are compatibility identifiers for the local affine-cell implementation.
+The modules use Python standard-library code, NumPy, Matplotlib, and PyYAML. Interactive point picking optionally uses mplcursors. SciPy, scikit-learn, and pandas are not runtime dependencies of the package. No D-Piper module is imported or bundled.
 
 [PARAMETERS.md](PARAMETERS.md) documents the style keys specific to TRPM and CMFM.
 

@@ -8,7 +8,7 @@ from matplotlib.patches import Polygon
 
 from .diagram_style import (DIAMOND, TRI, create_layout, focal_limits, set_panel_gap,
                             draw_response_frame, draw_ternary_frame)
-from .density import classify_occupancy, piper_cell_collection
+from .density import affine_cell_collection, classify_occupancy
 from .axis_scale import apply_axis_autoscale
 from .schema import Config
 from .style import apply_fontfamily, caption, marker_style, resolve_style
@@ -46,10 +46,8 @@ def _draw_panel_frame(ax, group, config, axis_scale, style, ratio):
         return
     if any(axis_scale[panel]["enabled"]):
         title += " [AUTOSCALE]"
-        style = {**style, "text": {**style["text"], "panel_subtitle": (
-            "Stretched display positions · original values and units in ID table"
-            if axis_scale[panel]["method"] == "affine_closure" else
-            "Autoscaled window · tick labels keep their actual values")}}
+        style = {**style, "text": {**style["text"], "panel_subtitle":
+                 "Autoscaled window · tick labels keep their actual values"}}
     draw_ternary_frame(ax, config.groups[group], title, fill=frame["fills"][group],
                        style=style, fill_index=group, fitted=axis_scale[panel])
 
@@ -58,10 +56,10 @@ def _draw_density_cells(ax, group, xy, style, *, bins, geometry, ratio):
     """Count the records of one panel in hexagons or local affine cells."""
     frame, dens = style["frame"], style["density"]
     triangle = group < 2 and not ratio
-    if geometry == "piper":
-        cells = piper_cell_collection(xy, panel=2 if ratio else group, bins=bins,
-                                      cmap=dens["cmap"], edgecolor=dens["edgecolor"],
-                                      linewidth=dens["piper_linewidth"])
+    if geometry == "affine":
+        cells = affine_cell_collection(xy, panel=2 if ratio else group, bins=bins,
+                                       cmap=dens["cmap"], edgecolor=dens["edgecolor"],
+                                       linewidth=dens["affine_linewidth"])
         ax.add_collection(cells)
         return cells
     shape = "triangle" if triangle else "diamond"
@@ -148,8 +146,8 @@ def _resolve_density(density, *, n_rows, facies, interactive, selected, bins, ge
         raise ValueError("interactive density requires selected_ids, or use density=False")
     if not isinstance(bins, int) or bins < 2:
         raise ValueError("density_bins must be an integer >= 2")
-    if geometry not in ("hex", "piper"):
-        raise ValueError("density_geometry must be 'hex' or 'piper'")
+    if geometry not in ("hex", "affine"):
+        raise ValueError("density_geometry must be 'hex' or 'affine'")
     return density
 
 
@@ -183,8 +181,7 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
         raise ValueError(f"Unknown selected IDs: {sorted(selected - known)}")
     original_rows = [row for row in report["rows"] if not row["input_above_upper"]]
     display = apply_ratio_display if ratio else apply_axis_autoscale
-    extra = {} if ratio else {"method": style["ternary_scale"]["autoscale_method"]}
-    rows, axis_scale = display(original_rows, config, style["axis_autoscale"], **extra)
+    rows, axis_scale = display(original_rows, config, style["axis_autoscale"])
     magnitude = magnitude_scale(original_rows, config, style)
     density = _resolve_density(density, n_rows=len(rows), facies=facies, interactive=interactive,
                                selected=selected, bins=density_bins, geometry=density_geometry,
@@ -316,7 +313,7 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
         drawable records. Not available in CMFM.
     density_bins, density_method, density_classes, density_geometry
         Cells per side, frequency scale, number of color classes, and ``hex`` or
-        ``piper`` (local affine) cells.
+        ``affine`` (local affine) cells.
     group_by : str
         Categorical column that colors the points; excludes ``response_facies``.
     response_facies : mapping

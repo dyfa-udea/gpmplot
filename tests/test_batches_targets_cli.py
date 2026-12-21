@@ -243,7 +243,7 @@ class CommandLine(DemoCase):
         target = ["--target", str(CASE / "target.yaml")]
         cases = (["--select", "DEMO-001"], ["--group-by", "scenario"], facies,
                  [*facies, "--facies-focus", "Low H | Low E"], ["--density", "on"],
-                 ["--density", "on", "--density-geometry", "piper", "--density-bins", "8"],
+                 ["--density", "on", "--density-geometry", "affine", "--density-bins", "8"],
                  ["--panel-gap", "0.4"], target, ["--architecture", "trpm", *target, *facies])
         for options in cases:
             with self.subTest(options=options), tempfile.TemporaryDirectory() as tmp:

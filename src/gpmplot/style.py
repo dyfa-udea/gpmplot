@@ -11,7 +11,7 @@ import numpy as np
 from matplotlib.legend import Legend
 from matplotlib.text import Text
 
-from .axis_scale import AXIS_NAMES, RATIO_AXIS_NAMES, TERNARY_METHODS
+from .axis_scale import AXIS_NAMES, RATIO_AXIS_NAMES
 
 
 DEFAULT_STYLE = {
@@ -113,7 +113,7 @@ DEFAULT_STYLE = {
                 "auto_select_max": 10, "batch_threshold": 200,
                 "panels": {"A": {}, "B": {}, "R": {}}},
     "density": {"cmap": "cividis", "edgecolor": "white",
-                "piper_linewidth": .18, "hex_linewidth": 0,
+                "affine_linewidth": .18, "hex_linewidth": 0,
                 "auto_threshold": 40,
                 "colorbar_position": [.39, .41, .22, .012],
                 "colorbar_orientation": "horizontal",
@@ -184,8 +184,7 @@ DEFAULT_STYLE = {
                   "auto_crop": True, "pad_inches": 0.1},
     "axis_autoscale": {name: {"enabled": False, "padding_fraction": .08}
                        for name in (*AXIS_NAMES, *RATIO_AXIS_NAMES)},
-    "ternary_scale": {"autoscale_method": "subtriangle",
-                      "share_label": "%", "transformed_label": "focal %",
+    "ternary_scale": {"share_label": "%", "transformed_label": "focal %",
                       "bounds_visible": True, "limits_label": "Limits:",
                       "tick_format": ".3g"},
     "magnitude": {"visible": True, "panels": "transformed",
@@ -360,9 +359,7 @@ def _check_architectures(a):
 
 
 def _check_input_scales(scale, magnitude):
-    """Validate share labels, autoscale method and marker-area settings."""
-    if scale["autoscale_method"] not in TERNARY_METHODS:
-        raise ValueError(f"ternary_scale.autoscale_method must be one of {TERNARY_METHODS}")
+    """Validate share labels and marker-area settings."""
     if any(not isinstance(scale[key], str) or not scale[key]
            for key in ("share_label", "transformed_label")):
         raise ValueError("ternary_scale labels must be nonempty strings")
