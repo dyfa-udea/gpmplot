@@ -6,12 +6,19 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from gpmplot import (add_bottom_texts, add_top_texts, export_coordinates,
-                     load_config, plot, read_csv, resolve_style, validate, with_labels)
+from gpmplot import (
+    add_bottom_texts,
+    add_top_texts,
+    export_coordinates,
+    load_config,
+    plot,
+    read_csv,
+    resolve_style,
+    validate,
+    with_labels,
+)
 from gpmplot.export import save_figure
-from gpmplot.proportional import (label_responses, label_triangles, place_panels,
-                                  place_response, ternary_note)
-
+from gpmplot.proportional import label_responses, label_triangles, place_panels, place_response, ternary_note
 
 HERE = Path(__file__).resolve().parent
 DEMO = Path(__file__).resolve().parents[2] / "src" / "gpmplot" / "demo"
@@ -41,7 +48,8 @@ def render(case: str, output: Path) -> None:
     add_top_texts(fig, diamond, corners[2], top, style=style)
     bottom = [dict(item) for item in presentation["bottom_texts"]]
     bottom[0]["text"] = ternary_note(style, config)
-    bottom[1]["text"] = "Responses are supplied out-of-fold predictions; no case-specific facies thresholds were applied."
+    bottom[1]["text"] = ("Responses are supplied out-of-fold predictions; "
+                         "no case-specific facies thresholds were applied.")
     add_bottom_texts(fig, bottom_titles, bottom, style=style)
 
     output.mkdir(parents=True, exist_ok=True)

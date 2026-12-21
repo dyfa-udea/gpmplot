@@ -18,12 +18,11 @@ import numpy as np
 from matplotlib.lines import Line2D
 
 from .crossing import crossing_index
-from .legends import bar_axes, bar_orientation
 from .geometry import response_to_diamond
+from .legends import bar_axes, bar_orientation
 from .magnitude import area_factor
 from .points import record_positions
 from .style import marker_style
-
 
 _Z95 = 1.959963984540054  # Normal quantile of the two-sided 95 % interval.
 
@@ -294,7 +293,8 @@ def _draw_outcome(fig, ax, layer, config, style):
                                dtype=float)
             xy = response_to_diamond(place[None], bounds)[0]
             notes.append(ax.annotate(
-                settings["count_label"].format(positive=positive, n=n), tuple(xy), xytext=(0, 0), textcoords="offset points",
+                settings["count_label"].format(positive=positive, n=n), tuple(xy),
+                xytext=(0, 0), textcoords="offset points",
                 ha="center", va="center", fontsize=settings["size"],
                 fontweight=settings["weight"],
                 color=style["frame"]["ink"] if enough else settings["few_color"],
@@ -394,7 +394,8 @@ def draw_layers(fig, axes, layers, config, style):
             ax, handles, [handle.get_label() for handle in handles],
             loc=settings["legend_location"], frameon=False, borderaxespad=0,
             bbox_to_anchor=tuple(settings["legend_position"]), bbox_transform=ax.transData,
-            fontsize=settings["legend_size"], labelspacing=settings["legend_spacing"], labelcolor=style["frame"]["ink"])
+            fontsize=settings["legend_size"], labelspacing=settings["legend_spacing"],
+            labelcolor=style["frame"]["ink"])
         legend.set_clip_on(False)
         ax.add_artist(legend)
     fig.gpm.artists["layer_notes"] = notes

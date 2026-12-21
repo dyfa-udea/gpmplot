@@ -9,8 +9,15 @@ from matplotlib.collections import PathCollection
 from matplotlib.patches import Polygon
 
 from .axis_scale import linear_grid_levels, ternary_grid_levels
-from .diagram_style import (DIAMOND, TRI, annotate_side, focal_limits, set_panel_gap, ternary_axis_title,
-                            ternary_tick_text)
+from .diagram_style import (
+    DIAMOND,
+    TRI,
+    annotate_side,
+    focal_limits,
+    set_panel_gap,
+    ternary_axis_title,
+    ternary_tick_text,
+)
 from .ratio_view import ratio_label_text
 from .style import axis_titles
 

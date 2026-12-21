@@ -11,7 +11,6 @@ from .diagram_style import ternary_axis_title
 from .encoding import encode_inputs
 from .geometry import response_to_diamond
 
-
 PANELS = ("A", "B")
 
 
@@ -98,7 +97,8 @@ def draw_ratio_frame(ax, specs, title, bounds, *, fill, style, fill_index):
     limits = np.asarray(bounds, dtype=float)
     _base(ax, DIAMOND, fill, style, fill_index)
     unit = np.array([[0, 1], [0, 1]])
-    for t, axis in zip_levels([linear_grid_levels(*(100 * limits[k]), style, frame["grid_levels"]) for k in (0, 1)]):
+    levels = [linear_grid_levels(*(100 * limits[k]), style, frame["grid_levels"]) for k in (0, 1)]
+    for t, axis in zip_levels(levels):
         if frame["grid_visible"]:
             uv = np.array([[t, 0], [t, 1]] if axis == 0 else [[0, t], [1, t]])
             xy = response_to_diamond(uv, unit)

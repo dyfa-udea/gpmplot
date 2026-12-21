@@ -8,23 +8,23 @@ from pathlib import Path
 from unittest.mock import patch
 
 from gpmplot import load_config, read_csv, validate
+from gpmplot.cli import main
 from gpmplot.demo.generate import N_RECORDS, SEED, generate
 from gpmplot.query import load_target, query_target
-from gpmplot.cli import main
-from demo_cases import DEMO
 
+from demo_cases import DEMO
 
 CASE = DEMO
 
 
 class DemoContract(unittest.TestCase):
     def test_cli_demo_command_routes_to_installed_builder(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with patch("gpmplot.demo.figure.build", return_value={"case": "Demo"}) as builder:
-                with redirect_stdout(StringIO()) as stdout:
-                    self.assertEqual(main(["demo", "--out", directory]), 0)
-                builder.assert_called_once_with(Path(directory))
-                self.assertIn('"case": "Demo"', stdout.getvalue())
+        with tempfile.TemporaryDirectory() as directory, \
+                patch("gpmplot.demo.figure.build", return_value={"case": "Demo"}) as builder:
+            with redirect_stdout(StringIO()) as stdout:
+                self.assertEqual(main(["demo", "--out", directory]), 0)
+            builder.assert_called_once_with(Path(directory))
+            self.assertIn('"case": "Demo"', stdout.getvalue())
 
     def test_fixed_seed_regenerates_bundled_data(self):
         self.assertEqual(SEED, 20261208)

@@ -1,8 +1,8 @@
 """Validated portable configuration for supplied-response DTPM figures."""
 
-from dataclasses import dataclass, replace
 import json
 from collections.abc import Mapping
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -105,6 +105,7 @@ def load_config(path: str | Path) -> Config:
         raise ValueError("ID, input and response columns must all have distinct names")
     for response in responses:
         lo, hi = response.bounds
-        if not response.column or not response.unit or not response.kind or not np.isfinite([lo, hi]).all() or hi <= lo:
+        if (not response.column or not response.unit or not response.kind
+                or not np.isfinite([lo, hi]).all() or hi <= lo):
             raise ValueError(f"Invalid response specification: {response.column}")
     return Config(id_column, groups, responses, group_labels)  # type: ignore[arg-type]

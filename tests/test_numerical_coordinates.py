@@ -4,12 +4,15 @@ import unittest
 
 import numpy as np
 
-
-from gpmplot import (  # noqa: E402
-    VariableSpec, decode_inputs, diamond_to_response, encode_inputs,
-    response_to_diamond, ternary_to_xy, xy_to_ternary,
+from gpmplot import (
+    VariableSpec,
+    decode_inputs,
+    diamond_to_response,
+    encode_inputs,
+    response_to_diamond,
+    ternary_to_xy,
+    xy_to_ternary,
 )
-
 
 SPECS = (
     VariableSpec("starch", "fraction", "identity"),

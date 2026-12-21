@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.widgets import RadioButtons
 import numpy as np
+from matplotlib.widgets import RadioButtons
 
 from .export import save_figure
 from .state import figure_state

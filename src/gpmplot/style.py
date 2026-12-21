@@ -1,10 +1,10 @@
 """Declarative visual settings for DTPM; geometric data are never restyled."""
 
-from copy import deepcopy
 import json
+from collections.abc import Mapping
+from copy import deepcopy
 from numbers import Real
 from pathlib import Path
-from collections.abc import Mapping
 
 import matplotlib as mpl
 import numpy as np
@@ -12,7 +12,6 @@ from matplotlib.legend import Legend
 from matplotlib.text import Text
 
 from .axis_scale import AXIS_NAMES, RATIO_AXIS_NAMES
-
 
 DEFAULT_STYLE = {
     "modes": {"hybrid_cmap": "viridis", "hybrid_unsupported_color": "#9aa5ad",
@@ -22,7 +21,8 @@ DEFAULT_STYLE = {
     # TRPM and CMFM inherit every other block; these keys have no DTPM equivalent.
     "architectures": {
         "trpm_title": "TRPM  |  TRIPLE RHOMBUS PROPERTY MAP",
-        "trpm_footer": "Right axis: share of the group. Left axis: share of what is left without it; open markers: nothing left. Original values by ID.",
+        "trpm_footer": ("Right axis: share of the group. Left axis: share of what is left without it; "
+                        "open markers: nothing left. Original values by ID."),
         "ratio_subtitle": "Conditional ratios of transformed inputs",
         "ratio_title_position": [0, .83], "ratio_subtitle_position": [0, .755],
         "ratio_labels_visible": True,
@@ -31,7 +31,8 @@ DEFAULT_STYLE = {
         "ratio_label_offset": .17,
         "ratio_undefined_facecolor": "none", "ratio_undefined_linewidth": 1.4,
         "cmfm_title": "CMFM  |  COMPOSITION MATRIX–FACIES MAP",
-        "cmfm_footer": "Cells are supplied joint values and are never inferred from totals; Σ marks row and column totals.",
+        "cmfm_footer": ("Cells are supplied joint values and are never inferred from totals; "
+                        "Σ marks row and column totals."),
         "matrix_region": [.17, .10, .64, .27], "matrix_columns": 2,
         "matrix_gap": [.06, .07], "matrix_max_panel_width": .42,
         "matrix_extra_row_height": 2.3, "matrix_aspect": "auto",
@@ -85,7 +86,8 @@ DEFAULT_STYLE = {
     "text": {"fontfamily": None, "title": "DTPM  |  DUAL TERNARY PROPERTY MAP",
              "title_size": 15, "title_position": [.5, .965],
              "subtitle_size": 8, "subtitle_position": [.5, .939],
-             "footer": "Ternary positions show transformed shares; original values and group magnitudes are in the ID-keyed table.",
+             "footer": ("Ternary positions show transformed shares; original values and "
+                        "group magnitudes are in the ID-keyed table."),
              "footer_size": 7, "footer_position": [.5, .025],
              "axis_titles": {"A": [None, None, None], "B": [None, None, None],
                              "R": [None, None]},
@@ -621,7 +623,8 @@ def resolve_style(style=None):
     if not isinstance(mode_style["hybrid_colorbar_visible"], bool):
         raise ValueError("modes.hybrid_colorbar_visible must be boolean")
     position = mode_style["hybrid_colorbar_position"]
-    if len(position) != 4 or not all(np.isfinite(v) for v in position) or position[2] <= 0 or position[3] <= 0:
+    if (len(position) != 4 or not all(np.isfinite(v) for v in position)
+            or position[2] <= 0 or position[3] <= 0):
         raise ValueError("modes.hybrid_colorbar_position must be [x,y,width,height]")
     if not isinstance(mode_style["hybrid_colorbar_label"], str):
         raise ValueError("modes.hybrid_colorbar_label must be a string")

@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 
-
 SEED = 20261208
 N_RECORDS = 60
 N_MATRICES = 24

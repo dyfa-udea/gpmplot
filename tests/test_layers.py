@@ -9,6 +9,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,10 +17,22 @@ from matplotlib.colors import to_rgba
 from matplotlib.legend import Legend
 
 import gpmplot
-from gpmplot import (DEFAULT_STYLE, crossing_index, describe_crossing, expected_matrix,
-                     group_matrix, load_config, load_matrix_config, marginal_bounds,
-                     margin_records, plot, read_csv, render_profile, resolve_style,
-                     wilson_interval)
+from gpmplot import (
+    DEFAULT_STYLE,
+    crossing_index,
+    describe_crossing,
+    expected_matrix,
+    group_matrix,
+    load_config,
+    load_matrix_config,
+    margin_records,
+    marginal_bounds,
+    plot,
+    read_csv,
+    render_profile,
+    resolve_style,
+    wilson_interval,
+)
 from gpmplot.cli import main
 from gpmplot.demo_layout import _arrange, _label_sides, _resolve_look, _write_captions
 from gpmplot.points import record_positions
@@ -90,7 +103,7 @@ class CrossingNumbers(DemoCase):
         grouped, config = group_matrix(self.matrices, self.matrix_config, column_groups=THREE)
         self.assertEqual(config.column_labels, tuple(THREE))
         totals, six = margin_records(grouped, config)
-        for source, row in zip(self.matrices, totals):
+        for source, row in zip(self.matrices, totals, strict=True):
             m = np.array(source["matrix"])
             np.testing.assert_allclose([row[f"row_{i}"] for i in (1, 2, 3)], m.sum(axis=1))
             np.testing.assert_allclose([row[f"column_{i}"] for i in (1, 2, 3)],
@@ -409,7 +422,10 @@ class Layers(DemoCase):
                 "markers": {"selected_by_id": {"DEMO-001": {"edgecolor": "red"}},
                             "selected_legend": True}}
         fig, _ = plot(self.rows, self.config, density=False, response_facies=self.facies,
-                      layers={"crossing": "hidden", "outcome": {"column": "result", "positive": "yes"}, "paths": [["DEMO-001", "DEMO-002"]]}, selected_ids=["DEMO-001"], style=look)
+                      layers={"crossing": "hidden",
+                              "outcome": {"column": "result", "positive": "yes"},
+                              "paths": [["DEMO-001", "DEMO-002"]]},
+                      selected_ids=["DEMO-001"], style=look)
         notes = [note for note in fig.gpm.artists["layer_notes"] if note.get_text()]
         self.assertTrue(notes)
         for note in notes:
@@ -417,7 +433,7 @@ class Layers(DemoCase):
             self.assertEqual(note.get_fontweight(), "normal")
         handles = {text.get_text(): handle for text, handle in zip(
             fig.gpm.artists["layer_legend"].get_texts(),
-            fig.gpm.artists["layer_legend"].legend_handles)}
+            fig.gpm.artists["layer_legend"].legend_handles, strict=True)}
         self.assertIn("Own count 10", handles)
         self.assertIn("Crossing 0.5", handles)
         self.assertEqual(handles["Crossing 0.5"].get_markeredgewidth(), 2)
@@ -509,7 +525,7 @@ class LegendAndBarTests(unittest.TestCase):
             self.assertAlmostEqual(box.x0, place.x0, delta=.5)
             self.assertAlmostEqual(box.width, place.width, delta=.5)
         fig, _ = plot(self.rows, self.config, style=self.look, **self.common)
-        for new, old in zip(fig.gpm.artists["points"], plain.gpm.artists["points"]):
+        for new, old in zip(fig.gpm.artists["points"], plain.gpm.artists["points"], strict=True):
             np.testing.assert_allclose(new.get_offsets(), old.get_offsets())
         self.assertEqual(plain.gpm.artists["color_value_colorbar"].orientation, "vertical")
         with self.assertRaisesRegex(ValueError, "needs a visible legend"):
@@ -537,7 +553,8 @@ class LegendAndBarTests(unittest.TestCase):
                 rows, columns = np.nonzero(pixels.min(axis=2) < .9)
                 sizes.append(pixels.shape[0])
             self.assertLess(sizes[1], sizes[0])
-            margins = (rows.min(), pixels.shape[0] - rows.max(), columns.min(), pixels.shape[1] - columns.max())
+            margins = (rows.min(), pixels.shape[0] - rows.max(),
+                       columns.min(), pixels.shape[1] - columns.max())
             self.assertLess(max(margins), .13 * 220)
 
 

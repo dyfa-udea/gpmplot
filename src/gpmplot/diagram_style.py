@@ -4,11 +4,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Polygon
 
-from .geometry import response_to_diamond, ternary_to_xy
 from .axis_scale import linear_grid_levels, ternary_grid_levels, ternary_tick_values
+from .geometry import response_to_diamond, ternary_to_xy
 from .state import FigureState
 from .style import axis_titles, resolve_style
-
 
 TRI = np.array([[0, 0], [1, 0], [.5, np.sqrt(3)/2], [0, 0]])
 DIAMOND = np.array([[0, -1/np.sqrt(2)], [1/np.sqrt(2), 0],
@@ -210,8 +209,7 @@ def draw_ternary_frame(ax, specs, title: str, *, fill: str, style=None, fill_ind
                     label, color=s["muted"],
                     fontsize=txt["tick_size"], ha="left", va="center")
     if s["vertex_labels"]:
-        for i, spec in enumerate(specs):
-            label = titles[i]
+        for i, label in enumerate(titles[:len(specs)]):
             offset = s["triangle_vertex_offsets"][i]
             # Keep labels at the two inner base vertices inside their own panels.
             # Long original-unit names otherwise collide across the panel gap.
@@ -222,7 +220,8 @@ def draw_ternary_frame(ax, specs, title: str, *, fill: str, style=None, fill_ind
                 align = "left"
             below = "\n" in label and i < 2  # Start a two-line title under the ticks.
             ax.text(TRI[i, 0]+offset[0], TRI[i, 1]+offset[1]+(.01 if below else 0), label,
-                    ha=align, va="top" if below else "center", color=s["ink"], fontsize=txt["axis_size"], fontweight=txt["axis_weight"])
+                    ha=align, va="top" if below else "center", color=s["ink"],
+                    fontsize=txt["axis_size"], fontweight=txt["axis_weight"])
     if s["panel_titles"]:
         ax.text(.5, txt["panel_title_y"], title, ha="center", va="bottom", color=s["ink"],
                 fontsize=txt["panel_title_size"], fontweight=txt["heading_weight"])

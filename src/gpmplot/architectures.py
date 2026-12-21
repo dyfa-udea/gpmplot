@@ -95,7 +95,8 @@ def trpm_to_shares(coordinates: np.ndarray, magnitudes: np.ndarray,
     s = np.asarray(magnitudes, dtype=float)
     e = np.asarray(empty, dtype=bool)
     f = np.asarray(undefined, dtype=bool)
-    if c.ndim != 3 or c.shape[1:] != (2, 2) or s.shape != c.shape[:2] or e.shape != s.shape or f.shape != s.shape:
+    if (c.ndim != 3 or c.shape[1:] != (2, 2) or s.shape != c.shape[:2]
+            or e.shape != s.shape or f.shape != s.shape):
         raise ValueError("TRPM shape mismatch")
     if not np.isfinite(s).all() or (s < 0).any() or np.any(e != (s == 0)):
         raise ValueError("Invalid TRPM magnitudes or empty flags")
@@ -215,7 +216,8 @@ def matrix_records(rows, config: MatrixConfig, *, row_column: str, column_column
         if missing == "error" and not seen.all():
             raise ValueError(f"Record {rid} has unreported cells; unknown is not zero")
         result.append({config.id: rid, config.matrix_field: matrix.tolist(),
-                       **{spec.column: value for spec, value in zip(config.responses, response, strict=True)}})
+                       **{spec.column: value
+                          for spec, value in zip(config.responses, response, strict=True)}})
     validate_matrix(result, config)
     return result
 

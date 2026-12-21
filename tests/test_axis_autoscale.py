@@ -5,9 +5,16 @@ import unittest
 import matplotlib.pyplot as plt
 import numpy as np
 
-from gpmplot import (AXIS_NAMES, inverse_ternary_focus, plot,  # noqa: E402
-                     resolve_style, validate, xy_to_ternary)
-from demo_cases import demo_config, four_records  # noqa: E402
+from gpmplot import (
+    AXIS_NAMES,
+    inverse_ternary_focus,
+    plot,
+    resolve_style,
+    validate,
+    xy_to_ternary,
+)
+
+from demo_cases import demo_config, four_records
 
 
 class AxisAutoscaleContract(unittest.TestCase):

@@ -1,22 +1,27 @@
 """Mathematical and cross-architecture regression checks for DTPM, TRPM and CMFM."""
 
-import unittest
-import tempfile
 import json
+import tempfile
+import unittest
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-
-from gpmplot.architectures import (MatrixConfig, aggregate_eo_matrix,
-                                   trpm_ratios, trpm_to_shares, validate_matrix)
-from gpmplot.facies_view import export_facies_views
+from gpmplot.architectures import (
+    MatrixConfig,
+    aggregate_eo_matrix,
+    trpm_ratios,
+    trpm_to_shares,
+    validate_matrix,
+)
 from gpmplot.cli import main as cli_main
 from gpmplot.encoding import VariableSpec, encode_inputs
+from gpmplot.facies_view import export_facies_views
 from gpmplot.plotting import plot
 from gpmplot.schema import Config, ResponseSpec
 from gpmplot.validation import validate
@@ -124,7 +129,7 @@ class ArchitectureTests(unittest.TestCase):
                              (ResponseSpec("r1", "fraction", (0, 10), "descriptor"),
                               ResponseSpec("r2", "fraction", (0, 10), "descriptor")))
         data = [dict(row, probability=p, supported=s)
-                for row, p, s in zip(self.rows, (.2, .8), (True, False))]
+                for row, p, s in zip(self.rows, (.2, .8), (True, False), strict=True)]
         g, _ = plot(data, descriptors, architecture="trpm", mode="G")
         self.assertEqual(g.gpm.mode, "G")
         h, _ = plot(data, descriptors, architecture="trpm", mode="H",

@@ -4,9 +4,10 @@ import unittest
 
 import numpy as np
 
-from gpmplot.density import METHODS, affine_cell_collection, classify_occupancy  # noqa: E402
-from gpmplot import plot, ternary_to_xy, response_to_diamond  # noqa: E402
-from demo_cases import demo_config, demo_rows, four_records  # noqa: E402
+from gpmplot import plot, response_to_diamond, ternary_to_xy
+from gpmplot.density import METHODS, affine_cell_collection, classify_occupancy
+
+from demo_cases import demo_config, demo_rows, four_records
 
 
 class DensityDisplay(unittest.TestCase):

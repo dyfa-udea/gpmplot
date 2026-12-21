@@ -7,13 +7,22 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-import matplotlib.pyplot as plt
 import matplotlib as mpl
-from matplotlib.markers import MarkerStyle
+import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.markers import MarkerStyle
 
-from gpmplot import (add_bottom_texts, add_top_texts, annotate_side, load_config, plot,
-                     read_csv, resolve_style, validate)  # noqa: E402
+from gpmplot import (
+    add_bottom_texts,
+    add_top_texts,
+    annotate_side,
+    load_config,
+    plot,
+    read_csv,
+    resolve_style,
+    validate,
+)
+
 from demo_cases import DEMO, demo_config, demo_rows, edited_config, four_records
 
 
@@ -75,7 +84,7 @@ class StyleContract(unittest.TestCase):
                    if rid == "EDGE"]
         self.assertEqual([artist.get_clip_on() for artist in updated],
                          [False, True, False])
-        for before, after in zip(positions, updated):
+        for before, after in zip(positions, updated, strict=True):
             np.testing.assert_allclose(before, after.get_offsets())
         plt.close(fig)
         with self.assertRaisesRegex(ValueError, "clip_on"):
@@ -109,7 +118,7 @@ class StyleContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "vertex_units_visible"):
             resolve_style({"frame": {"vertex_units_visible": "yes"}})
 
-    @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive] not installed")
+    @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive]")
     def test_marker_overrides_are_independent_by_panel(self):
         cfg = demo_config()
         rows = four_records()
@@ -137,7 +146,7 @@ class StyleContract(unittest.TestCase):
                          interactive=True,
                          style={"markers": {"panels": panels},
                                 "magnitude": {"visible": False}})
-        for ax, name in zip(axes, ("A", "B", "R")):
+        for ax, name in zip(axes, ("A", "B", "R"), strict=True):
             spec = panels[name]
             artists = {rid: artist for artist, rid in fig.gpm.artists["points"].items()
                        if artist.axes is ax}
@@ -158,7 +167,7 @@ class StyleContract(unittest.TestCase):
                             if rid == "DEMO-001" and artist.axes is axes[0])
         fig.gpm.select_record(SimpleNamespace(artist=first_artist,
                                                annotation=SimpleNamespace(set_text=lambda _: None)))
-        for ax, name in zip(axes, ("A", "B", "R")):
+        for ax, name in zip(axes, ("A", "B", "R"), strict=True):
             selected = next(artist for artist, rid in fig.gpm.artists["points"].items()
                             if rid == "DEMO-001" and artist.axes is ax)
             np.testing.assert_allclose(selected.get_edgecolors()[0, :3],
@@ -203,7 +212,7 @@ class StyleContract(unittest.TestCase):
                               "grid_alpha": .38, "grid_zorder": 1.5,
                               "grid_levels": [.25, .5, .75]}}
         fig, axes = plot(rows, cfg, density=False, style=settings)
-        for ax, n_per_level in zip(axes, (3, 3, 2)):
+        for ax, n_per_level in zip(axes, (3, 3, 2), strict=True):
             grid_lines = ax.lines[1:]
             self.assertEqual(len(grid_lines), 3*n_per_level)
             for line in grid_lines:

@@ -1,12 +1,11 @@
 """Five reproducible visual profiles shared by DTPM, TRPM and CMFM."""
 
-from copy import deepcopy
 import hashlib
 import json
+from copy import deepcopy
 from pathlib import Path
 
 from .style import resolve_style
-
 
 PROFILE_NAMES = ("demo", "journal", "high_contrast", "grayscale", "exploratory")
 DEFAULT_PROFILE = "demo"

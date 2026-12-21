@@ -1,16 +1,16 @@
 """CMFM figure: observed joint matrices linked to the DTPM response diamond."""
 
-from copy import deepcopy
 import textwrap
+from copy import deepcopy
 
 import matplotlib as mpl
+import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.patheffects import withStroke
-import numpy as np
 
 from .axis_scale import fit_response_focus
-from .crossing import describe_crossing
 from .categories import category_legend_handles, category_palette
+from .crossing import describe_crossing
 from .diagram_style import create_layout, draw_response_frame
 from .facies import draw_facies_regions, facies_legend, response_facies_classes
 from .facies_view import attach_facies_view
@@ -346,10 +346,12 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
         fields = {"case": "", "n_records": len(ids)}
         fig.suptitle(caption(style, "title", a["cmfm_title"], **fields),
                      x=text["title_position"][0], y=text["title_position"][1],
-                     fontsize=text["title_size"], fontweight=text["heading_weight"], color=frame["ink"], va="baseline")
-        fig.text(*text["subtitle_position"], caption(
-                 style, "subtitle", f"{len(ids)} records  ·  {int(outside.sum())} response-display omissions  ·  "
-                 f"{len(shown)} supplied joint {'matrix' if len(shown) == 1 else 'matrices'} shown", **fields),
+                     fontsize=text["title_size"], fontweight=text["heading_weight"],
+                     color=frame["ink"], va="baseline")
+        matrices = "matrix" if len(shown) == 1 else "matrices"
+        subtitle = (f"{len(ids)} records  ·  {int(outside.sum())} response-display omissions  ·  "
+                    f"{len(shown)} supplied joint {matrices} shown")
+        fig.text(*text["subtitle_position"], caption(style, "subtitle", subtitle, **fields),
                  ha="center", fontsize=text["subtitle_size"], color=frame["muted"])
         footer = caption(style, "note", matrix_note(style))
         if footer:

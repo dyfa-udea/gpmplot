@@ -14,6 +14,7 @@ import numpy as np
 from gpmplot import load_config, plot, read_csv, resolve_style, xy_to_ternary
 from gpmplot.axis_scale import AXIS_NAMES, ternary_tick_values
 from gpmplot.style import DEFAULT_STYLE
+
 from demo_cases import DEMO
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +27,7 @@ def demo(*edited):
     config, rows = load_config(DEMO / "config.yaml"), read_csv(DEMO / "data.csv")
     names = [spec.name for spec in config.groups[1]]
     for record_id, settings in edited:
-        rows.append({**rows[0], "record_id": record_id, **dict(zip(names, settings))})
+        rows.append({**rows[0], "record_id": record_id, **dict(zip(names, settings, strict=True))})
     return config, rows
 
 
@@ -37,7 +38,7 @@ class FocalScaleContract(unittest.TestCase):
     def test_autoscaled_ticks_read_the_actual_shares(self):
         config, rows = demo()
         fig, axes = plot(rows, config, density=False, style={"axis_autoscale": AUTO})
-        for panel, ax in zip("AB", axes[:2]):
+        for panel, ax in zip("AB", axes[:2], strict=True):
             fitted, specs = fig.gpm.axis_scale[panel], config.groups["AB".index(panel)]
             source = {row["record_id"]: row for row in rows}
             for artist, rid in fig.gpm.artists["points"].items():

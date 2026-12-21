@@ -1,6 +1,7 @@
 """Explicit, traceable reference markers on all three DTPM panels."""
 
 from collections.abc import Mapping
+
 import numpy as np
 from matplotlib.colors import is_color_like
 
@@ -27,7 +28,8 @@ def add_reference_points(fig, axes, config, points, *, style=None):
     response_names = [spec.column for spec in config.responses]
     bounds = np.asarray(fig.gpm.axis_scale["R"]["bounds"], dtype=float)
     for entry in points:
-        if not isinstance(entry, Mapping) or not {"id", "inputs", "responses", "label", "status"} <= set(entry):
+        required = {"id", "inputs", "responses", "label", "status"}
+        if not isinstance(entry, Mapping) or not required <= set(entry):
             raise ValueError("Each reference requires id, inputs, responses, label and status")
         if entry["status"] not in ("source_validated", "calculated", "observed", "proposed", "predicted"):
             raise ValueError("Unknown reference status")

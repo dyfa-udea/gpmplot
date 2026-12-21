@@ -13,9 +13,18 @@ from .layers import matrix_note, restore_layers
 from .legends import finish_legends
 from .plotting import density_options, plot
 from .profiles import DEFAULT_PROFILE, _merge, resolve_profile
-from .proportional import (label_ratios, label_responses, label_triangles, place_panels,
-                           place_response, ratio_note, show_selected_ids, stretch_rhombus, ternary_note,
-                           tick_percents)
+from .proportional import (
+    label_ratios,
+    label_responses,
+    label_triangles,
+    place_panels,
+    place_response,
+    ratio_note,
+    show_selected_ids,
+    stretch_rhombus,
+    ternary_note,
+    tick_percents,
+)
 from .reference import add_reference_points
 from .style import caption, resolve_style
 from .validation import normalized_ids, normalized_records
@@ -47,7 +56,8 @@ def _resolve_look(profile, architecture, style_overrides, presentation_overrides
         _merge(presentation, presentation_overrides)
     # Printed numbers come from the tick positions, so the two cannot disagree.
     # Round values depend on each display window, so no common list exists for them.
-    presentation["triangle_axis_values"] = "round" if style["side_axes"]["round_ticks"] else tick_percents(style)
+    presentation["triangle_axis_values"] = ("round" if style["side_axes"]["round_ticks"]
+                                            else tick_percents(style))
     return style, presentation
 
 

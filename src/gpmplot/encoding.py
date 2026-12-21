@@ -4,8 +4,9 @@ All calculations use float64. The complete encoding retains proportions, both
 group magnitudes and empty-group flags; triangle positions alone are lossy.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, Sequence
+from typing import Literal
 
 import numpy as np
 

@@ -6,9 +6,8 @@ from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from matplotlib.transforms import Bbox
 import numpy as np
-
+from matplotlib.transforms import Bbox
 
 # Matplotlib otherwise writes the time and random element names into the files.
 _NO_DATE = {"svg": {"Date": None}, "pdf": {"CreationDate": None}}

@@ -5,10 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from gpmplot import (DEFAULT_PROFILE, PROFILE_NAMES, load_config,
-                     read_csv, render_profile, resolve_profile)
-from demo_cases import DEMO
+from gpmplot import DEFAULT_PROFILE, PROFILE_NAMES, load_config, read_csv, render_profile, resolve_profile
 
+from demo_cases import DEMO
 
 CASE = DEMO
 

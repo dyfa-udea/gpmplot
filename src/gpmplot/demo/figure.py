@@ -2,8 +2,8 @@
 
 import argparse
 import json
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 from ..architectures import load_matrix_config
 from ..crossing import group_matrix, margin_records
@@ -12,7 +12,6 @@ from ..profiles import PROFILE_NAMES
 from ..query import load_target, query_target
 from ..schema import load_config
 from ..validation import export_coordinates, read_csv, validate
-
 
 CASE = Path(__file__).resolve().parent
 

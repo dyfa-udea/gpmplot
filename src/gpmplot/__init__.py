@@ -6,30 +6,44 @@ joint matrices. The three share one response diamond, style and profile system.
 The package draws provided responses and does not fit a prediction model.
 """
 
-from importlib.metadata import PackageNotFoundError, version as _version
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _version
 
-from .encoding import EncodedInputs, VariableSpec, decode_inputs, encode_inputs
-from .api import encode, decode
-from .geometry import diamond_to_response, response_to_diamond, ternary_to_xy, xy_to_ternary
-from .plotting import plot, scatter
-from .query import load_target, query_target
-from .schema import Config, ResponseSpec, load_config, with_labels
-from .validation import export_coordinates, read_csv, validate
-from .style import DEFAULT_STYLE, resolve_style
-from .diagram_style import add_bottom_texts, add_top_texts, annotate_side
+from .api import decode, encode
+from .architectures import (
+    MatrixConfig,
+    aggregate_eo_matrix,
+    find_hidden_pairs,
+    load_matrix_config,
+    matrix_records,
+    trpm_coordinates,
+    trpm_ratios,
+    trpm_to_shares,
+    validate_matrix,
+)
 from .axis_scale import AXIS_NAMES, RATIO_AXIS_NAMES, inverse_ternary_focus, ternary_focus
-from .facies_view import add_facies_selector, export_facies_views
-from .reference import add_reference_points
-from .profiles import PROFILE_NAMES, DEFAULT_PROFILE, resolve_profile
+from .crossing import (
+    crossing_index,
+    describe_crossing,
+    expected_matrix,
+    group_matrix,
+    margin_records,
+    marginal_bounds,
+)
 from .demo_layout import render as render_profile
-from .architectures import (MatrixConfig, aggregate_eo_matrix,
-                            find_hidden_pairs, load_matrix_config, matrix_records,
-                            trpm_coordinates, trpm_ratios, trpm_to_shares,
-                            validate_matrix)
-from .crossing import (crossing_index, describe_crossing, expected_matrix, group_matrix,
-                       margin_records, marginal_bounds)
+from .diagram_style import add_bottom_texts, add_top_texts, annotate_side
+from .encoding import EncodedInputs, VariableSpec, decode_inputs, encode_inputs
+from .facies_view import add_facies_selector, export_facies_views
+from .geometry import diamond_to_response, response_to_diamond, ternary_to_xy, xy_to_ternary
 from .layers import wilson_interval
+from .plotting import plot, scatter
+from .profiles import DEFAULT_PROFILE, PROFILE_NAMES, resolve_profile
+from .query import load_target, query_target
+from .reference import add_reference_points
+from .schema import Config, ResponseSpec, load_config, with_labels
 from .state import FigureState
+from .style import DEFAULT_STYLE, resolve_style
+from .validation import export_coordinates, read_csv, validate
 
 try:
     __version__ = _version("gpmplot")

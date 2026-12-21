@@ -9,7 +9,6 @@ import numpy as np
 
 from .geometry import response_to_diamond, ternary_to_xy, xy_to_ternary
 
-
 AXIS_NAMES = ("A1", "A2", "A3", "B1", "B2", "B3", "R1", "R2")
 # TRPM display axes: conditional ratios u and v of each input group.
 RATIO_AXIS_NAMES = ("AU", "AV", "BU", "BV")

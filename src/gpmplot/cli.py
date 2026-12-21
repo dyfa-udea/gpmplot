@@ -16,7 +16,6 @@ from .query import load_target, query_target
 from .schema import load_config, with_labels
 from .validation import export_coordinates, read_csv, validate
 
-
 _HELP = {"validate": "Validate records and report coordinate checks",
          "plot": "Export a DTPM, TRPM or CMFM figure and coordinates",
          "query-target": "Find records inside supplied response intervals"}
@@ -28,7 +27,8 @@ def _add_plot_options(cmd):
     add("--matrix-ids", default="",
         help="CMFM only: comma-separated IDs whose matrices are compared")
     add("--mode", choices=("P", "G", "H"), default="P",
-        help="P supplied responses (default), G geometric descriptors, H descriptors with supplied calibrated probabilities")
+        help="P supplied responses (default), G geometric descriptors, "
+             "H descriptors with supplied calibrated probabilities")
     add("--hybrid", help="H-mode JSON: probability_column, support_column, calibration_source")
     add("--layout", choices=("demo", "standard"), default="demo",
         help="Proportional Demo layout (default, with every option) or the generic one")
@@ -47,7 +47,8 @@ def _add_plot_options(cmd):
     add("--paths", metavar="JSON",
         help="File with lists of IDs, or with group and order columns; draws arrows between records")
     add("--density", choices=("auto", "on", "off"), default="auto",
-        help="Density layer, not for cmfm: on, off, or auto (off in the demo layout; above 40 drawable records in the standard one)")
+        help="Density layer, not for cmfm: on, off, or auto "
+             "(off in the demo layout; above 40 drawable records in the standard one)")
     add("--density-bins", type=int, default=12,
         help="Density resolution per side (default: 12)")
     add("--density-method", choices=("linear", "geometric", "quantile", "standard_deviation", "log"),
@@ -62,8 +63,10 @@ def _add_plot_options(cmd):
     add("--export-facies-views", action="store_true",
         help="Export one matched-scale figure per occupied facies")
     add("--panel-gap", type=float,
-        help="Gap between the lower panels divided by the panel side length (0 to 1); the demo layout needs about 0.3 to keep its inner titles clear; not for cmfm")
-    add("--style", help="JSON with partial style changes over the chosen layout (keys in PARAMETERS.md); cannot combine with --profile")
+        help="Gap between the lower panels divided by the panel side length (0 to 1); "
+             "the demo layout needs about 0.3 to keep its inner titles clear; not for cmfm")
+    add("--style", help="JSON with partial style changes over the chosen layout "
+                        "(keys in PARAMETERS.md); cannot combine with --profile")
 
 
 def build_parser():
@@ -81,7 +84,8 @@ def build_parser():
         cmd.add_argument("--data", required=True,
                          help="UTF-8 CSV with record IDs and values; JSON records for cmfm")
         cmd.add_argument("--config", required=True,
-                         help="YAML configuration: six inputs (dtpm, trpm) or matrix labels (cmfm), and two responses")
+                         help="YAML configuration: six inputs (dtpm, trpm) or matrix labels "
+                              "(cmfm), and two responses")
         cmd.add_argument("--architecture", choices=("dtpm", "trpm", "cmfm"), default="dtpm",
                          help="Diagram architecture; default is dtpm (cmfm reads JSON records)")
         if name != "validate":

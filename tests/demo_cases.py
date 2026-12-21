@@ -15,7 +15,6 @@ import yaml
 import gpmplot
 from gpmplot import load_config, read_csv
 
-
 DEMO = Path(gpmplot.__file__).resolve().parent / "demo"
 COLUMNS = ("record_id", "starch", "protein", "fiber", "moisture", "temperature", "rpm",
            "hardness_supplied", "expansion_supplied")
@@ -39,8 +38,8 @@ def demo_rows():
 
 def four_records():
     """Return copies of the first four Demo records with the values in ``FOUR``."""
-    return [dict(row, **dict(zip(COLUMNS, values)))
-            for row, values in zip(demo_rows(), FOUR)]
+    return [dict(row, **dict(zip(COLUMNS, values, strict=True)))
+            for row, values in zip(demo_rows()[:len(FOUR)], FOUR, strict=True)]
 
 
 def edited_config(directory, edit):

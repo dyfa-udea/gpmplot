@@ -1,7 +1,7 @@
 """Classify supplied responses into facies and draw their regions and legend."""
 
-from collections.abc import Mapping
 import itertools
+from collections.abc import Mapping
 
 import numpy as np
 from matplotlib.colors import to_hex, to_rgb
@@ -96,7 +96,7 @@ def response_facies_classes(rows, config, specification, style):
         color_by_id = {record_id: _lightened(color, mix) if near[record_id] else color
                        for record_id, color in color_by_id.items()}
     intervals = []
-    for response, thresholds, axis_labels, _ in resolved:
+    for _response, thresholds, axis_labels, _ in resolved:
         edges = [None, *thresholds.tolist(), None]
         intervals.append([{"label": label, "lower": edges[index],
                            "upper": edges[index+1],

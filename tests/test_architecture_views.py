@@ -1,23 +1,36 @@
 """TRPM and CMFM expose the DTPM layers, profiles and parameters."""
 
-from contextlib import redirect_stdout
-from io import StringIO
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import to_hex
 import numpy as np
+from matplotlib.colors import to_hex
 
-from gpmplot import (PROFILE_NAMES, FigureState, add_reference_points, find_hidden_pairs,
-                     load_config, load_matrix_config, matrix_records, plot, read_csv, render_profile,
-                     resolve_profile, resolve_style)
+from gpmplot import (
+    PROFILE_NAMES,
+    FigureState,
+    add_reference_points,
+    find_hidden_pairs,
+    load_config,
+    load_matrix_config,
+    matrix_records,
+    plot,
+    read_csv,
+    render_profile,
+    resolve_profile,
+    resolve_style,
+)
 from gpmplot.cli import main as cli_main
 from gpmplot.demo.generate import generate_matrices
+
 from demo_cases import DEMO
 
 CASE = DEMO
@@ -80,7 +93,7 @@ class Views(unittest.TestCase):
             dict(self.rows[0], record_id="OUT", hardness_supplied=99)]
         trpm, axes = plot(rows, self.config, architecture="trpm", density=False)
         dtpm, reference = plot(rows, self.config, density=False)
-        for ours, theirs in zip(axes, reference):
+        for ours, theirs in zip(axes, reference, strict=True):
             self.assertEqual(set(self.offsets(trpm, ours)), set(self.offsets(dtpm, theirs)))
         marker = next(a for a, rid in trpm.gpm.artists["points"].items()
                       if rid == "U" and a.axes is axes[0])
@@ -104,7 +117,7 @@ class Views(unittest.TestCase):
                  "inputs": {s.name: float(first[s.name]) for s in self.config.input_specs},
                  "responses": {s.column: float(first[s.column]) for s in self.config.responses}}
         made = add_reference_points(fig, axes, self.config, [point])["REF"]
-        for artist, ax in zip(made, axes):
+        for artist, ax in zip(made, axes, strict=True):
             np.testing.assert_allclose(artist.get_offsets()[0],
                                        self.offsets(fig, ax)[first["record_id"]], atol=1e-12)
 
@@ -112,12 +125,13 @@ class Views(unittest.TestCase):
         base, axes = plot(self.rows, self.config, architecture="trpm", density=False)
         style = {"frame": {"fills": ["#ffffff", "#eeeeee", "#dddddd"]},
                  "markers": {"panels": {"A": {"color": "#ff0000", "marker": "s"}}},
-                 "architectures": {"trpm_title": "OWN", "ratio_labels": {"A": ["first", None], "B": [None, None]}}}
+                 "architectures": {"trpm_title": "OWN",
+                                   "ratio_labels": {"A": ["first", None], "B": [None, None]}}}
         fig, own = plot(self.rows, self.config, architecture="trpm", density=False, style=style)
         self.assertEqual(fig._suptitle.get_text(), "OWN")
         self.assertIn("first", [text.get_text() for text in own[0].texts])
         self.assertEqual(to_hex(own[0].patches[0].get_facecolor()), "#ffffff")
-        for a, b in zip(axes, own):
+        for a, b in zip(axes, own, strict=True):
             for rid, xy in self.offsets(base, a).items():
                 np.testing.assert_array_equal(xy, self.offsets(fig, b)[rid])
 
@@ -135,7 +149,7 @@ class Views(unittest.TestCase):
         ids = ["MATRIX-02", "MATRIX-05", "MATRIX-07"]
         fig, axes = plot(self.matrices, self.matrix_config, architecture="cmfm", matrix_ids=ids)
         self.assertEqual(len(axes), 4)
-        for ax, image, rid in zip(axes, fig.gpm.artists["matrices"], ids):
+        for ax, image, rid in zip(axes[:-1], fig.gpm.artists["matrices"], ids, strict=True):
             self.assertEqual(ax.get_title(), rid)
             np.testing.assert_allclose(image.get_array(), fig.gpm.matrices[rid])
         colors = fig.gpm.style["architectures"]["matrix_link_colors"]
@@ -234,6 +248,7 @@ class Views(unittest.TestCase):
 
     def test_every_key_and_argument_is_documented(self):
         import inspect
+
         import gpmplot
         from gpmplot.style import DEFAULT_STYLE
         text = (Path(__file__).resolve().parents[1] / "PARAMETERS.md").read_text(encoding="utf-8")

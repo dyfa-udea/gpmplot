@@ -2,7 +2,6 @@
 
 from matplotlib.legend import Legend
 
-
 # Color bars that a figure may carry, in stacking order.
 BARS = ("density_colorbar", "colorbar", "third_ratio_colorbar", "color_value_colorbar",
         "hybrid_colorbar")

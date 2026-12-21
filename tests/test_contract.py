@@ -1,21 +1,29 @@
 """Meaningful integration checks for the portable supplied-response contract."""
 
+import csv
 import importlib.util
+import json
 import tempfile
 import unittest
-import json
-import csv
 from importlib.resources import files
 from pathlib import Path
 
 import numpy as np
 
-from gpmplot import (  # noqa: E402
-    add_reference_points, decode, encode, export_coordinates, export_facies_views,
-    load_target, plot, query_target,
-    read_csv, validate
+from gpmplot import (
+    add_reference_points,
+    decode,
+    encode,
+    export_coordinates,
+    export_facies_views,
+    load_target,
+    plot,
+    query_target,
+    read_csv,
+    validate,
 )
-from demo_cases import DEMO, demo_config, demo_rows, four_records, write_csv  # noqa: E402
+
+from demo_cases import DEMO, demo_config, demo_rows, four_records, write_csv
 
 
 class SuppliedResponseContract(unittest.TestCase):
@@ -341,7 +349,7 @@ class SuppliedResponseContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "panel_gap"):
             plot(self.rows, self.cfg, panel_gap=-.01)
 
-    @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive] not installed")
+    @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive]")
     def test_interactive_id_contract(self):
         import matplotlib.pyplot as plt
         fig, axes = plot(self.rows, self.cfg, density=False, interactive=True)
@@ -356,6 +364,7 @@ class SuppliedResponseContract(unittest.TestCase):
 
     def test_version_has_one_value_everywhere(self):
         import re
+
         import gpmplot
         from gpmplot.cli import main
         root = Path(__file__).resolve().parents[1]
@@ -388,6 +397,7 @@ class SuppliedResponseContract(unittest.TestCase):
 
     def test_compact_layout_and_point_alignment(self):
         import matplotlib.pyplot as plt
+
         from gpmplot.diagram_style import TRI
 
         fig, axes = plot(self.rows, self.cfg, density=False, panel_gap=.08)

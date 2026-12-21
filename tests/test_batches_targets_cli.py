@@ -1,5 +1,6 @@
 """Batched markers, drawn targets, labels and the command line, checked with Demo."""
 
+import importlib.util
 import json
 import tempfile
 import unittest
@@ -7,14 +8,24 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgba
 
 import gpmplot
-from gpmplot import (load_config, load_matrix_config, load_target, plot, query_target, read_csv,
-                     render_profile, resolve_style, with_labels)
+from gpmplot import (
+    load_config,
+    load_matrix_config,
+    load_target,
+    plot,
+    query_target,
+    read_csv,
+    render_profile,
+    resolve_style,
+    with_labels,
+)
 from gpmplot.cli import main
 from gpmplot.points import record_positions
 
@@ -106,11 +117,8 @@ class BatchedMarkers(DemoCase):
         np.testing.assert_allclose(batch.main.get_offsets(), before)
         self.assertEqual(len(batch.front.get_offsets()), 0)
 
+    @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive]")
     def test_click_on_a_batched_marker(self):
-        try:
-            import mplcursors  # noqa: F401
-        except ImportError:
-            self.skipTest("mplcursors is optional")
         fig, axes = plot(self.rows, self.config, density=False, interactive=True, style=BATCH)
         batch = fig.gpm.artists["batches"][1]
         note = SimpleNamespace(text=None)
@@ -132,7 +140,7 @@ class BatchedMarkers(DemoCase):
         fig, _ = plot(rows, config, mode="H", style=BATCH, hybrid={
             "probability_column": "p", "support_column": "ok", "calibration_source": "synthetic"})
         batch = fig.gpm.artists["batches"][2]
-        colors = dict(zip(batch.ids, batch.main.get_facecolor()))
+        colors = dict(zip(batch.ids, batch.main.get_facecolor(), strict=True))
         np.testing.assert_allclose(colors["DEMO-001"][:3], plt.get_cmap("viridis")(0.0)[:3])
         np.testing.assert_allclose(colors[rows[3]["record_id"]][:3], to_rgba("#9aa5ad")[:3])
 

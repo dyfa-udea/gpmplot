@@ -15,7 +15,8 @@ def load_target(path: str | Path) -> tuple[tuple[float, float], tuple[float, flo
         raw = yaml.safe_load(handle)
     try:
         target = tuple(tuple(float(v) for v in pair) for pair in raw["responses"])
-        if len(target) != 2 or any(len(pair) != 2 or not np.isfinite(pair).all() or pair[1] < pair[0] for pair in target):
+        if len(target) != 2 or any(len(pair) != 2 or not np.isfinite(pair).all() or pair[1] < pair[0]
+                                   for pair in target):
             raise ValueError
         return target  # type: ignore[return-value]
     except (KeyError, TypeError, ValueError) as exc:
@@ -42,7 +43,8 @@ def query_target(data, config, target, *, include_above_bound=False) -> dict:
 
     ``config`` is a ``Config`` (DTPM and TRPM) or a ``MatrixConfig`` (CMFM).
     """
-    if len(target) != 2 or any(len(pair) != 2 or not np.isfinite(pair).all() or pair[1] < pair[0] for pair in target):
+    if len(target) != 2 or any(len(pair) != 2 or not np.isfinite(pair).all() or pair[1] < pair[0]
+                               for pair in target):
         raise ValueError("Target requires two ordered closed intervals")
     if isinstance(config, MatrixConfig):
         rows = _matrix_rows(data, config)

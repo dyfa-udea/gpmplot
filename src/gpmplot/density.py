@@ -7,8 +7,8 @@ stored observation coordinates unchanged.
 from dataclasses import dataclass
 
 import numpy as np
-from matplotlib.colors import BoundaryNorm, FuncNorm, Normalize
 from matplotlib.collections import PatchCollection
+from matplotlib.colors import BoundaryNorm, FuncNorm, Normalize
 from matplotlib.patches import Polygon
 
 METHODS = ("linear", "geometric", "quantile", "standard_deviation", "log")

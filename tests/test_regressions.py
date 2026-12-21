@@ -9,9 +9,9 @@ from unittest import mock
 import matplotlib.pyplot as plt
 import numpy as np
 
-from gpmplot import load_config, plot, read_csv, resolve_style
-from gpmplot import demo_layout
+from gpmplot import demo_layout, load_config, plot, read_csv, resolve_style
 from gpmplot.profiles import PROFILE_NAMES, resolve_profile
+
 from demo_cases import DEMO
 
 
@@ -60,7 +60,7 @@ class Regressions(unittest.TestCase):
         cells = axes[2].collections[0]
         before = [path.vertices.copy() for path in cells.get_paths()]
         demo_layout.stretch_rhombus(axes[2], 2, (-2, 2))
-        for old, path in zip(before, cells.get_paths()):
+        for old, path in zip(before, cells.get_paths(), strict=True):
             np.testing.assert_allclose(path.vertices, old * [1, 2])
 
     def test_synthetic_note_is_limited_to_demo(self):
@@ -136,9 +136,9 @@ class Regressions(unittest.TestCase):
         config, rows, _ = demo()
         own = plt.figure()
         with tempfile.TemporaryDirectory() as folder, \
-                mock.patch.object(demo_layout, "save_figure", side_effect=OSError("disk")):
-            with self.assertRaises(OSError):
-                demo_layout.render(rows, config, folder)
+                mock.patch.object(demo_layout, "save_figure", side_effect=OSError("disk")), \
+                self.assertRaises(OSError):
+            demo_layout.render(rows, config, folder)
         with self.assertRaises(ValueError):
             plot(rows, config, density={"method": "unknown"})
         self.assertEqual(plt.get_fignums(), [own.number])

@@ -3,31 +3,37 @@
 from collections.abc import Mapping
 
 import matplotlib as mpl
+import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.collections import PolyCollection
-import numpy as np
 from matplotlib.patches import Polygon
 
-from .diagram_style import (DIAMOND, TRI, create_layout, focal_limits, set_panel_gap,
-                            draw_response_frame, draw_ternary_frame)
-from .density import affine_cell_collection, classify_occupancy
+from .architectures import MatrixConfig, trpm_coordinates
 from .axis_scale import apply_axis_autoscale
-from .schema import Config
-from .style import apply_fontfamily, caption, marker_style, resolve_style
-from .validation import normalized_ids, normalized_records, validate
+from .categories import category_legend_handles, category_palette
+from .density import affine_cell_collection, classify_occupancy
+from .diagram_style import (
+    DIAMOND,
+    TRI,
+    create_layout,
+    draw_response_frame,
+    draw_ternary_frame,
+    focal_limits,
+    set_panel_gap,
+)
 from .export import close_on_error
 from .facies import draw_facies_regions, facies_legend, response_facies_classes
 from .facies_view import attach_facies_view
 from .interaction import attach_cursor
-from .architectures import MatrixConfig, trpm_coordinates
-from .points import draw_records, label_placement
-from .ratio_view import apply_ratio_display, draw_ratio_frame
-from .magnitude import add_magnitude_legend, magnitude_scale
-from .categories import category_palette, category_legend_handles
-from .target_view import draw_target
 from .layers import draw_layers, prepare_layers
 from .legends import bar_orientation, finish_legends
-
+from .magnitude import add_magnitude_legend, magnitude_scale
+from .points import draw_records, label_placement
+from .ratio_view import apply_ratio_display, draw_ratio_frame
+from .schema import Config
+from .style import apply_fontfamily, caption, marker_style, resolve_style
+from .target_view import draw_target
+from .validation import normalized_ids, normalized_records, validate
 
 PANELS = ("A", "B", "R")
 _COORDINATES = (("A_x", "A_y"), ("B_x", "B_y"), ("D_x", "D_y"))
@@ -124,7 +130,8 @@ def _write_figure_texts(fig, report, config, style, *, density, ratio):
         fig.text(*txt["title_position"], title, ha="center", fontsize=txt["title_size"],
                  fontweight=txt["heading_weight"], color=frame["ink"])
     fig.text(*txt["subtitle_position"], caption(
-             style, "subtitle", f"{report['n_records']} records  ·  {report['n_above_upper']} input-bound exclusions  ·  "
+             style, "subtitle",
+             f"{report['n_records']} records  ·  {report['n_above_upper']} input-bound exclusions  ·  "
              f"{report['n_response_outside_display']} response-display omissions  ·  "
              f"{report['n_exact_collisions_A']}/{report['n_exact_collisions_B']}/"
              f"{report['n_exact_collisions_D']} exact A/B/C coincidences", **fields),
