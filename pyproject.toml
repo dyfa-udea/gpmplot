@@ -16,6 +16,7 @@ keywords = ["ternary plot", "scientific visualization", "food engineering"]
 
 [project.optional-dependencies]
 interactive = ["mplcursors>=0.5"]
+test = ["pytest>=8", "pytest-xdist>=3"]
 
 [project.scripts]
 gpmplot = "gpmplot.cli:main"

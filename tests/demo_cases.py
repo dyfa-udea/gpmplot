@@ -4,7 +4,10 @@ Every test uses the bundled Demo case. When a test needs a situation that Demo
 does not contain, it starts from a copy of Demo records and edits that copy.
 """
 
+import atexit
 import csv
+import shutil
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -57,3 +60,22 @@ def write_csv(rows, path):
         writer.writeheader()
         writer.writerows(rows)
     return path
+
+
+_GALLERY = None
+
+
+def demo_gallery():
+    """Build the complete Demo gallery once per test process and return its folder.
+
+    Building it takes most of the test time, so every test that reads gallery
+    files shares one copy. The folder is removed when the process ends.
+    """
+    global _GALLERY
+    if _GALLERY is None:
+        from gpmplot.demo.figure import build
+        folder = Path(tempfile.mkdtemp(prefix="gpmplot-demo-"))
+        atexit.register(shutil.rmtree, folder, True)
+        build(folder)
+        _GALLERY = folder
+    return _GALLERY
