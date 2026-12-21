@@ -48,11 +48,11 @@ class DemoCase(unittest.TestCase):
 
     def positions(self, fig):
         return [{rid: tuple(xy) for rid, (xy, _) in record_positions(fig, ax).items()}
-                for ax in fig.dtpm_artists["axes"]]
+                for ax in fig.gpm.artists["axes"]]
 
     def sizes(self, fig, panel=-1):
         return {rid: size for rid, (_, size)
-                in record_positions(fig, fig.dtpm_artists["axes"][panel]).items()}
+                in record_positions(fig, fig.gpm.artists["axes"][panel]).items()}
 
 
 class CrossingNumbers(DemoCase):
@@ -136,7 +136,7 @@ class Layers(DemoCase):
                                                             "bounds_visible": True}})
         self.assertEqual(self.positions(plain), self.positions(fig))
         m = np.array(self.matrices[0]["matrix"])
-        self.assertAlmostEqual(fig.dtpm_layers["crossing"]["by_id"]["MATRIX-01"],
+        self.assertAlmostEqual(fig.gpm.layers["crossing"]["by_id"]["MATRIX-01"],
                                float(crossing_index(m)))
         texts = [item.get_text() for item in axes[0].texts]
         excess = describe_crossing(m)["excess"]
@@ -144,7 +144,7 @@ class Layers(DemoCase):
         self.assertEqual(texts.count("−"), int((excess <= -.05).sum()))
         self.assertEqual(sum(text.startswith("[") for text in texts), m.size)
         self.assertIn("crossing", axes[0].get_title())
-        fig.dtpm_select_record("MATRIX-03", 0)  # A new matrix replaces all its notes.
+        fig.gpm.select_record("MATRIX-03", 0)  # A new matrix replaces all its notes.
         self.assertEqual(sum(t.get_text().startswith("[") for t in axes[0].texts), m.size)
 
     def test_third_ratio_colors_one_rhombus(self):
@@ -153,8 +153,8 @@ class Layers(DemoCase):
         fig, axes = plot(self.rows, self.config, architecture="trpm", third_ratio=spec)
         cmap = matplotlib.colormaps["viridis"]
         checked = 0
-        for artist, rid in fig.dtpm_artists["points"].items():
-            value = fig.dtpm_layers["third_ratio"]["by_id"][rid]
+        for artist, rid in fig.gpm.artists["points"].items():
+            value = fig.gpm.layers["third_ratio"]["by_id"][rid]
             if artist.axes is axes[0] and value is not None and len(artist.get_facecolor()):
                 np.testing.assert_allclose(artist.get_facecolor()[0][:3], cmap(value)[:3])
                 checked += 1
@@ -162,7 +162,7 @@ class Layers(DemoCase):
                 self.assertEqual(to_rgba(artist.get_facecolor()[0][:3]),
                                  to_rgba(DEFAULT_STYLE["markers"]["color"]))
         self.assertGreater(checked, 50)
-        self.assertIsNone(fig.dtpm_layers["third_ratio"]["by_id"][self.rows[0][self.id]])
+        self.assertIsNone(fig.gpm.layers["third_ratio"]["by_id"][self.rows[0][self.id]])
         self.rows[1]["part"] = 1e6
         for options in ({"architecture": "trpm"}, {"architecture": "dtpm"}):
             with self.assertRaises(ValueError):
@@ -182,15 +182,15 @@ class Layers(DemoCase):
                              color_value=spec)
             self.assertEqual(self.positions(plain), self.positions(fig))
             seen = set()
-            for artist, rid in fig.dtpm_artists["points"].items():
-                value = fig.dtpm_layers["color_value"]["by_id"][rid]
+            for artist, rid in fig.gpm.artists["points"].items():
+                value = fig.gpm.layers["color_value"]["by_id"][rid]
                 want = to_rgba("#9aa5ad") if value is None else cmap(value / 100)
                 face = artist.get_facecolor()
                 color = face[0] if len(face) else artist.get_edgecolor()[0]
                 np.testing.assert_allclose(color[:3], want[:3], atol=1e-6)
                 seen.add(artist.axes)
             self.assertEqual(seen, set(axes))
-            bar = fig.dtpm_artists["color_value_colorbar"]
+            bar = fig.gpm.artists["color_value_colorbar"]
             self.assertEqual((bar.ax.get_ylabel(), bar.vmin, bar.vmax), ("Shade (u)", 0, 100))
         for bad in ({}, {"column": "absent"}, {"column": "shade", "range": [0, 1]},
                     {"column": "shade", "range": [5, 5]}, {"column": "shade", "extra": 1}):
@@ -206,11 +206,11 @@ class Layers(DemoCase):
         bounds = [list(response.bounds) for response in self.config.responses]
         target = [[low, (low + high) / 2] for low, high in bounds]
         fig, _ = plot(self.rows, self.config, density=False, target=target)
-        self.assertEqual(len(fig.dtpm_artists["target"]["legend"].get_texts()), 1)
+        self.assertEqual(len(fig.gpm.artists["target"]["legend"].get_texts()), 1)
         fig, _ = plot(self.rows, self.config, density=False, target=target, style={"target": {
             "legend_title": "Records", "legend_frame": True,
             "legend_member_label": "Inside (n = {n})", "legend_other_label": "Outside (n = {n})"}})
-        legend, n = fig.dtpm_artists["target"]["legend"], fig.dtpm_target["n_matches"]
+        legend, n = fig.gpm.artists["target"]["legend"], fig.gpm.target["n_matches"]
         self.assertEqual([item.get_text() for item in legend.get_texts()],
                          ["Target", f"Inside (n = {n})", f"Outside (n = {len(self.rows) - n})"])
         self.assertEqual(legend.get_title().get_text(), "Records")
@@ -235,21 +235,21 @@ class Layers(DemoCase):
         plain, _ = plot(self.rows, self.config, **options)
         fig, _ = plot(self.rows, self.config, style=look, **options)
         self.assertEqual(self.positions(plain), self.positions(fig))
-        for artist, rid in fig.dtpm_artists["points"].items():
+        for artist, rid in fig.gpm.artists["points"].items():
             if rid == first:
                 self.assertEqual(tuple(artist.get_edgecolor()[0]), to_rgba("#ff0000"))
-        labels = {label.get_text(): label for label in fig.dtpm_artists["id_labels"]}
+        labels = {label.get_text(): label for label in fig.gpm.artists["id_labels"]}
         self.assertEqual((labels[first].xyann, labels[first].get_ha()), ((-9, 4), "right"))
         self.assertEqual(to_rgba(labels[first].get_color()), to_rgba("#ff0000"))
         self.assertEqual(labels[second].get_ha(), "left")
         look["markers"]["selected_legend"] = True
         fig, _ = plot(self.rows, self.config, style=look, **options)
         self.assertEqual([text.get_text() for text in
-                          fig.dtpm_artists["layer_legend"].get_texts()], [first])
+                          fig.gpm.artists["layer_legend"].get_texts()], [first])
         cmfm, _ = plot(self.matrices, self.matrix_config, architecture="cmfm",
                        matrix_ids=["MATRIX-01", "MATRIX-02"],
                        style={"markers": {"selected_by_id": {"MATRIX-01": {"label_offset": [-9, 4]}}}})
-        self.assertEqual([label.get_ha() for label in cmfm.dtpm_artists["id_labels"]].count("right"), 1)
+        self.assertEqual([label.get_ha() for label in cmfm.gpm.artists["id_labels"]].count("right"), 1)
         for bad in ({"x": {"size": 3}}, {"x": {"edgecolor": "nope"}}, {"x": {"label_offset": [1]}}):
             with self.assertRaises(ValueError):
                 resolve_style({"markers": {"selected_by_id": bad}})
@@ -259,15 +259,15 @@ class Layers(DemoCase):
         rules["axes"][0]["transition"] = 2.0
         plain, _ = plot(self.rows, self.config, response_facies=self.facies)
         fig, _ = plot(self.rows, self.config, response_facies=rules)
-        self.assertEqual(plain.dtpm_facies["by_id"], fig.dtpm_facies["by_id"])
-        self.assertEqual(plain.dtpm_facies["counts"], fig.dtpm_facies["counts"])
-        self.assertNotIn("transition_by_id", plain.dtpm_facies)
+        self.assertEqual(plain.gpm.facies["by_id"], fig.gpm.facies["by_id"])
+        self.assertEqual(plain.gpm.facies["counts"], fig.gpm.facies["counts"])
+        self.assertNotIn("transition_by_id", plain.gpm.facies)
         for row in self.rows:
             rid = row[self.id]
             near = abs(float(row["hardness_supplied"]) - 27.5) <= 2
-            self.assertEqual(fig.dtpm_facies["transition_by_id"][rid], near)
-            self.assertEqual(plain.dtpm_facies["color_by_id"][rid] !=
-                             fig.dtpm_facies["color_by_id"][rid], near)
+            self.assertEqual(fig.gpm.facies["transition_by_id"][rid], near)
+            self.assertEqual(plain.gpm.facies["color_by_id"][rid] !=
+                             fig.gpm.facies["color_by_id"][rid], near)
         for bad in (0, -1, "2", True):
             rules["axes"][0]["transition"] = bad
             with self.assertRaises(ValueError):
@@ -277,11 +277,11 @@ class Layers(DemoCase):
         spec = {"column": "result", "positive": "yes", "label": "accepted", "unit": "source"}
         fig, axes = plot(self.rows, self.config, response_facies=self.facies, outcome=spec,
                          style={"outcome": {"min_records": 12}})
-        regions = fig.dtpm_layers["outcome"]["regions"]
+        regions = fig.gpm.layers["outcome"]["regions"]
         self.assertEqual(sum(r["positive"] for r in regions), 20)
         self.assertEqual(sum(r["reported"] for r in regions), 40)
         self.assertEqual(sum(r["not_reported"] for r in regions), 20)
-        shown = {t.get_text(): t.get_color() for t in fig.dtpm_artists["layer_notes"]}
+        shown = {t.get_text(): t.get_color() for t in fig.gpm.artists["layer_notes"]}
         for region in regions:
             color = shown[f"{region['positive']}/{region['reported']}"]
             self.assertEqual(color == DEFAULT_STYLE["outcome"]["few_color"],
@@ -297,15 +297,15 @@ class Layers(DemoCase):
     def test_paths_follow_the_declared_order(self):
         ids = [row[self.id] for row in self.rows[:3]]
         fig, axes = plot(self.rows, self.config, paths={"group": "batch", "order": "step"})
-        layer = fig.dtpm_layers["paths"]
+        layer = fig.gpm.layers["paths"]
         self.assertEqual(layer["lists"], [ids[::-1]])
-        arrows = [note for note in fig.dtpm_artists["layer_notes"] if note.axes is axes[-1]]
+        arrows = [note for note in fig.gpm.artists["layer_notes"] if note.axes is axes[-1]]
         positions = record_positions(fig, axes[-1])
         np.testing.assert_allclose(arrows[0].xy, positions[ids[1]][0])
         np.testing.assert_allclose(arrows[0].xyann, positions[ids[2]][0])
         self.rows[1]["hardness_supplied"] = 999  # No position in the diamond.
         fig, _ = plot(self.rows, self.config, paths=[ids])
-        self.assertEqual(fig.dtpm_layers["paths"]["steps_by_panel"]["R"],
+        self.assertEqual(fig.gpm.layers["paths"]["steps_by_panel"]["R"],
                          {"drawn": 0, "without_position": 2, "same_position": 0})
         for bad in ([[ids[0]]], [["nope", ids[0]]], "text", {"group": "batch"}):
             with self.assertRaises(ValueError):
@@ -320,7 +320,7 @@ class Layers(DemoCase):
             fig, axes = plot(self.rows, self.config, architecture=architecture, style=style,
                              paths=[ids])
             _arrange(fig, axes, presentation, "P", False)
-            for note in fig.dtpm_artists["layer_notes"]:
+            for note in fig.gpm.artists["layer_notes"]:
                 found = record_positions(fig, note.axes)
                 self.assertTrue(note.get_visible())
                 np.testing.assert_allclose(note.xy, found[ids[1]][0])
@@ -411,14 +411,14 @@ class Layers(DemoCase):
         fig, _ = plot(self.rows, self.config, density=False, response_facies=self.facies,
                       crossing="hidden", outcome={"column": "result", "positive": "yes"},
                       paths=[["DEMO-001", "DEMO-002"]], selected_ids=["DEMO-001"], style=look)
-        notes = [note for note in fig.dtpm_artists["layer_notes"] if note.get_text()]
+        notes = [note for note in fig.gpm.artists["layer_notes"] if note.get_text()]
         self.assertTrue(notes)
         for note in notes:
             self.assertRegex(note.get_text(), r"^\d+ of \d+$")
             self.assertEqual(note.get_fontweight(), "normal")
         handles = {text.get_text(): handle for text, handle in zip(
-            fig.dtpm_artists["layer_legend"].get_texts(),
-            fig.dtpm_artists["layer_legend"].legend_handles)}
+            fig.gpm.artists["layer_legend"].get_texts(),
+            fig.gpm.artists["layer_legend"].legend_handles)}
         self.assertIn("Own count 10", handles)
         self.assertIn("Crossing 0.5", handles)
         self.assertEqual(handles["Crossing 0.5"].get_markeredgewidth(), 2)
@@ -442,7 +442,7 @@ class Layers(DemoCase):
             fig, _ = plot(self.rows, self.config, architecture="trpm", density=False,
                           third_ratio={"panel": "A", "numerator": "part", "of": "fiber"},
                           style={"third_ratio": {"tick_length": length}})
-            bar = fig.dtpm_artists["third_ratio_colorbar"]
+            bar = fig.gpm.artists["third_ratio_colorbar"]
             self.assertEqual(bar.ax.yaxis.get_major_ticks()[0].tick2line.get_markersize(), length)
 
     def test_everything_is_documented(self):
@@ -501,18 +501,18 @@ class LegendAndBarTests(unittest.TestCase):
                 self.assertTrue(legend.get_frame_on())
                 self.assertEqual(legend.get_frame().get_edgecolor(), (0, 0, 0, 1))
                 self.assertEqual(legend.get_frame().get_linewidth(), 1.5)
-            bar = fig.dtpm_artists["color_value_colorbar"]
+            bar = fig.gpm.artists["color_value_colorbar"]
             self.assertEqual(bar.orientation, "horizontal")
             fig.canvas.draw()
-            box = fig.dtpm_artists["target"]["legend"].get_window_extent()
+            box = fig.gpm.artists["target"]["legend"].get_window_extent()
             place = bar.ax.get_window_extent()
             self.assertAlmostEqual(box.y0 - place.y1, 20 * fig.dpi / 72, delta=.5)
             self.assertAlmostEqual(box.x0, place.x0, delta=.5)
             self.assertAlmostEqual(box.width, place.width, delta=.5)
         fig, _ = plot(self.rows, self.config, style=self.look, **self.common)
-        for new, old in zip(fig.dtpm_artists["points"], plain.dtpm_artists["points"]):
+        for new, old in zip(fig.gpm.artists["points"], plain.gpm.artists["points"]):
             np.testing.assert_allclose(new.get_offsets(), old.get_offsets())
-        self.assertEqual(plain.dtpm_artists["color_value_colorbar"].orientation, "vertical")
+        self.assertEqual(plain.gpm.artists["color_value_colorbar"].orientation, "vertical")
         with self.assertRaisesRegex(ValueError, "needs a visible legend"):
             plot(self.rows, self.config, density=True, style={"colorbar": {"placement": "legend"}})
         for wrong in ({"orientation": "diagonal"}, {"placement": "top"}, {"thickness": 0}):
@@ -523,7 +523,7 @@ class LegendAndBarTests(unittest.TestCase):
         name = self.config.id
         many = [{**row, name: f"{row[name]}-{k}"} for k in range(4) for row in self.rows]
         fig, _ = plot(many, self.config, density=False)
-        self.assertTrue(fig.dtpm_artists["batches"])
+        self.assertTrue(fig.gpm.artists["batches"])
         fig.canvas.draw()
         corner = np.asarray(fig.canvas.buffer_rgba())[-8:, :8, :3]
         self.assertEqual(int(corner.min()), 255)

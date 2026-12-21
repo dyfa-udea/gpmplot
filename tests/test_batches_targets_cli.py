@@ -40,7 +40,7 @@ class BatchedMarkers(DemoCase):
     def appearance(self, fig):
         """Map (panel, ID) to position, area and fill for both drawing routes."""
         found = {}
-        for panel, ax in enumerate(fig.dtpm_artists["axes"]):
+        for panel, ax in enumerate(fig.gpm.artists["axes"]):
             for rid, (xy, size) in record_positions(fig, ax).items():
                 found[panel, rid] = [*xy, size]
         return found
@@ -53,15 +53,15 @@ class BatchedMarkers(DemoCase):
                                   architecture=architecture, **options)
                     many, axes = plot(self.rows, self.config, density=False, style=BATCH,
                                       architecture=architecture, **options)
-                    self.assertFalse(one.dtpm_artists["batches"])
-                    self.assertEqual(len(many.dtpm_artists["batches"]), 3)
+                    self.assertFalse(one.gpm.artists["batches"])
+                    self.assertEqual(len(many.gpm.artists["batches"]), 3)
                     a, b = self.appearance(one), self.appearance(many)
                     self.assertEqual(set(a), set(b))
                     for key in a:
                         np.testing.assert_allclose(a[key], b[key])
-                    singles = [(rid, artist) for artist, rid in one.dtpm_artists["points"].items()
-                               if artist.axes is one.dtpm_artists["axes"][1]]
-                    batch = many.dtpm_artists["batches"][1]
+                    singles = [(rid, artist) for artist, rid in one.gpm.artists["points"].items()
+                               if artist.axes is one.gpm.artists["axes"][1]]
+                    batch = many.gpm.artists["batches"][1]
                     # TRPM keeps open markers out of the batch; Demo has none in B.
                     self.assertEqual(batch.ids, [rid for rid, _ in singles])
                     np.testing.assert_allclose(
@@ -78,31 +78,31 @@ class BatchedMarkers(DemoCase):
 
     def test_threshold_and_selection(self):
         fig, _ = plot(self.rows, self.config, density=False, selected_ids=["DEMO-001"], style=BATCH)
-        self.assertEqual(set(fig.dtpm_artists["points"].values()), {"DEMO-001"})
-        self.assertTrue(all("DEMO-001" not in b.ids for b in fig.dtpm_artists["batches"]))
+        self.assertEqual(set(fig.gpm.artists["points"].values()), {"DEMO-001"})
+        self.assertTrue(all("DEMO-001" not in b.ids for b in fig.gpm.artists["batches"]))
         for limit in (None, 60):
             fig, _ = plot(self.rows, self.config, density=False,
                           style={"markers": {"batch_threshold": limit}})
-            self.assertFalse(fig.dtpm_artists["batches"])
+            self.assertFalse(fig.gpm.artists["batches"])
         for limit in (-1, 1.5, True, "many"):
             with self.subTest(limit=limit), self.assertRaisesRegex(ValueError, "batch_threshold"):
                 resolve_style({"markers": {"batch_threshold": limit}})
 
     def test_facies_focus_raises_one_class_and_restores(self):
         fig, _ = plot(self.rows, self.config, response_facies=self.facies, style=BATCH)
-        batch = fig.dtpm_artists["batches"][2]
-        before, label = batch.offsets(), fig.dtpm_facies["labels"][0]
-        fig.dtpm_set_facies(label)
-        self.assertEqual(len(batch.front.get_offsets()), fig.dtpm_facies["counts"][label])
+        batch = fig.gpm.artists["batches"][2]
+        before, label = batch.offsets(), fig.gpm.facies["labels"][0]
+        fig.gpm.set_facies(label)
+        self.assertEqual(len(batch.front.get_offsets()), fig.gpm.facies["counts"][label])
         self.assertGreater(batch.front.get_zorder(), batch.main.get_zorder())
         self.assertLess(batch.main.get_alpha(), batch.front.get_alpha())
         for index in range(len(batch.front.get_offsets())):
             rid = batch.record_id(batch.front, index)
-            self.assertEqual(fig.dtpm_facies["by_id"][rid], label)
+            self.assertEqual(fig.gpm.facies["by_id"][rid], label)
             np.testing.assert_allclose(batch.front.get_facecolor()[index, :3],
-                                       to_rgba(fig.dtpm_facies["color_by_id"][rid])[:3])
+                                       to_rgba(fig.gpm.facies["color_by_id"][rid])[:3])
         np.testing.assert_allclose(batch.offsets(), before)
-        fig.dtpm_set_facies(None)
+        fig.gpm.set_facies(None)
         np.testing.assert_allclose(batch.main.get_offsets(), before)
         self.assertEqual(len(batch.front.get_offsets()), 0)
 
@@ -112,12 +112,12 @@ class BatchedMarkers(DemoCase):
         except ImportError:
             self.skipTest("mplcursors is optional")
         fig, axes = plot(self.rows, self.config, density=False, interactive=True, style=BATCH)
-        batch = fig.dtpm_artists["batches"][1]
+        batch = fig.gpm.artists["batches"][1]
         note = SimpleNamespace(text=None)
         note.set_text = lambda value: setattr(note, "text", value)
         for index in (4, 7):
             count = [len(ax.collections) for ax in axes]
-            fig.dtpm_select_record(SimpleNamespace(artist=batch.main, index=index, annotation=note))
+            fig.gpm.select_record(SimpleNamespace(artist=batch.main, index=index, annotation=note))
             self.assertTrue(note.text.startswith(batch.ids[index]))
         self.assertEqual([len(ax.collections) for ax in axes], count)
         ring = axes[2].collections[-1]
@@ -131,7 +131,7 @@ class BatchedMarkers(DemoCase):
         rows = [{**row, "p": i / 59, "ok": i != 3} for i, row in enumerate(self.rows)]
         fig, _ = plot(rows, config, mode="H", style=BATCH, hybrid={
             "probability_column": "p", "support_column": "ok", "calibration_source": "synthetic"})
-        batch = fig.dtpm_artists["batches"][2]
+        batch = fig.gpm.artists["batches"][2]
         colors = dict(zip(batch.ids, batch.main.get_facecolor()))
         np.testing.assert_allclose(colors["DEMO-001"][:3], plt.get_cmap("viridis")(0.0)[:3])
         np.testing.assert_allclose(colors[rows[3]["record_id"]][:3], to_rgba("#9aa5ad")[:3])
@@ -151,11 +151,11 @@ class DrawnTarget(DemoCase):
                     fig, axes = plot(rows, config, architecture=architecture, style=style,
                                      target=self.target, **options)
                     self.assertTrue(expected)
-                    self.assertEqual(fig.dtpm_target["ids"], expected)
-                    rings = fig.dtpm_artists["target"]["members"]
+                    self.assertEqual(fig.gpm.target["ids"], expected)
+                    rings = fig.gpm.artists["target"]["members"]
                     self.assertEqual(len(rings), 1 if matrix else 3)
                     self.assertEqual(len(rings[-1].get_offsets()), len(expected))
-                    region = fig.dtpm_artists["target"]["region"].get_path()
+                    region = fig.gpm.artists["target"]["region"].get_path()
                     positions = record_positions(fig, axes[-1])
                     inside = {rid for rid, (xy, _) in positions.items()
                               if region.contains_point(xy)}
@@ -165,11 +165,11 @@ class DrawnTarget(DemoCase):
         low, high = self.config.responses[0].bounds
         fig, _ = plot(self.rows, self.config, density=False,
                       target=[[low - 10, high + 10], self.target[1]])
-        self.assertTrue(fig.dtpm_target["clipped_by_display"])
+        self.assertTrue(fig.gpm.target["clipped_by_display"])
         fig, _ = plot(self.rows, self.config, density=False,
                       target=[[high + 1, high + 2], self.target[1]])
-        self.assertIsNone(fig.dtpm_artists["target"]["region"])
-        self.assertEqual(fig.dtpm_target["n_matches"], 0)
+        self.assertIsNone(fig.gpm.artists["target"]["region"])
+        self.assertEqual(fig.gpm.target["n_matches"], 0)
         with self.assertRaisesRegex(ValueError, "ordered closed intervals"):
             plot(self.rows, self.config, density=False, target=[[2, 1], [1, 2]])
 
@@ -200,7 +200,7 @@ class MatrixColorBar(DemoCase):
                     fig, axes = plot(self.matrices, self.matrix_config, architecture="cmfm",
                                      matrix_ids=ids[:count], style=style)
                     fig.canvas.draw()
-                    bar = fig.dtpm_artists["colorbar"].ax.get_window_extent()
+                    bar = fig.gpm.artists["colorbar"].ax.get_window_extent()
                     corners = axes[-1].transData.transform(axes[-1].patches[0].get_xy()[:4])
                     self.assertGreater(bar.x0, corners[:, 0].max())
                     self.assertGreater(bar.y1, corners[:, 1].min())

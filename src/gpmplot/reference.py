@@ -14,10 +14,10 @@ from .style import resolve_style
 
 def add_reference_points(fig, axes, config, points, *, style=None):
     """Draw supplied original-unit inputs and supplied responses; never predict either."""
-    architecture = getattr(fig, "dtpm_architecture", "dtpm")
+    architecture = fig.gpm.architecture
     if architecture == "cmfm":
         raise ValueError("CMFM has no six-input panels for reference points")
-    resolved = resolve_style(style if style is not None else fig.dtpm_style)
+    resolved = resolve_style(style if style is not None else fig.gpm.style)
     defaults = resolved["reference_marker"]
     if not isinstance(points, (list, tuple)):
         raise ValueError("reference_points must be a list")
@@ -25,7 +25,7 @@ def add_reference_points(fig, axes, config, points, *, style=None):
     records = []
     input_names = [spec.name for spec in config.input_specs]
     response_names = [spec.column for spec in config.responses]
-    bounds = np.asarray(fig.dtpm_axis_scale["R"]["bounds"], dtype=float)
+    bounds = np.asarray(fig.gpm.axis_scale["R"]["bounds"], dtype=float)
     for entry in points:
         if not isinstance(entry, Mapping) or not {"id", "inputs", "responses", "label", "status"} <= set(entry):
             raise ValueError("Each reference requires id, inputs, responses, label and status")
@@ -64,7 +64,7 @@ def add_reference_points(fig, axes, config, points, *, style=None):
             raise ValueError("Duplicate reference id")
         point_artists = []
         for panel, ax in enumerate(axes[:2]):
-            focus = fig.dtpm_axis_scale[("A", "B")[panel]]
+            focus = fig.gpm.axis_scale[("A", "B")[panel]]
             if architecture == "trpm":
                 ratios, undefined = trpm_ratios(encoded)
                 limits = np.asarray(focus["bounds"])
@@ -94,6 +94,6 @@ def add_reference_points(fig, axes, config, points, *, style=None):
                         "responses": {spec.column: {"value": float(entry["responses"][spec.column]),
                                                     "unit": spec.unit} for spec in config.responses},
                         "marker": marker})
-    fig.dtpm_reference_points = records
-    fig.dtpm_artists["reference_points"] = artists
+    fig.gpm.reference_points = records
+    fig.gpm.artists["reference_points"] = artists
     return artists

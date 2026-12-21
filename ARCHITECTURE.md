@@ -17,12 +17,13 @@ This document describes the implementation. The input panels (triangles in DTPM,
 | `points.py` | Draw the records of a panel one by one or as a batch, keeping order, area, color and ID. | Display rows and marker settings to artists and `PointBatch` objects. |
 | `interaction.py` | Mark a clicked record in all panels and show its values. | A figure and its records to an mplcursors cursor. |
 | `facies.py` | Classify supplied responses and draw facies regions, boundaries and legend. | Rows and rules to classes by ID and artists. |
-| `target_view.py` | Draw a response target and outline its records. | Two intervals to artists and `fig.dtpm_target`. |
+| `target_view.py` | Draw a response target and outline its records. | Two intervals to artists and `fig.gpm.target`. |
 | `plotting.py` | Join validation, display coordinates, drawing, facies, density, and record-ID linkage. | Data/configuration/style to `(fig, axes)`. |
 | `architectures.py` | Encode/decode TRPM ratios, validate and build joint matrices, derive EO six-class summaries, find hidden pairs. No drawing. | Records to arrays and dictionaries by ID. |
 | `crossing.py` | Compute what the totals of a joint matrix hide: crossing index, expected cells, possible ranges, grouped matrices and their six totals. No drawing. | Matrices to arrays, records and configurations. |
-| `layers.py` | Check and draw the optional crossing, third-ratio, outcome and path layers over a finished figure. | Layer requests to artists and `fig.dtpm_layers`. |
+| `layers.py` | Check and draw the optional crossing, third-ratio, outcome and path layers over a finished figure. | Layer requests to artists and `fig.gpm.layers`. |
 | `ratio_view.py` | TRPM positions, linear focus and rhombus frame, used by the DTPM drawing path in `plotting.py`. | Validated rows to display rows and frames. |
+| `state.py` | Define `FigureState`, the record of a drawn figure stored as `fig.gpm`. | Style, artists, coordinates and layers to one typed object. |
 | `legends.py` | Draw the borders of the legend boxes and stack the color bars below them. | A finished figure and its style to adjusted artists. |
 | `companions.py` | Write the coordinate, facies, target, density, matrix and probability files of a figure. | A figure and its records to CSV and JSON. |
 | `export.py` | Write repeatable PNG, SVG and PDF files; close figures after an error. | Figure and path to file. |

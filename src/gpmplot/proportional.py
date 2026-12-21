@@ -41,9 +41,9 @@ def stretch_rhombus(ax, stretch, ylim):
 
 def _stretch_legend(fig, ax, panel, stretch):
     """Keep the group-sum legend beside a rhombus after its vertical stretch."""
-    legend = fig.dtpm_artists["magnitude_legends"].get(panel)
+    legend = fig.gpm.artists["magnitude_legends"].get(panel)
     if legend is not None:
-        x, y = fig.dtpm_style["magnitude"]["ratio_legend_positions"][panel]
+        x, y = fig.gpm.style["magnitude"]["ratio_legend_positions"][panel]
         legend.set_bbox_to_anchor((x, y * stretch), transform=ax.transData)
 
 
@@ -51,16 +51,16 @@ def place_response(diamond, presentation):
     """Stretch the response diamond and move it to its position."""
     stretch = presentation["diamond_stretch"]
     stretch_rhombus(diamond, stretch, presentation["diamond_ylim"])
-    target = diamond.figure.dtpm_artists.get("target")
+    target = diamond.figure.gpm.artists.get("target")
     if target is not None and target["legend"] is not None:
-        x, y = diamond.figure.dtpm_style["target"]["legend_position"]
+        x, y = diamond.figure.gpm.style["target"]["legend_position"]
         target["legend"].set_bbox_to_anchor((x, y * stretch), transform=diamond.transData)
     diamond.set_position(presentation["diamond_position"])
 
 
 def place_panels(fig, axes, presentation):
     """Arrange the two lower DTPM or TRPM panels and remove their inner labels."""
-    if fig.dtpm_architecture == "trpm":
+    if fig.gpm.architecture == "trpm":
         for panel, ax in zip("AB", axes[:2]):
             stretch_rhombus(ax, presentation["diamond_stretch"], presentation["diamond_ylim"])
             _stretch_legend(fig, ax, panel, presentation["diamond_stretch"])
@@ -75,8 +75,8 @@ def place_panels(fig, axes, presentation):
 
 def show_selected_ids(fig, axes, stretch):
     """Show the IDs of highlighted records at their positions after the stretch."""
-    rhombi = axes if fig.dtpm_architecture == "trpm" else axes[2:]
-    for label in fig.dtpm_artists["id_labels"]:
+    rhombi = axes if fig.gpm.architecture == "trpm" else axes[2:]
+    for label in fig.gpm.artists["id_labels"]:
         if label.axes in rhombi:
             label.xy = (label.xy[0], label.xy[1] * stretch)
         label.set_visible(True)
@@ -101,7 +101,7 @@ def label_triangles(fig, axes, config, style, *, names=None):
     """
     bottom_titles = []
     for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
-        fitted = fig.dtpm_axis_scale["AB"[panel]]
+        fitted = fig.gpm.axis_scale["AB"[panel]]
         titles = axis_titles(style, "AB"[panel], [
             ternary_axis_title(spec, specs, style, fitted=fitted,
                                name=names[panel][edge] if names else None)
@@ -127,7 +127,7 @@ def label_ratios(fig, axes, config, style):
     titles_made = []
     for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
         corners = np.asarray(ax.patches[0].get_xy())[:4]
-        limits = fig.dtpm_axis_scale["AB"[panel]]["bounds"]
+        limits = fig.gpm.axis_scale["AB"[panel]]["bounds"]
         titles = ratio_label_text(specs, style, "AB"[panel])
         for axis, corner in ((0, 1), (1, 3)):
             low, high = limits[axis]
@@ -146,7 +146,7 @@ def label_responses(fig, diamond, config, style, *, titles=None):
     ``titles`` replaces the default names, in response order.
     """
     corners = np.asarray(diamond.patches[0].get_xy())[:4]
-    bounds = np.asarray(fig.dtpm_axis_scale["R"]["bounds"])
+    bounds = np.asarray(fig.gpm.axis_scale["R"]["bounds"])
     titles = axis_titles(style, "R", titles or [f"{spec.display_name} ({spec.unit})"
                                                 for spec in config.responses])
     for start, end, index, ascending in ((1, 2, 1, True), (2, 3, 0, False)):

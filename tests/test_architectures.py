@@ -1,7 +1,6 @@
 """Mathematical and cross-architecture regression checks for DTPM, TRPM and CMFM."""
 
 import unittest
-import sys
 import tempfile
 import json
 from pathlib import Path
@@ -12,7 +11,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gpmplot.architectures import (MatrixConfig, aggregate_eo_matrix,
                                    trpm_ratios, trpm_to_shares, validate_matrix)
@@ -60,17 +58,17 @@ class ArchitectureTests(unittest.TestCase):
                             "thresholds": [4], "labels": ["low", "high"]}]}
         dtpm, _ = plot(self.rows, self.config, density=False, response_facies=rules)
         trpm, _ = plot(self.rows, self.config, architecture="trpm", response_facies=rules)
-        self.assertEqual(dtpm.dtpm_facies["by_id"], trpm.dtpm_facies["by_id"])
+        self.assertEqual(dtpm.gpm.facies["by_id"], trpm.gpm.facies["by_id"])
         for row in validate(self.rows, self.config)["rows"]:
             np.testing.assert_allclose([row["D_x"], row["D_y"]],
-                                       trpm.dtpm_coordinates[row["record_id"]]["R_xy"])
-        self.assertEqual(trpm.dtpm_set_facies("low")["ids"], ["one"])
+                                       trpm.gpm.coordinates[row["record_id"]]["R_xy"])
+        self.assertEqual(trpm.gpm.set_facies("low")["ids"], ["one"])
         custom, _ = plot(self.rows, self.config, architecture="trpm",
                          style={"architectures": {"trpm_title": "CUSTOM TRPM"}})
         self.assertEqual(custom._suptitle.get_text(), "CUSTOM TRPM")
-        for rid in trpm.dtpm_coordinates:
-            np.testing.assert_allclose(custom.dtpm_coordinates[rid]["R_xy"],
-                                       trpm.dtpm_coordinates[rid]["R_xy"])
+        for rid in trpm.gpm.coordinates:
+            np.testing.assert_allclose(custom.gpm.coordinates[rid]["R_xy"],
+                                       trpm.gpm.coordinates[rid]["R_xy"])
 
     def test_joint_collisions_survive_matrix_renderer(self):
         a = np.zeros((3, 4))
@@ -88,8 +86,8 @@ class ArchitectureTests(unittest.TestCase):
         self.assertEqual(report["matrices"].shape, (2, 3, 4))
         fig, _ = plot(data, cfg, architecture="cmfm",
                       style={"architectures": {"matrix_cmap": "plasma"}})
-        self.assertEqual(fig.dtpm_artists["matrix"].get_cmap().name, "plasma")
-        np.testing.assert_allclose(fig.dtpm_select_record("b"), b)
+        self.assertEqual(fig.gpm.artists["matrix"].get_cmap().name, "plasma")
+        np.testing.assert_allclose(fig.gpm.select_record("b"), b)
         np.testing.assert_allclose(aggregate_eo_matrix(a).sum(), a.sum())
         with self.assertRaises(ValueError):
             validate_matrix([dict(id="a", matrix=[[1, 2]], r1=3, r2=7)], cfg)
@@ -110,10 +108,10 @@ class ArchitectureTests(unittest.TestCase):
         fig, _ = plot(data, cfg, architecture="cmfm", response_facies=rules,
                       style={"facies_view": {"export_formats": ["png"],
                                              "contact_sheet": False}})
-        self.assertEqual(fig.dtpm_set_facies("low")["ids"], ["a"])
-        np.testing.assert_allclose(fig.dtpm_select_record("b"), b)
-        self.assertEqual(fig.dtpm_selected_record, "b")
-        self.assertEqual(fig.dtpm_axis_scale["response_units"], ["unit", "unit"])
+        self.assertEqual(fig.gpm.set_facies("low")["ids"], ["a"])
+        np.testing.assert_allclose(fig.gpm.select_record("b"), b)
+        self.assertEqual(fig.gpm.selected_record, "b")
+        self.assertEqual(fig.gpm.axis_scale["response_units"], ["unit", "unit"])
         with tempfile.TemporaryDirectory() as directory:
             summary = export_facies_views(fig, directory)
             self.assertEqual(len(summary["facies"]), 2)
@@ -128,14 +126,14 @@ class ArchitectureTests(unittest.TestCase):
         data = [dict(row, probability=p, supported=s)
                 for row, p, s in zip(self.rows, (.2, .8), (True, False))]
         g, _ = plot(data, descriptors, architecture="trpm", mode="G")
-        self.assertEqual(g.dtpm_mode, "G")
+        self.assertEqual(g.gpm.mode, "G")
         h, _ = plot(data, descriptors, architecture="trpm", mode="H",
                     hybrid={"probability_column": "probability",
                             "support_column": "supported",
                             "calibration_source": "training-fold calibration fixture"})
-        self.assertEqual(h.dtpm_mode, "H")
-        self.assertFalse(h.dtpm_hybrid_by_id["two"]["supported"])
-        self.assertIn("hybrid_colorbar", h.dtpm_artists)
+        self.assertEqual(h.gpm.mode, "H")
+        self.assertFalse(h.gpm.hybrid_by_id["two"]["supported"])
+        self.assertIn("hybrid_colorbar", h.gpm.artists)
         with self.assertRaises(ValueError):
             plot(data, self.config, architecture="trpm", mode="H",
                  hybrid={"probability_column": "probability",

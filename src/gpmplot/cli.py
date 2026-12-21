@@ -147,8 +147,8 @@ def _plot_command(args, data, cfg, out):
     fig, _ = plot(data, cfg, density=density, panel_gap=args.panel_gap,
                   style=style, **layers)
     if args.facies_focus:
-        fig.dtpm_set_facies(args.facies_focus)
-    export = fig.dtpm_style["export"]
+        fig.gpm.set_facies(args.facies_focus)
+    export = fig.gpm.style["export"]
     box = content_box(fig) if export["crop_to_content"] else export["bbox_inches"]
     for fmt in export["formats"]:
         save_figure(fig, out / f"{arch.upper()}.{fmt}", dpi=export["dpi"],

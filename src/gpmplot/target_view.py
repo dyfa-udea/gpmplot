@@ -31,13 +31,13 @@ def draw_target(fig, axes, rows, config, target, style):
     """Add the target rectangle, its member rings and its count.
 
     Membership is the exact result of ``query_target``. The rectangle is cut at
-    the displayed response range; ``fig.dtpm_target`` says whether that happened.
+    the displayed response range; ``fig.gpm.target`` says whether that happened.
     """
     settings, frame = style["target"], style["frame"]
     matched = query_target(rows, config, target)
     ids = [row["record_id"] for row in matched["rows"]]
     intervals = np.asarray(target, dtype=float)
-    bounds = np.asarray(fig.dtpm_axis_scale["R"]["bounds"], dtype=float)
+    bounds = np.asarray(fig.gpm.axis_scale["R"]["bounds"], dtype=float)
     low = np.maximum(intervals[:, 0], bounds[:, 0])
     high = np.minimum(intervals[:, 1], bounds[:, 1])
     inside = bool(np.all(high >= low))
@@ -53,7 +53,7 @@ def draw_target(fig, axes, rows, config, target, style):
                                       zorder=settings["zorder"], **look))
     shown = {}
     for name, panel in zip(("A", "B", "R"), axes) if len(axes) == 3 and \
-            fig.dtpm_architecture != "cmfm" else (("R", ax),):
+            fig.gpm.architecture != "cmfm" else (("R", ax),):
         positions = record_positions(fig, panel)
         members = [record_id for record_id in ids if record_id in positions]
         shown[name] = len(members)
@@ -80,10 +80,10 @@ def draw_target(fig, axes, rows, config, target, style):
                            bbox_to_anchor=tuple(settings["legend_position"]),
                            bbox_transform=ax.transData, fontsize=settings["legend_size"],
                            labelcolor=frame["ink"])
-    fig.dtpm_artists["target"] = {"region": region, "members": rings, "legend": legend}
-    fig.dtpm_target = {
+    fig.gpm.artists["target"] = {"region": region, "members": rings, "legend": legend}
+    fig.gpm.target = {
         "intervals": intervals.tolist(), "units": [spec.unit for spec in config.responses],
         "n_matches": len(ids), "ids": ids, "members_drawn_by_panel": shown,
         "n_above_upper_excluded": matched["n_above_upper_excluded"],
         "clipped_by_display": bool(np.any(low > intervals[:, 0]) or np.any(high < intervals[:, 1]))}
-    return fig.dtpm_target
+    return fig.gpm.target

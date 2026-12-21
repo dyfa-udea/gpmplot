@@ -4,7 +4,6 @@ from contextlib import redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
@@ -14,14 +13,14 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import to_hex
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gpmplot import (PROFILE_NAMES, add_reference_points, find_hidden_pairs, load_config,
-                     load_matrix_config, matrix_records, plot, read_csv, render_profile,
+from gpmplot import (PROFILE_NAMES, FigureState, add_reference_points, find_hidden_pairs,
+                     load_config, load_matrix_config, matrix_records, plot, read_csv, render_profile,
                      resolve_profile, resolve_style)
 from gpmplot.cli import main as cli_main
 from gpmplot.demo.generate import generate_matrices
+from demo_cases import DEMO
 
-CASE = Path(__file__).resolve().parents[1] / "src" / "gpmplot" / "demo"
+CASE = DEMO
 
 
 class Views(unittest.TestCase):
@@ -35,11 +34,22 @@ class Views(unittest.TestCase):
     def tearDown(self):
         plt.close("all")
 
+    def test_every_architecture_records_its_state_in_fig_gpm(self):
+        for architecture, rows, config in (("dtpm", self.rows, self.config),
+                                           ("trpm", self.rows, self.config),
+                                           ("cmfm", self.matrices, self.matrix_config)):
+            with self.subTest(architecture=architecture):
+                fig, axes = plot(rows, config, architecture=architecture, density=False)
+                self.assertIsInstance(fig.gpm, FigureState)
+                self.assertEqual(fig.gpm.architecture, architecture)
+                self.assertTrue(fig.gpm.artists["points"])
+                self.assertFalse([name for name in vars(fig) if name.startswith("dtpm_")])
+
     @staticmethod
     def offsets(fig, ax):
         """Map record IDs to drawn positions in one panel."""
         return {rid: np.asarray(artist.get_offsets()[0])
-                for artist, rid in fig.dtpm_artists["points"].items() if artist.axes is ax}
+                for artist, rid in fig.gpm.artists["points"].items() if artist.axes is ax}
 
     def test_trpm_positions_match_ratios_computed_by_hand(self):
         fig, axes = plot(self.rows, self.config, architecture="trpm", density=False)
@@ -54,13 +64,13 @@ class Views(unittest.TestCase):
         style = {"axis_autoscale": {name: {"enabled": True} for name in ("AU", "AV")}}
         plain, _ = plot(self.rows, self.config, architecture="trpm", density=False)
         fig, axes = plot(self.rows, self.config, architecture="trpm", density=False, style=style)
-        (u0, u1), (v0, v1) = fig.dtpm_axis_scale["A"]["bounds"]
+        (u0, u1), (v0, v1) = fig.gpm.axis_scale["A"]["bounds"]
         for rid, xy in self.offsets(fig, axes[0]).items():
             s, d = xy[1] * 2**.5 + 1, xy[0] * 2**.5
             recovered = [u0 + (s + d) / 2 * (u1 - u0), v0 + (s - d) / 2 * (v1 - v0)]
-            np.testing.assert_allclose(recovered, fig.dtpm_coordinates[rid]["A_uv"], atol=1e-12)
-            self.assertEqual(fig.dtpm_coordinates[rid]["A_uv"], plain.dtpm_coordinates[rid]["A_uv"])
-        self.assertEqual(fig.dtpm_axis_scale["B"]["bounds"], [[0, 1], [0, 1]])
+            np.testing.assert_allclose(recovered, fig.gpm.coordinates[rid]["A_uv"], atol=1e-12)
+            self.assertEqual(fig.gpm.coordinates[rid]["A_uv"], plain.gpm.coordinates[rid]["A_uv"])
+        self.assertEqual(fig.gpm.axis_scale["B"]["bounds"], [[0, 1], [0, 1]])
 
     def test_trpm_undefined_ratio_is_open_and_exclusions_match_dtpm(self):
         rows = self.rows[:4] + [
@@ -72,21 +82,21 @@ class Views(unittest.TestCase):
         dtpm, reference = plot(rows, self.config, density=False)
         for ours, theirs in zip(axes, reference):
             self.assertEqual(set(self.offsets(trpm, ours)), set(self.offsets(dtpm, theirs)))
-        marker = next(a for a, rid in trpm.dtpm_artists["points"].items()
+        marker = next(a for a, rid in trpm.gpm.artists["points"].items()
                       if rid == "U" and a.axes is axes[0])
         self.assertEqual(len(marker.get_facecolor()), 0)
-        self.assertTrue(trpm.dtpm_coordinates["U"]["A_v_undefined"])
+        self.assertTrue(trpm.gpm.coordinates["U"]["A_v_undefined"])
 
     def test_trpm_supports_dtpm_layers(self):
         density, _ = plot(self.rows, self.config, architecture="trpm", density=True)
-        self.assertEqual(density.dtpm_density_scale.observations, 180)
+        self.assertEqual(density.gpm.density_scale.observations, 180)
         affine, _ = plot(self.rows, self.config, architecture="trpm", density=True,
                          density_geometry="affine")
-        self.assertEqual(affine.dtpm_density_scale.observations, 180)
+        self.assertEqual(affine.gpm.density_scale.observations, 180)
         grouped, _ = plot(self.rows, self.config, architecture="trpm", density=False,
                           group_by="scenario", figsize=(9, 9), panel_gap=.4)
         self.assertEqual(len(grouped.legends), 1)
-        self.assertAlmostEqual(grouped.dtpm_panel_gap, .4, places=6)
+        self.assertAlmostEqual(grouped.gpm.panel_gap, .4, places=6)
 
     def test_reference_point_uses_ratio_position(self):
         fig, axes = plot(self.rows, self.config, architecture="trpm", density=False)
@@ -126,15 +136,15 @@ class Views(unittest.TestCase):
         ids = ["MATRIX-02", "MATRIX-05", "MATRIX-07"]
         fig, axes = plot(self.matrices, self.matrix_config, architecture="cmfm", matrix_ids=ids)
         self.assertEqual(len(axes), 4)
-        for ax, image, rid in zip(axes, fig.dtpm_artists["matrices"], ids):
+        for ax, image, rid in zip(axes, fig.gpm.artists["matrices"], ids):
             self.assertEqual(ax.get_title(), rid)
-            np.testing.assert_allclose(image.get_array(), fig.dtpm_matrices[rid])
-        colors = fig.dtpm_style["architectures"]["matrix_link_colors"]
-        face = {rid: to_hex(a.get_facecolor()[0]) for a, rid in fig.dtpm_artists["points"].items()}
+            np.testing.assert_allclose(image.get_array(), fig.gpm.matrices[rid])
+        colors = fig.gpm.style["architectures"]["matrix_link_colors"]
+        face = {rid: to_hex(a.get_facecolor()[0]) for a, rid in fig.gpm.artists["points"].items()}
         self.assertEqual([face[rid] for rid in ids], colors[:3])
-        fig.dtpm_select_record("MATRIX-09", panel=1)
+        fig.gpm.select_record("MATRIX-09", panel=1)
         self.assertEqual(axes[1].get_title(), "MATRIX-09")
-        self.assertEqual({t.get_text() for t in fig.dtpm_artists["id_labels"]},
+        self.assertEqual({t.get_text() for t in fig.gpm.artists["id_labels"]},
                          {"MATRIX-02", "MATRIX-09", "MATRIX-07"})
         for bad in (["NOPE"], ["MATRIX-01", "MATRIX-01"]):
             with self.assertRaises(ValueError):
@@ -149,19 +159,19 @@ class Views(unittest.TestCase):
         from dataclasses import replace
         fig, _ = plot(percent, replace(self.matrix_config, basis="%"), architecture="cmfm")
         largest = max(np.max(row["matrix"]) for row in percent)
-        self.assertAlmostEqual(fig.dtpm_artists["matrix"].norm.vmax, largest)
+        self.assertAlmostEqual(fig.gpm.artists["matrix"].norm.vmax, largest)
 
     def test_cmfm_click_replaces_matrix(self):
         fig, axes = plot(self.matrices, self.matrix_config, architecture="cmfm", interactive=True)
-        artist = next(a for a, rid in fig.dtpm_artists["points"].items() if rid == "MATRIX-03")
+        artist = next(a for a, rid in fig.gpm.artists["points"].items() if rid == "MATRIX-03")
         fig.canvas.callbacks.process("pick_event", type("Event", (), {"artist": artist})())
         self.assertEqual(axes[0].get_title(), "MATRIX-03")
 
     def test_cmfm_omits_points_outside_response_range(self):
         rows = [dict(self.matrices[0]), dict(self.matrices[1], hardness_supplied=99)]
         fig, _ = plot(rows, self.matrix_config, architecture="cmfm")
-        self.assertEqual(set(fig.dtpm_artists["points"].values()), {"MATRIX-01"})
-        self.assertTrue(fig.dtpm_coordinates["MATRIX-02"]["response_outside_display"])
+        self.assertEqual(set(fig.gpm.artists["points"].values()), {"MATRIX-01"})
+        self.assertTrue(fig.gpm.coordinates["MATRIX-02"]["response_outside_display"])
 
     def test_hidden_pairs_find_the_constructed_case_only(self):
         pairs = find_hidden_pairs(self.matrices, self.matrix_config, summary_tolerance=1e-9,

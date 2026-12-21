@@ -6,6 +6,7 @@ from matplotlib.patches import Polygon
 
 from .geometry import response_to_diamond, ternary_to_xy
 from .axis_scale import linear_grid_levels, ternary_grid_levels, ternary_tick_values
+from .state import FigureState
 from .style import axis_titles, resolve_style
 
 
@@ -26,7 +27,7 @@ def create_layout(figsize=None, style=None):
     ax_d = fig.add_axes(positions[2])
     ax_a = fig.add_axes(positions[0])
     ax_b = fig.add_axes(positions[1])
-    fig.dtpm_style = s
+    fig.gpm = FigureState(style=s)
     return fig, (ax_a, ax_b, ax_d)
 
 
@@ -34,7 +35,7 @@ def set_panel_gap(fig, axes, panel_gap: float):
     """Arrange equal-sided panels using a dimensionless inner-base gap."""
     if not np.isfinite(panel_gap) or not 0 <= panel_gap <= 1:
         raise ValueError("panel_gap must be a finite side-length fraction between 0 and 1")
-    if getattr(fig, "dtpm_architecture", "dtpm") == "trpm":
+    if fig.gpm.architecture == "trpm":
         return _set_rhombus_gap(fig, axes, panel_gap)
     fig.canvas.draw()
     diamond_vertices = axes[2].patches[0].get_xy()
@@ -66,9 +67,9 @@ def set_panel_gap(fig, axes, panel_gap: float):
     fig.canvas.draw()
     left_inner = fxy(axes[0], TRI[1])[0]
     right_inner = fxy(axes[1], TRI[0])[0]
-    fig.dtpm_panel_gap = (right_inner - left_inner) / side_x
-    fig.dtpm_horizontal_gap = fig.dtpm_panel_gap
-    return fig.dtpm_panel_gap
+    fig.gpm.panel_gap = (right_inner - left_inner) / side_x
+    fig.gpm.horizontal_gap = fig.gpm.panel_gap
+    return fig.gpm.panel_gap
 
 
 def _set_rhombus_gap(fig, axes, panel_gap):
@@ -105,9 +106,9 @@ def _set_rhombus_gap(fig, axes, panel_gap):
         axes[panel].set_position([box.x0 + goal[0] - current[0], box.y0 + goal[1] - current[1],
                                   box.width, box.height])
     fig.canvas.draw()
-    fig.dtpm_panel_gap = (at(1, 3)[0] - at(0, 1)[0]) / side_x
-    fig.dtpm_horizontal_gap = fig.dtpm_panel_gap
-    return fig.dtpm_panel_gap
+    fig.gpm.panel_gap = (at(1, 3)[0] - at(0, 1)[0]) / side_x
+    fig.gpm.horizontal_gap = fig.gpm.panel_gap
+    return fig.gpm.panel_gap
 
 
 def _apply_fill(patch, fill, frame, index):

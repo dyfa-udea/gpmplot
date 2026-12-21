@@ -1,18 +1,13 @@
 """Autoscale must spread visible points and retain recoverable source values."""
 
-import sys
 import unittest
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gpmplot import (AXIS_NAMES, inverse_ternary_focus, plot,  # noqa: E402
                      resolve_style, validate, xy_to_ternary)
 from demo_cases import demo_config, four_records  # noqa: E402
-
-
 
 
 class AxisAutoscaleContract(unittest.TestCase):
@@ -24,7 +19,7 @@ class AxisAutoscaleContract(unittest.TestCase):
             style = {"axis_autoscale": {axis: {"enabled": True,
                                                 "padding_fraction": .12}}}
             fig, axes = plot(data, cfg, density=False, style=style)
-            meta = fig.dtpm_axis_scale
+            meta = fig.gpm.axis_scale
             active = {f"{panel}{i+1}" for panel in ("A", "B")
                       for i, enabled in enumerate(meta[panel]["enabled"]) if enabled}
             active.update(f"R{i+1}" for i, enabled in enumerate(meta["R"]["enabled"]) if enabled)
@@ -33,7 +28,7 @@ class AxisAutoscaleContract(unittest.TestCase):
                                         for row in validate(data, cfg)["rows"]})
             if axis[0] in ("A", "B"):
                 panel = axis[0]
-                points = [(artist, rid) for artist, rid in fig.dtpm_artists["points"].items()
+                points = [(artist, rid) for artist, rid in fig.gpm.artists["points"].items()
                           if artist.axes is axes[0 if panel == "A" else 1]]
                 for artist, rid in points:
                     focused = artist.get_offsets()[0]

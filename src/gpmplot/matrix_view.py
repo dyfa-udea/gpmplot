@@ -104,7 +104,7 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
 
     ``matrix_ids`` lists the records to compare. It defaults to ``selected_ids``
     and then to the first record. Returned axes are the matrices, then responses.
-    The other arguments follow ``plot``. ``fig.dtpm_select_record(id, panel)``
+    The other arguments follow ``plot``. ``fig.gpm.select_record(id, panel)``
     changes the matrix shown in one panel. ``crossing`` comes prepared by ``plot``.
     """
     from .architectures import validate_matrix
@@ -228,9 +228,9 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
             for label in id_labels:
                 label.remove()
             id_labels.clear()
-            originals = getattr(fig, "dtpm_facies_original_artists", None)
+            originals = fig.gpm.facies_original_artists
             keep_fill = (facies is not None or bool(groups) or
-                         getattr(fig, "dtpm_mode", "P") == "H")
+                         fig.gpm.mode == "H")
             for artist, rid in points.items():
                 linked = rid in shown
                 chosen = linked or rid in selected
@@ -258,8 +258,8 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
             if text["fontfamily"] is not None:
                 for label in id_labels:
                     label.set_fontfamily(text["fontfamily"])
-            if getattr(fig, "dtpm_active_facies", None) is not None:
-                fig.dtpm_set_facies(fig.dtpm_active_facies)
+            if fig.gpm.active_facies is not None:
+                fig.gpm.set_facies(fig.gpm.active_facies)
 
         def describe_cells(ax, values):
             """Mark cells away from their expected value and write their possible range."""
@@ -335,13 +335,13 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                 for item in (title, *annotations[panel]):
                     item.set_fontfamily(text["fontfamily"])
             refresh_links()
-            fig.dtpm_selected_record = rid
+            fig.gpm.selected_record = rid
             fig.canvas.draw_idle()
             return values.copy()
 
         for panel, rid in enumerate(list(shown)):
             select_record(rid, panel)
-        fig.dtpm_selected_record = shown[0]
+        fig.gpm.selected_record = shown[0]
 
         fields = {"case": "", "n_records": len(ids)}
         fig.suptitle(caption(style, "title", a["cmfm_title"], **fields),
@@ -364,23 +364,23 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
         if facies:
             facies_legend(fig, facies, mark, style)
 
-        fig.dtpm_style = style
-        fig.dtpm_architecture = "cmfm"
-        fig.dtpm_lift = lift
-        fig.dtpm_axis_scale = {"R": response_scale, "response_bounds": bounds.tolist(),
+        fig.gpm.style = style
+        fig.gpm.architecture = "cmfm"
+        fig.gpm.lift = lift
+        fig.gpm.axis_scale = {"R": response_scale, "response_bounds": bounds.tolist(),
                                "response_units": [spec.unit for spec in config.responses]}
-        fig.dtpm_facies = facies
-        fig.dtpm_artists = {"points": points, "axes": (*matrix_axes, response_ax),
+        fig.gpm.facies = facies
+        fig.gpm.artists = {"points": points, "axes": (*matrix_axes, response_ax),
                             "matrix": images[0], "matrices": images, "colorbar": colorbar,
                             "facies_boundaries": boundaries, "id_labels": id_labels,
                             "legend": fig.legends, "texts": fig.texts}
-        fig.dtpm_matrix_ids = shown
-        fig.dtpm_select_record = select_record
-        fig.dtpm_refresh_links = refresh_links
-        fig.dtpm_matrices = {rid: report["matrices"][i].copy() for i, rid in enumerate(ids)}
-        fig.dtpm_records = {rid: dict(row) for rid, row in zip(ids, source)}
-        fig.dtpm_validation = report
-        fig.dtpm_coordinates = {rid: {"R_xy": response_xy[i].tolist(),
+        fig.gpm.matrix_ids = shown
+        fig.gpm.select_record = select_record
+        fig.gpm.refresh_links = refresh_links
+        fig.gpm.matrices = {rid: report["matrices"][i].copy() for i, rid in enumerate(ids)}
+        fig.gpm.records = {rid: dict(row) for rid, row in zip(ids, source)}
+        fig.gpm.validation = report
+        fig.gpm.coordinates = {rid: {"R_xy": response_xy[i].tolist(),
                                       "matrix_total": float(report["matrices"][i].sum()),
                                       "response_outside_display": bool(outside[i])}
                                 for i, rid in enumerate(ids)}
@@ -396,6 +396,6 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
                 if rid is not None and rid not in shown:
                     select_record(rid, 0)
 
-            fig.dtpm_pick_connection = fig.canvas.mpl_connect("pick_event", on_pick)
+            fig.gpm.pick_connection = fig.canvas.mpl_connect("pick_event", on_pick)
         apply_fontfamily(fig, style)
         return fig, (*matrix_axes, response_ax)

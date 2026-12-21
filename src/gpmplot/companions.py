@@ -27,41 +27,41 @@ def _finite(value):
 def export_architecture_records(fig, rows, config, output):
     """Write TRPM ratios or CMFM matrices beside the unchanged source records."""
     output = Path(output)
-    for name, payload in (("coordinates.json", fig.dtpm_coordinates),
+    for name, payload in (("coordinates.json", fig.gpm.coordinates),
                           ("source_records.json", rows)):
         _write(output / name, _finite(payload), allow_nan=False)
-    if fig.dtpm_architecture == "cmfm":
+    if fig.gpm.architecture == "cmfm":
         _write(output / "matrices.json", {
             "basis": config.basis, "row_labels": config.row_labels,
             "column_labels": config.column_labels,
             "response_bounds": config.response_bounds.tolist(),
             "response_units": [spec.unit for spec in config.responses],
-            "values_by_id": {rid: values.tolist() for rid, values in fig.dtpm_matrices.items()}})
+            "values_by_id": {rid: values.tolist() for rid, values in fig.gpm.matrices.items()}})
 
 
 def export_companions(fig, rows, config, output, *, density_geometry="hex", density_bins=12):
     """Write the numeric files that belong to the layers present in a figure."""
     output = Path(output)
-    if fig.dtpm_architecture != "cmfm":
+    if fig.gpm.architecture != "cmfm":
         export_coordinates(validate(rows, config), output / "coordinates.csv")
-    if fig.dtpm_architecture != "dtpm":
+    if fig.gpm.architecture != "dtpm":
         export_architecture_records(fig, rows, config, output)
-    if fig.dtpm_facies is not None:
-        _write(output / "facies_by_id.json", fig.dtpm_facies)
-    if getattr(fig, "dtpm_layers", None):
-        _write(output / "layers.json", fig.dtpm_layers)
-    if fig.dtpm_architecture == "cmfm" and any(
-            fig.dtpm_style["crossing"][key] for key in ("marks_visible", "bounds_visible")):
+    if fig.gpm.facies is not None:
+        _write(output / "facies_by_id.json", fig.gpm.facies)
+    if fig.gpm.layers:
+        _write(output / "layers.json", fig.gpm.layers)
+    if fig.gpm.architecture == "cmfm" and any(
+            fig.gpm.style["crossing"][key] for key in ("marks_visible", "bounds_visible")):
         _write(output / "crossing_by_id.json", {
             rid: {key: np.asarray(value).tolist() for key, value in describe_crossing(m).items()}
-            for rid, m in fig.dtpm_matrices.items()})
-    if getattr(fig, "dtpm_target", None) is not None:
-        _write(output / "target_by_id.json", fig.dtpm_target)
-    if getattr(fig, "dtpm_mode", "P") == "H":
+            for rid, m in fig.gpm.matrices.items()})
+    if fig.gpm.target is not None:
+        _write(output / "target_by_id.json", fig.gpm.target)
+    if fig.gpm.mode == "H":
         _write(output / "hybrid_by_id.json", {
-            "calibration_source": fig.dtpm_hybrid_calibration_source,
-            "values_by_id": fig.dtpm_hybrid_by_id})
-    scale = getattr(fig, "dtpm_density_scale", None)
+            "calibration_source": fig.gpm.hybrid_calibration_source,
+            "values_by_id": fig.gpm.hybrid_by_id})
+    scale = fig.gpm.density_scale
     if scale is not None:
         _write(output / "density_summary.json", {
             "geometry": density_geometry, "bins_per_side": density_bins,

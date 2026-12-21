@@ -1,7 +1,6 @@
 """Regression tests for corrected errors, checked on Demo."""
 
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,13 +9,10 @@ from unittest import mock
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 from gpmplot import load_config, plot, read_csv, resolve_style
 from gpmplot import demo_layout
 from gpmplot.profiles import PROFILE_NAMES, resolve_profile
-
-DEMO = ROOT / "src" / "gpmplot" / "demo"
+from demo_cases import DEMO
 
 
 def demo():
@@ -45,16 +41,16 @@ class Regressions(unittest.TestCase):
         for architecture, panels in (("dtpm", [2]), ("trpm", [0, 1, 2])):
             fig = self.capture(density=True, architecture=architecture)
             plain, plain_axes = plot(rows, config, density=True, architecture=architecture,
-                                     style=fig.dtpm_style)
+                                     style=fig.gpm.style)
             for panel in panels:
-                cells = fig.dtpm_artists["axes"][panel].collections[0]
+                cells = fig.gpm.artists["axes"][panel].collections[0]
                 before = plain_axes[panel].collections[0]
                 np.testing.assert_allclose(cells.get_paths()[0].vertices,
                                            before.get_paths()[0].vertices * [1, stretch])
                 np.testing.assert_allclose(cells.get_offsets(), before.get_offsets() * [1, stretch])
                 # The clip must reach the top vertex of the stretched frame.
                 clip = cells.get_clip_path().get_fully_transformed_path().vertices
-                frame = fig.dtpm_artists["axes"][panel]
+                frame = fig.gpm.artists["axes"][panel]
                 top = frame.transData.transform(frame.patches[0].get_xy())[:, 1].max()
                 self.assertAlmostEqual(clip[:, 1].max(), top, places=6)
 
@@ -78,7 +74,7 @@ class Regressions(unittest.TestCase):
         fractions = [.1, .3, .6, .9]
         fig = self.capture(style_overrides={"side_axes": {"tick_fractions": fractions}})
         shown = [item.get_text() for item in fig.texts if item.get_visible()]
-        scale = fig.dtpm_axis_scale
+        scale = fig.gpm.axis_scale
         for j in range(2):
             low, high = scale["R"]["bounds"][j]
             for f in fractions:
@@ -101,12 +97,12 @@ class Regressions(unittest.TestCase):
         config, rows, facies = demo()
         numeric = [{**row, "record_id": i} for i, row in enumerate(rows)]
         fig, _ = plot(numeric, config, density=False, selected_ids=[3])
-        self.assertIn("3", fig.dtpm_artists["points"].values())
+        self.assertIn("3", fig.gpm.artists["points"].values())
         padded = [{**row, "record_id": f" {row['record_id']} "} for row in rows]
         for options in ({"response_facies": facies}, {"group_by": "scenario"},
                         {"architecture": "trpm", "response_facies": facies}):
             fig, _ = plot(padded, config, density=False, selected_ids=["DEMO-001 "], **options)
-            self.assertIn("DEMO-001", fig.dtpm_artists["points"].values())
+            self.assertIn("DEMO-001", fig.gpm.artists["points"].values())
         self.assertEqual(padded[0]["record_id"], " DEMO-001 ")  # input is not edited
 
     def test_impossible_style_values_are_named(self):

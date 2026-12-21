@@ -1,17 +1,12 @@
 """Checks for DTPM frequency options and linked-group display."""
 
-import sys
 import unittest
-from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gpmplot.density import METHODS, affine_cell_collection, classify_occupancy  # noqa: E402
 from gpmplot import plot, ternary_to_xy, response_to_diamond  # noqa: E402
 from demo_cases import demo_config, demo_rows, four_records  # noqa: E402
-
-
 
 
 class DensityDisplay(unittest.TestCase):
@@ -49,7 +44,7 @@ class DensityDisplay(unittest.TestCase):
         rows = demo_rows()
         fig, axes = plot(rows, cfg, density=True, density_method="quantile",
                          selected_ids=["DEMO-001"])
-        self.assertEqual(fig.dtpm_density_scale.method, "quantile")
+        self.assertEqual(fig.gpm.density_scale.method, "quantile")
         self.assertEqual(len(axes), 3)
         self.assertTrue(all(any(text.get_text() == "DEMO-001" for text in ax.texts)
                             for ax in axes))
@@ -74,7 +69,7 @@ class DensityDisplay(unittest.TestCase):
         rows = demo_rows()
         fig, axes = plot(rows, cfg, density=True, density_geometry="affine",
                          selected_ids=["DEMO-001"])
-        self.assertEqual(fig.dtpm_density_scale.observations, 180)
+        self.assertEqual(fig.gpm.density_scale.observations, 180)
         self.assertTrue(all(any(text.get_text() == "DEMO-001" for text in ax.texts)
                             for ax in axes))
         import matplotlib.pyplot as plt

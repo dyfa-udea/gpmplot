@@ -9,14 +9,10 @@ import tempfile
 import unittest
 
 
-PACKAGE_SRC = Path(__file__).resolve().parents[1] / "src"
-
-
 class EnglishOutput(unittest.TestCase):
     def test_demo_figure_and_companion_names_are_english(self):
         with tempfile.TemporaryDirectory() as directory:
-            environment = dict(os.environ, MPLBACKEND="Agg",
-                               PYTHONPATH=str(PACKAGE_SRC))
+            environment = dict(os.environ, MPLBACKEND="Agg")
             subprocess.run(
                 [sys.executable, "-m", "gpmplot.demo.figure", "--out", directory],
                 env=environment, check=True, capture_output=True, text=True)

@@ -5,16 +5,15 @@ does not contain, it starts from a copy of Demo records and edits that copy.
 """
 
 import csv
-import sys
 from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gpmplot import load_config, read_csv  # noqa: E402
+import gpmplot
+from gpmplot import load_config, read_csv
 
 
-DEMO = Path(__file__).resolve().parents[1] / "src" / "gpmplot" / "demo"
+DEMO = Path(gpmplot.__file__).resolve().parent / "demo"
 COLUMNS = ("record_id", "starch", "protein", "fiber", "moisture", "temperature", "rpm",
            "hardness_supplied", "expansion_supplied")
 # Four records with round shares and responses on both sides of the test facies

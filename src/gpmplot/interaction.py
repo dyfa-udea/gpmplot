@@ -11,7 +11,7 @@ def attach_cursor(fig, axes, source_rows, config, panel_marks):
         import mplcursors
     except ImportError as exc:
         raise ValueError("interactive=True requires mplcursors; install gpmplot[interactive]") from exc
-    points, batches = fig.dtpm_artists["points"], fig.dtpm_artists["batches"]
+    points, batches = fig.gpm.artists["points"], fig.gpm.artists["batches"]
     by_id = {str(row[config.id]): row for row in source_rows}
     by_artist = {}
     for artist, record_id in points.items():
@@ -61,5 +61,5 @@ def attach_cursor(fig, axes, source_rows, config, panel_marks):
         fig.canvas.draw_idle()
 
     cursor.connect("add", on_select)
-    fig.dtpm_cursor = cursor
-    fig.dtpm_select_record = on_select
+    fig.gpm.cursor = cursor
+    fig.gpm.select_record = on_select

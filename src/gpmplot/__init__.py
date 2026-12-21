@@ -27,6 +27,7 @@ from .architectures import (MatrixConfig, aggregate_eo_matrix,
 from .crossing import (crossing_index, describe_crossing, expected_matrix, group_matrix,
                        margin_records, marginal_bounds)
 from .layers import wilson_interval
+from .state import FigureState
 
 __all__ = [
     "VariableSpec",
@@ -52,5 +53,5 @@ __all__ = [
     "aggregate_eo_matrix", "trpm_ratios", "trpm_to_shares",
     "trpm_coordinates", "matrix_records", "find_hidden_pairs",
     "crossing_index", "expected_matrix", "marginal_bounds", "describe_crossing",
-    "group_matrix", "margin_records", "wilson_interval",
+    "group_matrix", "margin_records", "wilson_interval", "FigureState",
 ]

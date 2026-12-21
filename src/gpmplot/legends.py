@@ -26,8 +26,8 @@ def bar_axes(fig, style, position, parent=None):
 
 def _main_legend(fig):
     """Return the legend that heads the stack: facies or groups, then target, then layers."""
-    target = fig.dtpm_artists.get("target") or {}
-    for legend in (*fig.legends, target.get("legend"), fig.dtpm_artists.get("layer_legend")):
+    target = fig.gpm.artists.get("target") or {}
+    for legend in (*fig.legends, target.get("legend"), fig.gpm.artists.get("layer_legend")):
         if legend is not None and legend.get_visible():
             return legend
     return None
@@ -52,7 +52,7 @@ def finish_legends(fig, style):
             if look["border_square"]:
                 frame.set_boxstyle("square", pad=0)
     settings = style["colorbar"]
-    bars = [fig.dtpm_artists[name] for name in BARS if fig.dtpm_artists.get(name) is not None]
+    bars = [fig.gpm.artists[name] for name in BARS if fig.gpm.artists.get(name) is not None]
     if settings["placement"] != "legend" or not bars:
         return
     legend = _main_legend(fig)

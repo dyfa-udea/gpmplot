@@ -1,12 +1,9 @@
 """Independent numeric expectations for encoding, triangle and response-rhombus coordinates."""
 
-import sys
 import unittest
-from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gpmplot import (  # noqa: E402
     VariableSpec, decode_inputs, diamond_to_response, encode_inputs,

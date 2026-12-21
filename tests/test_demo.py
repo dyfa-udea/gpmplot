@@ -1,6 +1,5 @@
 """Demo is the canonical, reproducible synthetic software fixture."""
 
-import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -8,14 +7,14 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gpmplot import load_config, read_csv, validate
 from gpmplot.demo.generate import N_RECORDS, SEED, generate
 from gpmplot.query import load_target, query_target
 from gpmplot.cli import main
+from demo_cases import DEMO
 
 
-CASE = Path(__file__).resolve().parents[1] / "src" / "gpmplot" / "demo"
+CASE = DEMO
 
 
 class DemoContract(unittest.TestCase):

@@ -51,21 +51,21 @@ def prepare_mode(data, config, mode, hybrid):
 
 def decorate_mode(fig, mode, hybrid, by_id):
     """Color only the response panel with supplied probabilities in H mode."""
-    fig.dtpm_mode = mode
+    fig.gpm.mode = mode
     if mode != "H":
         return
-    settings = fig.dtpm_style["modes"]
+    settings = fig.gpm.style["modes"]
     cmap = mpl.colormaps.get_cmap(settings["hybrid_cmap"])
-    response_ax = fig.dtpm_artists["axes"][-1]
+    response_ax = fig.gpm.artists["axes"][-1]
     colored = 0
-    for artist, record_id in fig.dtpm_artists["points"].items():
+    for artist, record_id in fig.gpm.artists["points"].items():
         if artist.axes is not response_ax:
             continue
         info = by_id[record_id]
         artist.set_facecolor(cmap(info["probability"]) if info["supported"]
                              else settings["hybrid_unsupported_color"])
         colored += 1
-    for batch in fig.dtpm_artists.get("batches", ()):
+    for batch in fig.gpm.artists.get("batches", ()):
         if batch.axes is response_ax:
             batch.recolor({record_id: (cmap(by_id[record_id]["probability"])
                                        if by_id[record_id]["supported"]
@@ -79,8 +79,8 @@ def decorate_mode(fig, mode, hybrid, by_id):
         mappable = mpl.cm.ScalarMappable(norm=normalizer, cmap=cmap)
         colorbar = fig.colorbar(mappable,
                                 cax=fig.add_axes(settings["hybrid_colorbar_position"]),
-                                orientation=bar_orientation(fig.dtpm_style))
+                                orientation=bar_orientation(fig.gpm.style))
         colorbar.set_label(settings["hybrid_colorbar_label"])
-        fig.dtpm_artists["hybrid_colorbar"] = colorbar
-    fig.dtpm_hybrid_by_id = by_id
-    fig.dtpm_hybrid_calibration_source = hybrid["calibration_source"]
+        fig.gpm.artists["hybrid_colorbar"] = colorbar
+    fig.gpm.hybrid_by_id = by_id
+    fig.gpm.hybrid_calibration_source = hybrid["calibration_source"]

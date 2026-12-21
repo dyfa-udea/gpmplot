@@ -1,7 +1,6 @@
 """Meaningful integration checks for the portable supplied-response contract."""
 
 import importlib.util
-import sys
 import tempfile
 import unittest
 import json
@@ -11,15 +10,12 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gpmplot import (  # noqa: E402
     add_reference_points, decode, encode, export_coordinates, export_facies_views,
     load_target, plot, query_target,
     read_csv, validate
 )
 from demo_cases import DEMO, demo_config, demo_rows, four_records, write_csv  # noqa: E402
-
-
 
 
 class SuppliedResponseContract(unittest.TestCase):
@@ -38,33 +34,33 @@ class SuppliedResponseContract(unittest.TestCase):
                          response_facies=specification, style=style)
         originals = {artist: (artist.get_alpha(), artist.get_zorder(),
                               artist.get_offsets().copy())
-                     for artist in fig.dtpm_artists["points"]}
-        selected = fig.dtpm_set_facies("firm")
+                     for artist in fig.gpm.artists["points"]}
+        selected = fig.gpm.set_facies("firm")
         self.assertEqual(selected["count"], 1)
         self.assertEqual(len(selected["ids"]), 1)
-        self.assertEqual({artist.axes for artist, rid in fig.dtpm_artists["points"].items()
+        self.assertEqual({artist.axes for artist, rid in fig.gpm.artists["points"].items()
                           if rid == selected["ids"][0]}, set(axes))
-        for artist, rid in fig.dtpm_artists["points"].items():
+        for artist, rid in fig.gpm.artists["points"].items():
             before_alpha, _, before_xy = originals[artist]
             expected = before_alpha if rid in selected["ids"] else before_alpha * .12
             self.assertAlmostEqual(artist.get_alpha(), expected)
             np.testing.assert_allclose(artist.get_offsets(), before_xy)
-        self.assertEqual(fig.dtpm_facies_selector.value_selected, "firm")
-        fig.dtpm_facies_selector.set_active(1)
-        self.assertEqual(fig.dtpm_active_facies, "soft")
+        self.assertEqual(fig.gpm.facies_selector.value_selected, "firm")
+        fig.gpm.facies_selector.set_active(1)
+        self.assertEqual(fig.gpm.active_facies, "soft")
         legend_anchor_before = fig.legends[-1].get_bbox_to_anchor().bounds
         with tempfile.TemporaryDirectory() as tmp:
             result = export_facies_views(fig, tmp)
             self.assertEqual(len(result["facies"]), 2)
-            self.assertEqual(result["axis_scale"], fig.dtpm_axis_scale)
+            self.assertEqual(result["axis_scale"], fig.gpm.axis_scale)
             self.assertTrue(Path(result["contact_sheet"]).is_file())
             self.assertTrue((Path(tmp) / "facies_index.json").is_file())
-            self.assertTrue(fig.dtpm_facies_selector.ax.get_visible())
+            self.assertTrue(fig.gpm.facies_selector.ax.get_visible())
             self.assertEqual(fig.legends[-1].get_title().get_text(), "Facies")
             np.testing.assert_allclose(fig.legends[-1].get_bbox_to_anchor().bounds,
                                        legend_anchor_before)
-        self.assertEqual(fig.dtpm_active_facies, "soft")
-        fig.dtpm_set_facies(None)
+        self.assertEqual(fig.gpm.active_facies, "soft")
+        fig.gpm.set_facies(None)
         for artist, (before_alpha, before_zorder, before_xy) in originals.items():
             self.assertEqual(artist.get_alpha(), before_alpha)
             self.assertEqual(artist.get_zorder(), before_zorder)
@@ -182,10 +178,10 @@ class SuppliedResponseContract(unittest.TestCase):
                                  "visible": True, "color": "#aa3344",
                                  "linewidth": 3, "linestyle": "--",
                                  "alpha": .5, "zorder": 6, "capstyle": "round"}}}})
-        self.assertEqual(fig.dtpm_facies["counts"], {"soft": 3, "firm": 1})
-        self.assertEqual(fig.dtpm_facies["by_id"]["DEMO-001"], "soft")
+        self.assertEqual(fig.gpm.facies["counts"], {"soft": 3, "firm": 1})
+        self.assertEqual(fig.gpm.facies["by_id"]["DEMO-001"], "soft")
         for record_id, expected in (("DEMO-001", "#278568"), ("DEMO-002", "#bc6a45")):
-            artists = [artist for artist, rid in fig.dtpm_artists["points"].items()
+            artists = [artist for artist, rid in fig.gpm.artists["points"].items()
                        if rid == record_id]
             self.assertEqual(len(artists), 3)
             self.assertEqual({artist.axes for artist in artists}, set(axes))
@@ -195,7 +191,7 @@ class SuppliedResponseContract(unittest.TestCase):
         np.testing.assert_allclose(
             axes[2].collections[0].get_offsets()[0],
             [baseline[0]["D_x"], baseline[0]["D_y"]])
-        boundaries = fig.dtpm_artists["facies_boundaries"]
+        boundaries = fig.gpm.artists["facies_boundaries"]
         self.assertEqual(len(boundaries), 1)
         self.assertEqual(boundaries[0].get_color(), "#aa3344")
         self.assertEqual(boundaries[0].get_linewidth(), 3)
@@ -221,12 +217,12 @@ class SuppliedResponseContract(unittest.TestCase):
                           "R1": {"visible": True, "color": "#aa3344"},
                           "R2": {"visible": True, "color": "#3344aa",
                                  "linestyle": ":", "linewidth": 2}}}})
-        self.assertEqual(fig.dtpm_facies["by_id"]["DEMO-001"], "soft | expanded")
-        self.assertEqual(len(fig.dtpm_facies["labels"]), 4)
-        self.assertEqual([line.get_color() for line in fig.dtpm_artists["facies_boundaries"]],
+        self.assertEqual(fig.gpm.facies["by_id"]["DEMO-001"], "soft | expanded")
+        self.assertEqual(len(fig.gpm.facies["labels"]), 4)
+        self.assertEqual([line.get_color() for line in fig.gpm.artists["facies_boundaries"]],
                          ["#aa3344", "#3344aa"])
-        self.assertEqual(fig.dtpm_artists["facies_boundaries"][1].get_linestyle(), ":")
-        artists = [artist for artist, rid in fig.dtpm_artists["points"].items()
+        self.assertEqual(fig.gpm.artists["facies_boundaries"][1].get_linestyle(), ":")
+        artists = [artist for artist, rid in fig.gpm.artists["points"].items()
                    if rid == "DEMO-001"]
         self.assertEqual(len(artists), 3)
         for artist in artists[1:]:
@@ -281,14 +277,14 @@ class SuppliedResponseContract(unittest.TestCase):
         baseline = validate(self.rows, self.cfg)["rows"]
         fig, axes = plot(self.rows, self.cfg, density=False,
                          response_facies=rules, style=style)
-        self.assertEqual(fig.dtpm_facies["facies_count"], 6)
-        self.assertEqual(sum(fig.dtpm_facies["counts"].values()), 4)
-        self.assertEqual(fig.dtpm_facies["axes"][1]["class_count"], 3)
-        self.assertEqual(fig.dtpm_facies["axes"][0]["source"], "test threshold")
-        self.assertEqual(len(fig.dtpm_facies["regions"]), 6)
-        self.assertIsNone(fig.dtpm_facies["regions"][0]["intervals"]["hardness_supplied"]["lower"])
-        self.assertTrue(fig.dtpm_facies["regions"][0]["intervals"]["hardness_supplied"]["upper_inclusive"])
-        self.assertEqual(len(fig.dtpm_artists["facies_boundaries"]), 3)
+        self.assertEqual(fig.gpm.facies["facies_count"], 6)
+        self.assertEqual(sum(fig.gpm.facies["counts"].values()), 4)
+        self.assertEqual(fig.gpm.facies["axes"][1]["class_count"], 3)
+        self.assertEqual(fig.gpm.facies["axes"][0]["source"], "test threshold")
+        self.assertEqual(len(fig.gpm.facies["regions"]), 6)
+        self.assertIsNone(fig.gpm.facies["regions"][0]["intervals"]["hardness_supplied"]["lower"])
+        self.assertTrue(fig.gpm.facies["regions"][0]["intervals"]["hardness_supplied"]["upper_inclusive"])
+        self.assertEqual(len(fig.gpm.artists["facies_boundaries"]), 3)
         self.assertEqual(len(axes[2].patches) - 1, 6)
         np.testing.assert_allclose(axes[2].collections[0].get_offsets()[0],
                                    [baseline[0]["D_x"], baseline[0]["D_y"]])
@@ -315,7 +311,7 @@ class SuppliedResponseContract(unittest.TestCase):
         np.testing.assert_allclose(artists["ref1"][2].get_facecolors()[0],
                                    to_rgba("#123456"))
         np.testing.assert_allclose(axes[2].collections[0].get_offsets(), original)
-        self.assertEqual(fig.dtpm_reference_points[0]["responses"]["hardness_supplied"]["unit"], "N")
+        self.assertEqual(fig.gpm.reference_points[0]["responses"]["hardness_supplied"]["unit"], "N")
         plt.close(fig)
         fig, axes = plot(self.rows, self.cfg, density=False)
         with self.assertRaisesRegex(ValueError, "requires a source"):
@@ -325,8 +321,8 @@ class SuppliedResponseContract(unittest.TestCase):
     def test_panel_gap_controls_vertex_separation_without_moving_data(self):
         import matplotlib.pyplot as plt
         fig, axes = plot(self.rows, self.cfg, panel_gap=.25, density=False)
-        self.assertAlmostEqual(fig.dtpm_panel_gap, .25, places=5)
-        self.assertAlmostEqual(fig.dtpm_horizontal_gap, .25, places=5)
+        self.assertAlmostEqual(fig.gpm.panel_gap, .25, places=5)
+        self.assertAlmostEqual(fig.gpm.horizontal_gap, .25, places=5)
         self.assertEqual(len(axes), 3)
         from gpmplot.diagram_style import TRI
         tri_side = np.linalg.norm(axes[0].transData.transform(TRI[1]) -
@@ -349,10 +345,10 @@ class SuppliedResponseContract(unittest.TestCase):
     def test_interactive_id_contract(self):
         import matplotlib.pyplot as plt
         fig, axes = plot(self.rows, self.cfg, density=False, interactive=True)
-        self.assertIsNotNone(fig.dtpm_cursor)
+        self.assertIsNotNone(fig.gpm.cursor)
         from types import SimpleNamespace
         annotation = SimpleNamespace(text=None, set_text=lambda value: setattr(annotation, "text", value))
-        fig.dtpm_select_record(SimpleNamespace(artist=axes[0].collections[0], annotation=annotation))
+        fig.gpm.select_record(SimpleNamespace(artist=axes[0].collections[0], annotation=annotation))
         self.assertIn("DEMO-001", annotation.text)
         self.assertIn("Hardness", annotation.text)
         fig.canvas.draw()
@@ -387,7 +383,7 @@ class SuppliedResponseContract(unittest.TestCase):
                                    1, places=5)
         self.assertAlmostEqual((vertices[1][0, 0] - vertices[0][1, 0]) / side,
                                .08, places=5)
-        self.assertAlmostEqual(fig.dtpm_panel_gap, .08, places=5)
+        self.assertAlmostEqual(fig.gpm.panel_gap, .08, places=5)
         point = axes[0].collections[0]
         actual = point.get_offset_transform().transform(point.get_offsets()[0])
         row = validate(self.rows, self.cfg)["rows"][0]

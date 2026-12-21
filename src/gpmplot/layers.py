@@ -7,7 +7,7 @@ outcome      count of a recorded result inside each facies region
 paths        arrows between records in a declared order
 
 ``prepare_layers`` checks every request before anything is drawn. ``draw_layers``
-adds the artists and stores the numbers in ``fig.dtpm_layers``. Positions of
+adds the artists and stores the numbers in ``fig.gpm.layers``. Positions of
 records never change.
 """
 
@@ -208,14 +208,14 @@ def _draw_third_ratio(fig, axes, layer, style):
     cmap = mpl.colormaps.get_cmap(settings["cmap"])
     color = {record_id: settings["undefined_color"] if value is None else cmap(value)
              for record_id, value in layer["by_id"].items()}
-    flags = fig.dtpm_coordinates
-    for artist, record_id in fig.dtpm_artists["points"].items():
+    flags = fig.gpm.coordinates
+    for artist, record_id in fig.gpm.artists["points"].items():
         if artist.axes is ax:
             if flags[record_id][f"{layer['panel']}_v_undefined"]:
                 artist.set_edgecolor(color[record_id])  # Keep the open marker of TRPM.
             else:
                 artist.set_facecolor(color[record_id])
-    for batch in fig.dtpm_artists["batches"]:
+    for batch in fig.gpm.artists["batches"]:
         if batch.axes is ax:
             batch.recolor(color)
     if settings["colorbar_visible"]:
@@ -231,7 +231,7 @@ def _draw_third_ratio(fig, axes, layer, style):
         bar.ax.tick_params(labelsize=settings["tick_size"], length=settings["tick_length"],
                            labelcolor=style["frame"]["muted"])
         bar.outline.set_edgecolor(style["frame"]["ink"])
-        fig.dtpm_artists["third_ratio_colorbar"] = bar
+        fig.gpm.artists["third_ratio_colorbar"] = bar
 
 
 def _draw_color(fig, axes, layer, style):
@@ -242,13 +242,13 @@ def _draw_color(fig, axes, layer, style):
     color = {record_id: settings["undefined_color"] if value is None else cmap(norm(value))
              for record_id, value in layer["by_id"].items()}
     open_key = {axes[0]: "A_v_undefined", axes[1]: "B_v_undefined"}
-    flags = fig.dtpm_coordinates if fig.dtpm_architecture == "trpm" else {}
-    for artist, record_id in fig.dtpm_artists["points"].items():
+    flags = fig.gpm.coordinates if fig.gpm.architecture == "trpm" else {}
+    for artist, record_id in fig.gpm.artists["points"].items():
         if flags and artist.axes in open_key and flags[record_id][open_key[artist.axes]]:
             artist.set_edgecolor(color[record_id])  # Keep the open marker of TRPM.
         else:
             artist.set_facecolor(color[record_id])
-    for batch in fig.dtpm_artists["batches"]:
+    for batch in fig.gpm.artists["batches"]:
         batch.recolor(color)
     if settings["colorbar_visible"]:
         bar = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap),
@@ -258,19 +258,19 @@ def _draw_color(fig, axes, layer, style):
         bar.ax.tick_params(labelsize=settings["tick_size"], length=settings["tick_length"],
                            labelcolor=style["frame"]["muted"])
         bar.outline.set_edgecolor(style["frame"]["ink"])
-        fig.dtpm_artists["color_value_colorbar"] = bar
+        fig.gpm.artists["color_value_colorbar"] = bar
 
 
 def _draw_outcome(fig, ax, layer, config, style):
     """Write positive / reported inside each facies region; gray when there are few."""
     settings = style["outcome"]
-    bounds = np.asarray(fig.dtpm_axis_scale["R"]["bounds"], dtype=float)
+    bounds = np.asarray(fig.gpm.axis_scale["R"]["bounds"], dtype=float)
     notes, table = [], []
-    unknown = set(settings["positions"]) - set(fig.dtpm_facies["labels"])
+    unknown = set(settings["positions"]) - set(fig.gpm.facies["labels"])
     if unknown:
         raise ValueError(f"outcome.positions names unknown facies: {sorted(unknown)}")
-    for region in fig.dtpm_facies["regions"]:
-        members = [record_id for record_id, label in fig.dtpm_facies["by_id"].items()
+    for region in fig.gpm.facies["regions"]:
+        members = [record_id for record_id, label in fig.gpm.facies["by_id"].items()
                    if label == region["label"] and layer["by_id"][record_id] is not None]
         positive = sum(layer["by_id"][record_id] for record_id in members)
         n = len(members)
@@ -308,7 +308,7 @@ def _draw_outcome(fig, ax, layer, config, style):
 def _draw_paths(fig, axes, layer, style):
     """Draw one arrow per step in every panel where both records have a position."""
     settings = style["paths"]
-    names = ("R",) if fig.dtpm_architecture == "cmfm" else ("A", "B", "R")
+    names = ("R",) if fig.gpm.architecture == "cmfm" else ("A", "B", "R")
     notes, counts = [], {}
     for name, ax in zip(names, axes[-len(names):]):
         positions = record_positions(fig, ax)
@@ -375,7 +375,7 @@ def _legend_handles(layers, style):
 
 
 def draw_layers(fig, axes, layers, config, style):
-    """Draw the prepared layers and store their values in ``fig.dtpm_layers``."""
+    """Draw the prepared layers and store their values in ``fig.gpm.layers``."""
     notes = []
     if "third_ratio" in layers:
         _draw_third_ratio(fig, axes, layers["third_ratio"], style)
@@ -397,24 +397,24 @@ def draw_layers(fig, axes, layers, config, style):
             fontsize=settings["legend_size"], labelspacing=settings["legend_spacing"], labelcolor=style["frame"]["ink"])
         legend.set_clip_on(False)
         ax.add_artist(legend)
-    fig.dtpm_artists["layer_notes"] = notes
-    fig.dtpm_artists["layer_legend"] = legend
-    fig.dtpm_layers = layers
+    fig.gpm.artists["layer_notes"] = notes
+    fig.gpm.artists["layer_legend"] = legend
+    fig.gpm.layers = layers
 
 
 def restore_layers(fig, axes, stretch):
     """Show arrows and counts again at their place after the rhombi were stretched."""
-    rhombi = axes if fig.dtpm_architecture == "trpm" else axes[-1:]
-    for note in fig.dtpm_artists.get("layer_notes", ()):
+    rhombi = axes if fig.gpm.architecture == "trpm" else axes[-1:]
+    for note in fig.gpm.artists.get("layer_notes", ()):
         if note.axes in rhombi:
             note.xy = (note.xy[0], note.xy[1] * stretch)
             if note.arrow_patch is not None:
                 x, y = note.xyann
                 note.xyann = (x, y * stretch)
         note.set_visible(True)
-    legend = fig.dtpm_artists.get("layer_legend")
+    legend = fig.gpm.artists.get("layer_legend")
     if legend is not None:
-        x, y = fig.dtpm_style["layers"]["proportional_legend_position"]
+        x, y = fig.gpm.style["layers"]["proportional_legend_position"]
         legend.set_bbox_to_anchor((x, y * stretch), transform=axes[-1].transData)
 
 

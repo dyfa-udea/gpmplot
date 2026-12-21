@@ -2,7 +2,6 @@
 
 import importlib.util
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,17 +12,14 @@ import matplotlib as mpl
 from matplotlib.markers import MarkerStyle
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gpmplot import (add_bottom_texts, add_top_texts, annotate_side, load_config, plot,
                      read_csv, resolve_style, validate)  # noqa: E402
-from demo_cases import demo_config, demo_rows, edited_config, four_records  # noqa: E402
-
-
+from demo_cases import DEMO, demo_config, demo_rows, edited_config, four_records
 
 
 class StyleContract(unittest.TestCase):
     def test_density_colorbar_orientation_is_configurable(self):
-        case = Path(__file__).resolve().parents[1] / "src" / "gpmplot" / "demo"
+        case = DEMO
         cfg = load_config(case / "config.yaml")
         rows = read_csv(case / "data.csv")
         for orientation, position in (("horizontal", [.39, .41, .22, .012]),
@@ -65,7 +61,7 @@ class StyleContract(unittest.TestCase):
                      "rpm": 100, "hardness_supplied": 10,
                      "expansion_supplied": 1})
         fig, axes = plot([edge], cfg, density=False)
-        artists = [artist for artist, rid in fig.dtpm_artists["points"].items()
+        artists = [artist for artist, rid in fig.gpm.artists["points"].items()
                    if rid == "EDGE"]
         self.assertEqual({artist.axes for artist in artists}, set(axes))
         self.assertEqual([artist.get_clip_on() for artist in artists],
@@ -75,7 +71,7 @@ class StyleContract(unittest.TestCase):
         plt.close(fig)
         fig, axes = plot([edge], cfg, density=False,
                          style={"markers": {"panels": {"B": {"clip_on": True}}}})
-        updated = [artist for artist, rid in fig.dtpm_artists["points"].items()
+        updated = [artist for artist, rid in fig.gpm.artists["points"].items()
                    if rid == "EDGE"]
         self.assertEqual([artist.get_clip_on() for artist in updated],
                          [False, True, False])
@@ -143,7 +139,7 @@ class StyleContract(unittest.TestCase):
                                 "magnitude": {"visible": False}})
         for ax, name in zip(axes, ("A", "B", "R")):
             spec = panels[name]
-            artists = {rid: artist for artist, rid in fig.dtpm_artists["points"].items()
+            artists = {rid: artist for artist, rid in fig.gpm.artists["points"].items()
                        if artist.axes is ax}
             normal, selected = artists["DEMO-002"], artists["DEMO-001"]
             self.assertAlmostEqual(normal.get_sizes()[0], spec["size"])
@@ -158,12 +154,12 @@ class StyleContract(unittest.TestCase):
             self.assertEqual(normal.get_facecolors()[0, :3].tolist(),
                              list(mpl.colors.to_rgb(spec["color"])))
         self.assertEqual(original, validate(rows, cfg)["rows"])
-        first_artist = next(artist for artist, rid in fig.dtpm_artists["points"].items()
+        first_artist = next(artist for artist, rid in fig.gpm.artists["points"].items()
                             if rid == "DEMO-001" and artist.axes is axes[0])
-        fig.dtpm_select_record(SimpleNamespace(artist=first_artist,
+        fig.gpm.select_record(SimpleNamespace(artist=first_artist,
                                                annotation=SimpleNamespace(set_text=lambda _: None)))
         for ax, name in zip(axes, ("A", "B", "R")):
-            selected = next(artist for artist, rid in fig.dtpm_artists["points"].items()
+            selected = next(artist for artist, rid in fig.gpm.artists["points"].items()
                             if rid == "DEMO-001" and artist.axes is ax)
             np.testing.assert_allclose(selected.get_edgecolors()[0, :3],
                                        mpl.colors.to_rgb(panels[name]["hover_edgecolor"]))
@@ -235,7 +231,7 @@ class StyleContract(unittest.TestCase):
         expected_path = MarkerStyle("s").get_path().transformed(
             MarkerStyle("s").get_transform()).vertices
         for ax in axes:
-            points = [artist for artist in fig.dtpm_artists["points"]
+            points = [artist for artist in fig.gpm.artists["points"]
                       if artist.axes is ax]
             self.assertEqual(len(points), sum(not row["input_above_upper"] and
                              (ax is not axes[2] or not row["response_outside_display"])
@@ -266,12 +262,12 @@ class StyleContract(unittest.TestCase):
             path.write_text(json.dumps(custom), encoding="utf-8")
             fig, axes = plot(rows, cfg, density=False, style=path)
             self.assertEqual(tuple(fig.get_size_inches()), (9, 7))
-            self.assertAlmostEqual(fig.dtpm_panel_gap, .1)
+            self.assertAlmostEqual(fig.gpm.panel_gap, .1)
             self.assertEqual(fig.texts[0].get_text(), "Custom title")
             self.assertEqual(fig.texts[0].get_fontsize(), 18)
             self.assertEqual(axes[0].patches[0].get_facecolor()[:3], (1, 0, 0))
             self.assertAlmostEqual(axes[0].lines[0].get_linewidth(), 2.5)
-            first_point = next(iter(fig.dtpm_artists["points"]))
+            first_point = next(iter(fig.gpm.artists["points"]))
             self.assertEqual(first_point.get_sizes()[0], 41)
             np.testing.assert_allclose(first_point.get_offsets()[0],
                                        [original["A_x"], original["A_y"]])

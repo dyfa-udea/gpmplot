@@ -5,20 +5,19 @@ Demo lacks: settings with the same balance, and settings at their lower limits.
 """
 
 import re
-import sys
 import unittest
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 from gpmplot import load_config, plot, read_csv, resolve_style, xy_to_ternary
 from gpmplot.axis_scale import AXIS_NAMES, ternary_tick_values
 from gpmplot.style import DEFAULT_STYLE
+from demo_cases import DEMO
 
-DEMO = ROOT / "src" / "gpmplot" / "demo"
+ROOT = Path(__file__).resolve().parents[1]
+
 AUTO = {name: {"enabled": True} for name in AXIS_NAMES}
 
 
@@ -39,9 +38,9 @@ class FocalScaleContract(unittest.TestCase):
         config, rows = demo()
         fig, axes = plot(rows, config, density=False, style={"axis_autoscale": AUTO})
         for panel, ax in zip("AB", axes[:2]):
-            fitted, specs = fig.dtpm_axis_scale[panel], config.groups["AB".index(panel)]
+            fitted, specs = fig.gpm.axis_scale[panel], config.groups["AB".index(panel)]
             source = {row["record_id"]: row for row in rows}
-            for artist, rid in fig.dtpm_artists["points"].items():
+            for artist, rid in fig.gpm.artists["points"].items():
                 if artist.axes is not ax:
                     continue
                 # Read the position against the printed ticks, as a reader does.
@@ -68,14 +67,14 @@ class FocalScaleContract(unittest.TestCase):
     def test_area_separates_records_with_the_same_balance(self):
         config, rows = demo(("MIDDLE", (25, 140, 150)), ("MAXIMUM", (30, 160, 200)))
         fig, axes = plot(rows, config, density=False)
-        artists = {rid: artist for artist, rid in fig.dtpm_artists["points"].items()
+        artists = {rid: artist for artist, rid in fig.gpm.artists["points"].items()
                    if artist.axes is axes[1]}
         np.testing.assert_allclose(artists["MIDDLE"].get_offsets(), artists["MAXIMUM"].get_offsets())
         low, high = DEFAULT_STYLE["magnitude"]["area_range"]
         base = DEFAULT_STYLE["markers"]["size"]
         self.assertAlmostEqual(artists["MAXIMUM"].get_sizes()[0], base * high)
         self.assertAlmostEqual(artists["MIDDLE"].get_sizes()[0], base * (low + high) / 2)
-        sizes = {a.get_sizes()[0] for a in fig.dtpm_artists["points"] if a.axes is axes[0]}
+        sizes = {a.get_sizes()[0] for a in fig.gpm.artists["points"] if a.axes is axes[0]}
         self.assertEqual(len(sizes), 1)  # ingredients already share one real unit
 
     def test_record_without_position_is_listed(self):
@@ -91,7 +90,7 @@ class FocalScaleContract(unittest.TestCase):
         fig, axes = plot(rows, config, density=False, style={
             "magnitude": {"visible": False, "legend_visible": False}})
         self.assertIsNone(axes[1].get_legend())
-        self.assertEqual(len({a.get_sizes()[0] for a in fig.dtpm_artists["points"]}), 1)
+        self.assertEqual(len({a.get_sizes()[0] for a in fig.gpm.artists["points"]}), 1)
         for bad in ({"magnitude": {"area_range": [2, 1]}}, {"magnitude": {"panels": ["C"]}},
                     {"magnitude": {"legend_fractions": [2]}},
                     {"ternary_scale": {"autoscale_method": "x"}},
@@ -102,7 +101,7 @@ class FocalScaleContract(unittest.TestCase):
     def test_one_repeated_composition_keeps_a_finite_window(self):
         config, rows = demo()
         fig, _ = plot(rows[:1], config, density=False, style={"axis_autoscale": AUTO})
-        self.assertAlmostEqual(1 - sum(fig.dtpm_axis_scale["A"]["lower"]), .02, places=6)
+        self.assertAlmostEqual(1 - sum(fig.gpm.axis_scale["A"]["lower"]), .02, places=6)
 
     def test_every_setting_is_documented(self):
         text = (ROOT / "PARAMETERS.md").read_text(encoding="utf-8")

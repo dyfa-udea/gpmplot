@@ -54,10 +54,10 @@ def _resolve_look(profile, architecture, style_overrides, presentation_overrides
 def _restore_hybrid_fill(fig, mode):
     """Keep supplied-probability colors after the matrix links are redrawn."""
     if mode == "H":
-        settings = fig.dtpm_style["modes"]
+        settings = fig.gpm.style["modes"]
         cmap = plt.get_cmap(settings["hybrid_cmap"])
-        for artist, record_id in fig.dtpm_artists["points"].items():
-            info = fig.dtpm_hybrid_by_id[record_id]
+        for artist, record_id in fig.gpm.artists["points"].items():
+            info = fig.gpm.hybrid_by_id[record_id]
             artist.set_facecolor(cmap(info["probability"]) if info["supported"]
                                  else settings["hybrid_unsupported_color"])
 
@@ -66,11 +66,11 @@ def _arrange(fig, axes, presentation, mode, label_selected):
     """Move the panels of any architecture to the proportional layout."""
     diamond = axes[-1]
     place_response(diamond, presentation)
-    if fig.dtpm_architecture == "cmfm":
-        x, y, width, height = fig.dtpm_lift(presentation["diamond_position"])
+    if fig.gpm.architecture == "cmfm":
+        x, y, width, height = fig.gpm.lift(presentation["diamond_position"])
         diamond.set_position([x, y + presentation["panel_shift_y"], width, height])
         fig.canvas.draw()  # Apply the equal aspect before measuring side angles.
-        fig.dtpm_refresh_links()
+        fig.gpm.refresh_links()
         _restore_hybrid_fill(fig, mode)
     else:
         place_panels(fig, axes, presentation)
@@ -83,9 +83,9 @@ def _arrange(fig, axes, presentation, mode, label_selected):
 
 def _label_sides(fig, axes, config, style):
     """Write every side scale; return the lower titles and the diamond corners."""
-    if fig.dtpm_architecture == "trpm":
+    if fig.gpm.architecture == "trpm":
         lower = label_ratios(fig, axes, config, style)
-    elif fig.dtpm_architecture == "cmfm":
+    elif fig.gpm.architecture == "cmfm":
         lower = [label for ax in axes[:-1] for label in ax.get_xticklabels()]
     else:
         lower = label_triangles(fig, axes, config, style)
@@ -95,7 +95,7 @@ def _label_sides(fig, axes, config, style):
 def _write_captions(fig, diamond, tip, lower, config, style, presentation, *,
                     case, n_records, view_label):
     """Write the title block above the diamond and the notes below the panels."""
-    architecture = fig.dtpm_architecture
+    architecture = fig.gpm.architecture
     ink, muted = style["frame"]["ink"], style["frame"]["muted"]
     title = ("DUAL TERNARY PROPERTY MAP" if architecture == "dtpm" else
              style["architectures"][f"{architecture}_title"].split("|")[-1].strip())
@@ -121,7 +121,7 @@ def _write_captions(fig, diamond, tip, lower, config, style, presentation, *,
     write(bottom[0], "note", ternary_note(style, config) if architecture == "dtpm" else
           matrix_note(style) if architecture == "cmfm" else ratio_note(style, config), muted)
     write(bottom[1], "facies_note", (
-        "No case-specific facies thresholds were applied." if fig.dtpm_facies is None else
+        "No case-specific facies thresholds were applied." if fig.gpm.facies is None else
         "Facies classify supplied responses; thresholds are synthetic Demo choices."
         if case == "Demo" else
         "Facies classify supplied responses by the declared thresholds."), ink)
@@ -207,9 +207,9 @@ color_value
     lower = [*lower, *(ax.patches[0] for ax in axes[:-1] if ax.patches)]
     _write_captions(fig, axes[-1], corners[2], lower, config, style, presentation,
                     case=case, n_records=len(rows), view_label=view_label)
-    finish_legends(fig, style if architecture != "cmfm" else fig.dtpm_style)
+    finish_legends(fig, style if architecture != "cmfm" else fig.gpm.style)
     if facies_focus is not None:
-        fig.dtpm_set_facies(facies_focus)
+        fig.gpm.set_facies(facies_focus)
 
     output.mkdir(parents=True, exist_ok=True)
     stem = stem or _default_stem(case, profile, architecture)
@@ -222,15 +222,15 @@ color_value
                       density_bins=density_bins)
     if reference_points:
         (output / "reference_points.json").write_text(
-            json.dumps(fig.dtpm_reference_points, indent=2), encoding="utf-8")
+            json.dumps(fig.gpm.reference_points, indent=2), encoding="utf-8")
     if export_views:
         export_facies_views(fig, output / views_folder, prefix=views_prefix)
     (output / "axis_autoscale.json").write_text(
-        json.dumps(fig.dtpm_axis_scale, indent=2), encoding="utf-8")
+        json.dumps(fig.gpm.axis_scale, indent=2), encoding="utf-8")
     (output / "profile_manifest.json").write_text(json.dumps({
         "profile": profile, "architecture": architecture, "style": style,
         "customized": bool(style_overrides or presentation_overrides),
-        "matrix_ids": list(fig.dtpm_matrix_ids) if architecture == "cmfm" else None,
+        "matrix_ids": list(fig.gpm.matrix_ids) if architecture == "cmfm" else None,
         "presentation": {key: presentation[key] for key in (
             "diamond_stretch", "diamond_ylim", "diamond_position",
             "panel_gap", "panel_shift_y", "triangle_axis_values",
@@ -241,13 +241,13 @@ color_value
         "density": density,
         "group_by": group_by,
         "selected_ids": list(selected_ids),
-        "target": fig.dtpm_target["intervals"] if target is not None else None,
-        "layers": sorted(getattr(fig, "dtpm_layers", {})),
+        "target": fig.gpm.target["intervals"] if target is not None else None,
+        "layers": sorted(fig.gpm.layers or {}),
     }, indent=2, ensure_ascii=False), encoding="utf-8")
-    scale = getattr(fig, "dtpm_density_scale", None)
-    summary = {"facies": fig.dtpm_facies,
-               "target": getattr(fig, "dtpm_target", None),
-               "layers": getattr(fig, "dtpm_layers", None),
+    scale = fig.gpm.density_scale
+    summary = {"facies": fig.gpm.facies,
+               "target": fig.gpm.target,
+               "layers": fig.gpm.layers,
                "density_occurrences": scale.observations if scale is not None else None}
     plt.close(fig)
     return summary

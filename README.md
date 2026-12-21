@@ -34,7 +34,7 @@ For journal figures, `journal` has a lighter grid than `demo` and exports at 300
 python -m gpmplot.cli plot --data examples/cases/P06/data.csv --config examples/cases/P06/config.yaml --profile journal --out output/P06
 ```
 
-The same operations are available through `load_config`, `read_csv`, `encode`, `decode`, `validate`, `plot`, `export_coordinates`, `query_target`, and the other public functions in `src/gpmplot/__init__.py`. `plot` returns `(fig, axes)` in `(A, B, R)` order. `fig.dtpm_artists`, `fig.dtpm_style`, and the Matplotlib axes allow further editing. `scatter` is an alias of `plot`.
+The same operations are available through `load_config`, `read_csv`, `encode`, `decode`, `validate`, `plot`, `export_coordinates`, `query_target`, and the other public functions in `src/gpmplot/__init__.py`. `plot` returns `(fig, axes)` in `(A, B, R)` order. Every figure carries `fig.gpm`, a `FigureState` with the resolved style, the drawn artists, coordinates by ID and the optional layers; `fig.gpm.artists`, `fig.gpm.style`, and the Matplotlib axes allow further editing. `scatter` is an alias of `plot`.
 
 ## Data and coordinates
 
@@ -63,7 +63,7 @@ Generic visual defaults are in `src/gpmplot/style.py`; the protected proportiona
 
 With more than 40 drawable records, `plot` uses a density display by default. Set `density=True/False` or `--density on/off` to override it. `density_bins` defaults to 12. The default geometry is Matplotlib hexagons. `--density-geometry affine` uses an affine cell grid that follows the two triangles and response rhombus. `linear`, `geometric`, `quantile`, `standard_deviation`, and `log` frequency scales use one shared three-panel scale; colors never change stored coordinates or record counts. The density summary exports breaks, occupied cells, and observations. `--select ID` highlights one record in all three panels.
 
-Above 200 unselected records, each panel draws them as one Matplotlib collection instead of one artist per record. Positions, areas, colors, order, facies focus and clicks are the same; `style.markers.batch_threshold` sets the limit, and `null` disables it. `fig.dtpm_artists["points"]` maps individual artists to IDs, and `fig.dtpm_artists["batches"]` holds the collections with their IDs. CMFM always uses individual markers.
+Above 200 unselected records, each panel draws them as one Matplotlib collection instead of one artist per record. Positions, areas, colors, order, facies focus and clicks are the same; `style.markers.batch_threshold` sets the limit, and `null` disables it. `fig.gpm.artists["points"]` maps individual artists to IDs, and `fig.gpm.artists["batches"]` holds the collections with their IDs. CMFM always uses individual markers.
 
 `--target target.yaml` or `plot(..., target=[[low, high], [low, high]])` draws two closed response intervals in the rhombus and outlines the records inside them in every panel with individual or batched points. Membership is the exact result of `query_target`, which also accepts CMFM records; no optimization or inference is involved. `target_by_id.json` stores the intervals and IDs.
 
@@ -87,11 +87,11 @@ From the command line: `--crossing`, `--third-ratio`, `--outcome` and `--paths`.
 
 ## Response facies and reference points
 
-`response_facies` classifies one or two **supplied** responses. Each axis rule gives `response`, `kind`, strictly increasing `thresholds` in the original unit, and one `label` per resulting interval. A value equal to a threshold belongs to the lower interval. Optional `source`, `value_origin`, and `uncertainty` fields document provenance. The total facies count is the product of the selected axis class counts. `fig.dtpm_facies` and the JSON export contain labels, ID assignments, counts, occupied and empty facies, intervals, and observed means. These are classifications of supplied records, not estimated continuous regions.
+`response_facies` classifies one or two **supplied** responses. Each axis rule gives `response`, `kind`, strictly increasing `thresholds` in the original unit, and one `label` per resulting interval. A value equal to a threshold belongs to the lower interval. Optional `source`, `value_origin`, and `uncertainty` fields document provenance. The total facies count is the product of the selected axis class counts. `fig.gpm.facies` and the JSON export contain labels, ID assignments, counts, occupied and empty facies, intervals, and observed means. These are classifications of supplied records, not estimated continuous regions.
 
 `style.facies.colors` gives one color per combination; `fill_colors`, `fill_alpha`, and `boundary_styles` control rhombus regions and dividing lines. Linked records keep the same facies color in A, B, and R. A user-defined `add_reference_points(fig, axes, config, points, style=...)` accepts original-unit inputs, supplied responses, source, status, label, and a configurable marker. It does not calculate the response from inputs.
 
-With facies enabled, `fig.dtpm_set_facies(label)` highlights one class in all panels and dims the others; `None` restores the full view. `add_facies_selector(fig)` shows a Matplotlib radio control with `All` and each class. `style.facies_view` controls alpha, z-order, selector appearance, and export settings. `export_facies_views(fig, directory)` saves a matched-scale PNG/SVG/PDF view for each occupied class, a contact sheet, and an index with record IDs. The active class is highlighted in the exported legend. The independent reference marker remains visible in each view.
+With facies enabled, `fig.gpm.set_facies(label)` highlights one class in all panels and dims the others; `None` restores the full view. `add_facies_selector(fig)` shows a Matplotlib radio control with `All` and each class. `style.facies_view` controls alpha, z-order, selector appearance, and export settings. `export_facies_views(fig, directory)` saves a matched-scale PNG/SVG/PDF view for each occupied class, a contact sheet, and an index with record IDs. The active class is highlighted in the exported legend. The independent reference marker remains visible in each view.
 
 ## Demo
 

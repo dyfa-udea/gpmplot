@@ -71,7 +71,7 @@ plot(rows, config, color_value={"column": "hardness"}, target=target,
 
 ## Optional layers: what the totals hide, results, and changes
 
-Each layer is drawn only when its argument is given to `plot` or `render_profile`. None of them moves a record. Their values are in `fig.dtpm_layers` and `layers.json`.
+Each layer is drawn only when its argument is given to `plot` or `render_profile`. None of them moves a record. Their values are in `fig.gpm.layers` and `layers.json`.
 
 | Argument | Diagrams | What the reader sees |
 | --- | --- | --- |

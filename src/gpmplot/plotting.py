@@ -84,7 +84,7 @@ def _share_density_scale(fig, mappables, style, *, method, classes):
     dens = style["density"]
     scale = classify_occupancy((cells.get_array() for _, cells in mappables),
                                method=method, classes=classes)
-    fig.dtpm_density_scale = scale
+    fig.gpm.density_scale = scale
     for _, cells in mappables:
         cells.set_norm(scale.norm)
     cb = fig.colorbar(mappables[0][1], cax=fig.add_axes(dens["colorbar_position"]),
@@ -205,9 +205,9 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
         return color
 
     fig, axes = create_layout(figsize=figsize, style=style)
-    fig.dtpm_axis_scale = axis_scale
-    fig.dtpm_magnitude_scale = magnitude
-    fig.dtpm_architecture = "trpm" if ratio else "dtpm"
+    fig.gpm.axis_scale = axis_scale
+    fig.gpm.magnitude_scale = magnitude
+    fig.gpm.architecture = "trpm" if ratio else "dtpm"
     points, batches, mappables, boundaries, id_labels = {}, [], [], [], []
     magnitude_legends = {}
     for group, ax in enumerate(axes):
@@ -262,9 +262,9 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
         panel_gap = style["canvas"]["panel_gap"]
     if panel_gap is not None:
         set_panel_gap(fig, axes, panel_gap)
-    fig.dtpm_style = style
-    fig.dtpm_facies = facies
-    fig.dtpm_artists = {"points": points, "batches": batches, "axes": axes,
+    fig.gpm.style = style
+    fig.gpm.facies = facies
+    fig.gpm.artists = {"points": points, "batches": batches, "axes": axes,
                         "density": mappables, "density_colorbar": density_bar,
                         "legend": fig.legends,
                         "facies_boundaries": boundaries, "id_labels": id_labels,
@@ -278,10 +278,10 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
         attach_cursor(fig, axes, source_rows, config, panel_marks)
     apply_fontfamily(fig, style)
     if ratio:
-        fig.dtpm_validation = report
-        fig.dtpm_coordinates = trpm_coordinates(report, config)
+        fig.gpm.validation = report
+        fig.gpm.coordinates = trpm_coordinates(report, config)
         for row in rows:
-            fig.dtpm_coordinates[row["record_id"]]["R_xy"] = [float(row["D_x"]), float(row["D_y"])]
+            fig.gpm.coordinates[row["record_id"]]["R_xy"] = [float(row["D_x"]), float(row["D_y"])]
     if facies is not None:
         attach_facies_view(fig)
     return fig, axes
@@ -396,11 +396,11 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
                               crossing=layers.get("crossing"))
         decorate_mode(fig, mode, hybrid, by_id)
         if layers or resolved["markers"]["selected_legend"]:
-            draw_layers(fig, axes, layers, config, fig.dtpm_style)
-            apply_fontfamily(fig, fig.dtpm_style)
+            draw_layers(fig, axes, layers, config, fig.gpm.style)
+            apply_fontfamily(fig, fig.gpm.style)
         if target is not None:
-            draw_target(fig, axes, data, config, target, fig.dtpm_style)
-        finish_legends(fig, fig.dtpm_style)
+            draw_target(fig, axes, data, config, target, fig.gpm.style)
+        finish_legends(fig, fig.gpm.style)
         return fig, axes
     if matrix_ids is not None:
         raise ValueError("matrix_ids requires architecture='cmfm'")

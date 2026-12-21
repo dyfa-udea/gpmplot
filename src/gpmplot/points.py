@@ -153,11 +153,11 @@ def label_placement(record_id, color, style):
 def record_positions(fig, ax):
     """Return {record ID: (position, marker area)} for the markers drawn in one panel."""
     found = {}
-    for batch in fig.dtpm_artists.get("batches", ()):
+    for batch in fig.gpm.artists.get("batches", ()):
         if batch.axes is ax:
             found.update({record_id: (xy, size) for record_id, xy, size in
                           zip(batch.ids, batch.offsets(), batch.sizes)})
-    for artist, record_id in fig.dtpm_artists["points"].items():
+    for artist, record_id in fig.gpm.artists["points"].items():
         if artist.axes is ax:
             found[record_id] = (np.asarray(artist.get_offsets())[0], artist.get_sizes()[0])
     return found

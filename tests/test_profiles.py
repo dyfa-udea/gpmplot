@@ -1,17 +1,16 @@
 """Named visual profiles preserve the scientific coordinates."""
 
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gpmplot import (DEFAULT_PROFILE, PROFILE_NAMES, load_config,
                      read_csv, render_profile, resolve_profile)
+from demo_cases import DEMO
 
 
-CASE = Path(__file__).resolve().parents[1] / "src" / "gpmplot" / "demo"
+CASE = DEMO
 
 
 class ProfileContract(unittest.TestCase):
