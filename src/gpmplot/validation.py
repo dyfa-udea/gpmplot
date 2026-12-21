@@ -2,12 +2,14 @@
 
 import csv
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 from .encoding import decode_inputs, encode_inputs
 from .geometry import response_to_diamond, ternary_to_xy
 from .schema import Config
+from .types import Records
 
 
 def read_csv(path: str | Path) -> list[dict[str, str]]:
@@ -37,7 +39,7 @@ def normalized_records(data, config) -> list[dict]:
             for row in _records(data)]
 
 
-def validate(data, config: Config) -> dict:
+def validate(data: Records, config: Config) -> dict:
     """Validate supplied values and return exact three-panel coordinates by ID."""
     rows = _records(data)
     if not rows:
@@ -75,7 +77,8 @@ def validate(data, config: Config) -> dict:
                               (y > config.response_bounds[:, 1]), axis=1)
     result = []
     for i, record_id in enumerate(ids):
-        item = {"record_id": record_id, "source_kind": "|".join(r.kind for r in config.responses)}
+        item: dict[str, Any] = {"record_id": record_id,
+                                "source_kind": "|".join(r.kind for r in config.responses)}
         item.update({f"input_{j+1}_name": spec.name for j, spec in enumerate(config.input_specs)})
         item.update({f"input_{j+1}_value": x[i, j] for j in range(6)})
         item.update({f"input_{j+1}_unit": spec.unit for j, spec in enumerate(config.input_specs)})

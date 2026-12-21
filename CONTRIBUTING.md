@@ -5,3 +5,5 @@ Every new visual feature must be a public, reproducible parameter. Put defaults 
 Return Matplotlib artists and axes for adjustments without a dedicated DTPM setting; do not block `Artist.set(...)`. Do not use Pylustrator as a runtime dependency or as a source of truth for geometry or data.
 
 Software tests use the bundled Demo data, never a research case. When Demo lacks a needed situation, edit a copy of its records inside the test. `tests/demo_cases.py` loads Demo and builds those edited copies.
+
+Before a commit, run the checks of the continuous integration: `ruff check src tests examples`, `mypy` and `python -m pytest -n auto --dist loadfile tests`. `pip install -e ".[interactive,test,dev]"` installs their tools. Annotate every new public function; the package ships `py.typed`, so its annotations are part of the API.

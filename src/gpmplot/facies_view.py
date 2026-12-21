@@ -1,10 +1,13 @@
 """Linked facies focus and matched-scale exports for supplied response classes."""
 
 import json
+from os import PathLike
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.figure import Figure
 from matplotlib.widgets import RadioButtons
 
 from .export import save_figure
@@ -69,17 +72,24 @@ def attach_facies_view(fig):
     return set_facies
 
 
-def add_facies_selector(fig):
-    """Add a Matplotlib radio control; retain the widget on the figure."""
-    if figure_state(fig) is None or fig.gpm.set_facies is None:
+def _attached(fig: Figure) -> Any:
+    """Return ``fig.gpm`` once a facies view is attached; its fields are then set."""
+    state = figure_state(fig)
+    if state is None or state.set_facies is None:
         raise ValueError("Facies view has not been attached")
-    if fig.gpm.facies_selector is not None:
-        return fig.gpm.facies_selector
-    settings = fig.gpm.style["facies_view"]
+    return state
+
+
+def add_facies_selector(fig: Figure) -> RadioButtons:
+    """Add a Matplotlib radio control; retain the widget on the figure."""
+    gpm = _attached(fig)
+    if gpm.facies_selector is not None:
+        return gpm.facies_selector
+    settings = gpm.style["facies_view"]
     all_label = settings["selector_all_label"]
-    if all_label in fig.gpm.facies["labels"]:
+    if all_label in gpm.facies["labels"]:
         raise ValueError("facies_view.selector_all_label conflicts with a facies label")
-    labels = [all_label, *fig.gpm.facies["labels"]]
+    labels = [all_label, *gpm.facies["labels"]]
     ax = fig.add_axes(settings["selector_position"])
     ax.set_in_layout(False)
     ax.set_facecolor(settings["selector_facecolor"])
@@ -92,51 +102,54 @@ def add_facies_selector(fig):
     for text in widget.labels:
         text.set_fontsize(settings["selector_fontsize"])
         text.set_color(settings["selector_textcolor"])
-    selector, syncing = fig.gpm.facies_selector_state
+    selector, syncing = gpm.facies_selector_state
     selector[0] = widget
 
     def changed(value):
         """Apply a radio-button choice unless an API call is syncing it."""
         if not syncing[0]:
-            fig.gpm.set_facies(None if value == all_label else value)
+            gpm.set_facies(None if value == all_label else value)
 
     widget.on_clicked(changed)
-    fig.gpm.facies_selector = widget
-    fig.gpm.artists["facies_selector"] = widget
+    gpm.facies_selector = widget
+    gpm.artists["facies_selector"] = widget
     return widget
 
 
-def export_facies_views(fig, output_dir, *, prefix="facies"):
+def export_facies_views(fig: Figure, output_dir: str | PathLike[str], *,
+                        prefix: str = "facies") -> dict:
     """Save one matched-scale full figure per facies and an optional sheet."""
-    if figure_state(fig) is None or fig.gpm.set_facies is None:
-        raise ValueError("Facies view has not been attached")
-    settings = fig.gpm.style["facies_view"]
+    gpm = _attached(fig)
+    settings = gpm.style["facies_view"]
     if not isinstance(prefix, str) or not prefix:
         raise ValueError("prefix must be a nonempty string")
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    labels = [label for label in fig.gpm.facies["labels"]
-              if settings["include_empty"] or fig.gpm.facies["counts"][label] > 0]
-    previous = fig.gpm.active_facies
-    selector = fig.gpm.facies_selector
+    labels = [label for label in gpm.facies["labels"]
+              if settings["include_empty"] or gpm.facies["counts"][label] > 0]
+    previous = gpm.active_facies
+    selector = gpm.facies_selector
     if selector is not None:
         selector.ax.set_visible(False)
     legend = fig.legends[-1] if fig.legends else None
-    original_legend_title = legend.get_title().get_text() if legend is not None else None
-    legend_weights = {text: text.get_fontweight() for text in legend.get_texts()} if legend else {}
-    legend_anchor = (fig.transFigure.inverted().transform(
-        legend.get_bbox_to_anchor().get_points())[0] if legend is not None else None)
+    original_legend_title = ""
+    legend_weights = {}
+    legend_anchor = (0.0, 0.0)
     if legend is not None:
+        original_legend_title = legend.get_title().get_text()
+        legend_weights = {text: text.get_fontweight() for text in legend.get_texts()}
+        x, y = fig.transFigure.inverted().transform(legend.get_bbox_to_anchor().get_points())[0]
+        legend_anchor = (float(x), float(y))
         dx, dy = settings["export_legend_anchor_shift"]
         legend.set_bbox_to_anchor((legend_anchor[0] + dx, legend_anchor[1] + dy),
                                   transform=fig.transFigure)
     entries = []
     try:
         for index, label in enumerate(labels, 1):
-            fig.gpm.set_facies(label)
+            gpm.set_facies(label)
             if legend is not None:
                 legend.set_title(settings["export_legend_title"])
-                active_text = f"{label} (n={fig.gpm.facies['counts'][label]})"
+                active_text = f"{label} (n={gpm.facies['counts'][label]})"
                 for text, weight in legend_weights.items():
                     text.set_fontweight(settings["export_active_legend_weight"]
                                         if text.get_text() == active_text else weight)
@@ -146,8 +159,8 @@ def export_facies_views(fig, output_dir, *, prefix="facies"):
                 save_figure(fig, path, dpi=settings["export_dpi"], bbox_inches="tight")
                 paths.append(str(path))
             entries.append({"index": index, "label": label,
-                            "count": fig.gpm.facies["counts"][label],
-                            "ids": [rid for rid, assigned in fig.gpm.facies["by_id"].items()
+                            "count": gpm.facies["counts"][label],
+                            "ids": [rid for rid, assigned in gpm.facies["by_id"].items()
                                     if assigned == label], "files": paths})
         contact = None
         if settings["contact_sheet"] and entries:
@@ -169,16 +182,16 @@ def export_facies_views(fig, output_dir, *, prefix="facies"):
             save_figure(sheet, contact, dpi=settings["contact_dpi"], bbox_inches="tight")
             plt.close(sheet)
     finally:
-        fig.gpm.set_facies(previous)
+        gpm.set_facies(previous)
         if legend is not None:
             legend.set_title(original_legend_title)
             for text, weight in legend_weights.items():
                 text.set_fontweight(weight)
-            legend.set_bbox_to_anchor(tuple(legend_anchor), transform=fig.transFigure)
+            legend.set_bbox_to_anchor(legend_anchor, transform=fig.transFigure)
         if selector is not None:
             selector.ax.set_visible(True)
     summary = {"facies": entries, "contact_sheet": str(contact) if contact else None,
-               "axis_scale": fig.gpm.axis_scale,
+               "axis_scale": gpm.axis_scale,
                "interpretation": "Each view retains all records and the same axes; other facies are dimmed."}
     (out / f"{prefix}_index.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")

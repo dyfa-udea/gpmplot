@@ -6,12 +6,14 @@ draw them. Nothing here estimates activity or invents matrix cells.
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import yaml
 
 from .encoding import EncodedInputs, encode_inputs
 from .schema import Config, ResponseSpec
+from .types import Records
 
 
 @dataclass(frozen=True)
@@ -37,8 +39,11 @@ def load_matrix_config(path: str | Path) -> MatrixConfig:
     if not isinstance(raw, dict):
         raise ValueError("Matrix config must be a mapping")
     try:
-        response = tuple(ResponseSpec(item["column"], item["unit"], tuple(item["bounds"]),
-                                      item["kind"], item.get("label")) for item in raw["responses"])
+        specs = [ResponseSpec(item["column"], item["unit"], tuple(item["bounds"]),
+                              item["kind"], item.get("label")) for item in raw["responses"]]
+        if len(specs) != 2:
+            raise ValueError("Matrix axes must be distinct and two responses are required")
+        response = (specs[0], specs[1])
         cfg = MatrixConfig(raw["id"], tuple(raw["row_labels"]),
                            tuple(raw["column_labels"]), response,
                            raw["basis"], raw.get("matrix_field", "matrix"))
@@ -116,7 +121,7 @@ def trpm_to_shares(coordinates: np.ndarray, magnitudes: np.ndarray,
     return z.reshape(-1, 6)
 
 
-def validate_matrix(data, config: MatrixConfig) -> dict:
+def validate_matrix(data: Records, config: MatrixConfig) -> dict:
     """Validate measured joint cells and return original matrices by ID.
 
     ``data`` holds one record per matrix and ``config`` its labels, basis and
@@ -193,7 +198,7 @@ def matrix_records(rows, config: MatrixConfig, *, row_column: str, column_column
         raise ValueError("missing must be 'error' or 'zero'")
     source = rows.to_dict(orient="records") if hasattr(rows, "columns") else list(rows)
     shape = (len(config.row_labels), len(config.column_labels))
-    built = {}
+    built: dict[str, Any] = {}
     for row in source:
         try:
             rid = str(row[config.id]).strip()

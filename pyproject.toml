@@ -17,6 +17,7 @@ keywords = ["ternary plot", "scientific visualization", "food engineering"]
 [project.optional-dependencies]
 interactive = ["mplcursors>=0.5"]
 test = ["pytest>=8", "pytest-xdist>=3"]
+dev = ["ruff>=0.6", "mypy>=1.10", "types-PyYAML"]
 
 [project.scripts]
 gpmplot = "gpmplot.cli:main"
@@ -25,6 +26,7 @@ gpmplot = "gpmplot.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+gpmplot = ["py.typed"]
 "gpmplot.demo" = ["*.csv", "*.yaml", "*.json", "README.md"]
 
 [tool.ruff]
@@ -37,3 +39,12 @@ select = ["E", "F", "W", "B", "UP", "I", "SIM"]
 [tool.ruff.lint.isort]
 known-first-party = ["gpmplot"]
 known-local-folder = ["demo_cases"]
+
+[tool.mypy]
+files = ["src/gpmplot"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["mplcursors", "yaml"]
+ignore_missing_imports = true

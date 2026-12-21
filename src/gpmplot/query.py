@@ -6,6 +6,8 @@ import numpy as np
 import yaml
 
 from .architectures import MatrixConfig, validate_matrix
+from .schema import Config
+from .types import Records, Target
 from .validation import validate
 
 
@@ -38,7 +40,8 @@ def _matrix_rows(data, config):
     return rows
 
 
-def query_target(data, config, target, *, include_above_bound=False) -> dict:
+def query_target(data: Records, config: Config | MatrixConfig, target: Target, *,
+                 include_above_bound: bool = False) -> dict:
     """Inclusive target membership; no optimization or statistical inference.
 
     ``config`` is a ``Config`` (DTPM and TRPM) or a ``MatrixConfig`` (CMFM).

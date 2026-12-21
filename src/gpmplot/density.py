@@ -60,6 +60,7 @@ def classify_occupancy(panel_counts, *, method="linear", classes=6,
     if np.any(values != np.floor(values)):
         raise ValueError("Cell occupancies must be integer counts")
     breaks = _frequency_breaks(values, method, classes)
+    norm: Normalize
     if method == "log" and breaks.size > 2:
         norm = FuncNorm((np.log1p, np.expm1),
                         vmin=float(values.min()), vmax=float(values.max()))

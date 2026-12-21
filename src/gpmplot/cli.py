@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from . import __version__
-from .architectures import load_matrix_config, validate_matrix
+from .architectures import MatrixConfig, load_matrix_config, validate_matrix
 from .companions import export_companions
 from .demo_layout import render
 from .export import content_box, save_figure
@@ -192,7 +192,8 @@ def main(argv=None) -> int:
         is_matrix = args.architecture == "cmfm"
         cfg = load_matrix_config(args.config) if is_matrix else load_config(args.config)
         data = _read_json(args.data) if is_matrix else read_csv(args.data)
-        report = validate_matrix(data, cfg) if is_matrix else validate(data, cfg)
+        report = (validate_matrix(data, cfg) if isinstance(cfg, MatrixConfig)
+                  else validate(data, cfg))
         if args.command == "validate":
             hidden = ("rows", "matrices", "responses")
             summary = {key: val for key, val in report.items() if key not in hidden}

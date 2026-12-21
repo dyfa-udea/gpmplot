@@ -24,6 +24,7 @@ This document describes the implementation. The input panels (triangles in DTPM,
 | `layers.py` | Check and draw the optional crossing, third-ratio, outcome and path layers over a finished figure. | Layer requests to artists and `fig.gpm.layers`. |
 | `ratio_view.py` | TRPM positions, linear focus and rhombus frame, used by the DTPM drawing path in `plotting.py`. | Validated rows to display rows and frames. |
 | `state.py` | Define `FigureState`, the record of a drawn figure stored as `fig.gpm`. | Style, artists, coordinates and layers to one typed object. |
+| `types.py` | Name the types of the public API: `Records`, `StyleSource`, `RecordIds`, `Target`. | Annotations to one shared vocabulary; the package ships `py.typed`. |
 | `legends.py` | Draw the borders of the legend boxes and stack the color bars below them. | A finished figure and its style to adjusted artists. |
 | `companions.py` | Write the coordinate, facies, target, density, matrix and probability files of a figure. | A figure and its records to CSV and JSON. |
 | `export.py` | Write repeatable PNG, SVG and PDF files; close figures after an error. | Figure and path to file. |

@@ -2,11 +2,12 @@
 
 import numpy as np
 
-from .encoding import decode_inputs, encode_inputs
+from .encoding import EncodedInputs, decode_inputs, encode_inputs
 from .schema import Config
+from .types import Records
 
 
-def encode(data, config: Config):
+def encode(data: Records, config: Config) -> EncodedInputs:
     """Encode six configured input columns; responses are not required."""
     rows = data.to_dict(orient="records") if hasattr(data, "columns") else list(data)
     if not rows:

@@ -1,11 +1,13 @@
 """Three ordinary Matplotlib axes with shared record IDs."""
 
 from collections.abc import Mapping
+from typing import Any
 
 import matplotlib as mpl
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.collections import PolyCollection
+from matplotlib.figure import Figure
 from matplotlib.patches import Polygon
 
 from .architectures import MatrixConfig, trpm_coordinates
@@ -33,6 +35,7 @@ from .ratio_view import apply_ratio_display, draw_ratio_frame
 from .schema import Config
 from .style import apply_fontfamily, caption, marker_style, resolve_style
 from .target_view import draw_target
+from .types import RecordIds, Records, StyleSource, Target
 from .validation import normalized_ids, normalized_records, validate
 
 PANELS = ("A", "B", "R")
@@ -152,7 +155,8 @@ LAYER_NAMES = ("crossing", "third_ratio", "outcome", "paths", "color_value")
 """Keys of the ``layers`` mapping of ``plot``."""
 
 
-def density_options(density):
+def density_options(density: bool | Mapping[str, Any] | None,
+                    ) -> tuple[bool | None, dict[str, Any]]:
     """Split ``density`` into the on/off choice and the complete cell options.
 
     ``True``, ``False`` and ``None`` (automatic) keep the default cells. A mapping
@@ -218,7 +222,8 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
         raise ValueError("response_facies and group_by cannot be combined")
     facies = (response_facies_classes(source_rows, config, response_facies, style)
               if response_facies is not None else None)
-    categories, category_colors = {}, [{}, {}, {}]
+    categories: dict = {}
+    category_colors: list[dict] = [{}, {}, {}]
     if group_by is not None:
         categories, category_colors = category_palette(
             [{**row, "record_id": str(row[config.id]).strip()} for row in source_rows]
@@ -266,12 +271,13 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
             boundaries = draw_facies_regions(ax, config, facies, axis_scale["R"]["bounds"], style)
         visible = [row for row in rows if np.isfinite(row[keys[0]]) and np.isfinite(row[keys[1]])
                    and (group < 2 or not row["response_outside_display"])]
-        size_by = None
+        size_by: tuple | None = None
         if group < 2:
             if not density and magnitude[panel]["active"]:
-                size_by = (f"group_{panel}_magnitude", magnitude[panel]["upper"])
+                size_key = f"group_{panel}_magnitude"
+                size_by = (size_key, magnitude[panel]["upper"])
                 # Small markers last, so a large one cannot hide them.
-                visible.sort(key=lambda row: -row[size_by[0]])
+                visible.sort(key=lambda row: -row[size_key])
         elif crossing is not None:
             # The response panel has no group sum, so its area is free for the crossing.
             visible = sorted(({**row, "crossing": crossing["by_id"][row["record_id"]]}
@@ -337,12 +343,15 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
 
 
 @close_on_error
-def plot(data, config: Config | MatrixConfig, *, architecture: str = "dtpm",
-         selected_ids=(), density: bool | Mapping | None = None,
-         group_by: str | None = None, response_facies=None, target=None,
-         layers: Mapping | None = None, mode: str = "P", hybrid=None, matrix_ids=None,
+def plot(data: Records, config: Config | MatrixConfig, *, architecture: str = "dtpm",
+         selected_ids: RecordIds = (), density: bool | Mapping[str, Any] | None = None,
+         group_by: str | None = None, response_facies: Mapping[str, Any] | None = None,
+         target: Target | None = None,
+         layers: Mapping[str, Any] | None = None, mode: str = "P",
+         hybrid: Mapping[str, Any] | None = None, matrix_ids: RecordIds | None = None,
          panel_gap: float | None = None, interactive: bool = False,
-         figsize: tuple[float, float] | None = None, style=None):
+         figsize: tuple[float, float] | None = None,
+         style: StyleSource = None) -> tuple[Figure, tuple[Axes, ...]]:
     """Draw DTPM by default, or opt into TRPM/CMFM with supplied responses.
 
     Parameters
@@ -421,21 +430,21 @@ def plot(data, config: Config | MatrixConfig, *, architecture: str = "dtpm",
         matrix_ids = normalized_ids(matrix_ids)
     from .modes import decorate_mode, prepare_mode
     by_id = prepare_mode(data, config, mode, hybrid)
-    density, cells = density_options(density)
+    enabled, cells = density_options(density)
     requests = layer_options(layers)
     if mode == "H":
-        if density is True:
+        if enabled is True:
             raise ValueError("H mode requires individual record markers; density must be off")
-        density = False if architecture != "cmfm" else density
+        enabled = False if architecture != "cmfm" else enabled
     resolved = resolve_style(style)
     layers = prepare_layers(data, config, resolved, architecture=architecture,
-                            **requests, density=density,
+                            **requests, density=enabled,
                             has_facies=response_facies is not None,
                             grouped=group_by is not None)
     if layers and architecture != "cmfm":
-        density = False  # These layers need the individual markers.
+        enabled = False  # These layers need the individual markers.
     if architecture == "cmfm":
-        if density or panel_gap is not None:
+        if enabled or panel_gap is not None:
             raise ValueError("CMFM has no density layer or panel_gap; "
                              "use style.architectures to place its matrices")
         from .matrix_view import plot_cmfm
@@ -453,8 +462,10 @@ def plot(data, config: Config | MatrixConfig, *, architecture: str = "dtpm",
         return fig, axes
     if matrix_ids is not None:
         raise ValueError("matrix_ids requires architecture='cmfm'")
+    if not isinstance(config, Config):
+        raise TypeError("DTPM and TRPM need a Config; MatrixConfig is for CMFM")
     with mpl.rc_context(resolved["canvas"]["rc"]):
-        fig, axes = _plot_impl(data, config, selected_ids=selected_ids, density=density,
+        fig, axes = _plot_impl(data, config, selected_ids=selected_ids, density=enabled,
                           density_bins=cells["bins"], density_method=cells["method"],
                           density_classes=cells["classes"],
                           density_geometry=cells["geometry"], group_by=group_by,

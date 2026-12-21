@@ -115,7 +115,7 @@ def _verified_base(name):
     return json.loads(payload)
 
 
-def resolve_profile(profile=DEFAULT_PROFILE, architecture="dtpm"):
+def resolve_profile(profile: str = DEFAULT_PROFILE, architecture: str = "dtpm") -> tuple[dict, dict]:
     """Return fresh, validated copies of a protected named profile.
 
     ``architecture`` only adjusts canvas room; the visual identity is shared.

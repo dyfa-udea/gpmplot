@@ -3,7 +3,9 @@
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from os import PathLike
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import yaml
@@ -45,7 +47,7 @@ class Config:
         return np.array([r.bounds for r in self.responses], dtype=float)
 
 
-def with_labels(config, labels):
+def with_labels(config: Config, labels: Mapping[str, str] | str | PathLike[str]) -> Config:
     """Return a copy of a configuration with other names shown to the reader.
 
     ``labels`` maps column names to text, or is the path of a JSON file with that
@@ -61,7 +63,7 @@ def with_labels(config, labels):
         spec.column for spec in config.responses}
     if unknown:
         raise ValueError(f"labels name unknown columns: {sorted(unknown)}")
-    changes = {"responses": tuple(replace(spec, label=labels.get(spec.column, spec.label))
+    changes: dict[str, Any] = {"responses": tuple(replace(spec, label=labels.get(spec.column, spec.label))
                                   for spec in config.responses)}
     if inputs:
         changes["groups"] = tuple(tuple(

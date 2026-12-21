@@ -135,4 +135,4 @@ def margin_records(data, config: MatrixConfig, *, group_labels=("Rows", "Columns
     specs = [VariableSpec(name, config.basis, "identity", None, label)
              for name, label in zip(names, (*config.row_labels, *config.column_labels), strict=True)]
     return records, Config(config.id, (tuple(specs[:3]), tuple(specs[3:])),
-                           tuple(config.responses), tuple(group_labels))
+                           config.responses, tuple(group_labels))

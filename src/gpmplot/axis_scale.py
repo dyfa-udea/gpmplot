@@ -5,7 +5,11 @@ the shares read on the ticks are the actual ones. No fitted transform changes
 source data.
 """
 
+from collections.abc import Mapping
+from typing import Any
+
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .geometry import response_to_diamond, ternary_to_xy, xy_to_ternary
 
@@ -109,7 +113,7 @@ def linear_grid_levels(low, high, style, levels):
     return [(value - low) / (high - low) for value in round_tick_values(low, high)]
 
 
-def ternary_focus(xy, fitted):
+def ternary_focus(xy: ArrayLike, fitted: Mapping[str, Any]) -> np.ndarray:
     """Map original Cartesian ternary positions to a focused equilateral frame."""
     points = np.asarray(xy, dtype=float)
     p = xy_to_ternary(points)
@@ -123,7 +127,7 @@ def ternary_focus(xy, fitted):
     return ternary_to_xy(q)
 
 
-def inverse_ternary_focus(xy, fitted):
+def inverse_ternary_focus(xy: ArrayLike, fitted: Mapping[str, Any]) -> np.ndarray:
     """Recover original simplex shares from focused Cartesian coordinates."""
     q = xy_to_ternary(np.asarray(xy, dtype=float))
     low = np.asarray(fitted["lower"])

@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from copy import deepcopy
 from numbers import Real
 from pathlib import Path
+from typing import Any
 
 import matplotlib as mpl
 import numpy as np
@@ -12,8 +13,9 @@ from matplotlib.legend import Legend
 from matplotlib.text import Text
 
 from .axis_scale import AXIS_NAMES, RATIO_AXIS_NAMES
+from .types import StyleSource
 
-DEFAULT_STYLE = {
+DEFAULT_STYLE: dict[str, Any] = {
     "modes": {"hybrid_cmap": "viridis", "hybrid_unsupported_color": "#9aa5ad",
               "hybrid_colorbar_visible": True,
               "hybrid_colorbar_position": [.94, .25, .012, .46],
@@ -516,7 +518,7 @@ def _check_layers(result):
         raise ValueError("paths.arrowstyle must be a Matplotlib arrow style")
 
 
-def resolve_style(style=None):
+def resolve_style(style: StyleSource = None) -> dict:
     """Return a validated copy of defaults with a strict partial override.
 
     ``style`` is a nested mapping or a JSON file. Unknown keys are rejected,
@@ -704,7 +706,8 @@ def resolve_style(style=None):
         if not isinstance(boundary["linestyle"], str):
             raise ValueError(f"{prefix}.linestyle must be a Matplotlib linestyle string")
         try:
-            mpl.lines.Line2D([], [], linestyle=boundary["linestyle"])
+            # Any string is tried here: Matplotlib itself rejects an unknown linestyle.
+            mpl.lines.Line2D([], [], linestyle=boundary["linestyle"])  # type: ignore[arg-type]
         except (TypeError, ValueError) as exc:
             raise ValueError(f"{prefix}.linestyle must be a valid Matplotlib linestyle") from exc
         if not np.isfinite(boundary["alpha"]) or not 0 <= boundary["alpha"] <= 1:

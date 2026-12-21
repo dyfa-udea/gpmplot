@@ -111,7 +111,7 @@ def _prepare_color(rows, config, spec, architecture, has_facies, grouped):
             "range": [float(low), float(high)], "by_id": by_id}
 
 
-def wilson_interval(successes, n):
+def wilson_interval(successes: int, n: int) -> list[float] | None:
     """Return the 95 % Wilson interval of ``successes`` out of ``n``, or None when n is 0.
 
     It treats records as independent. Records of one publication are not, so for

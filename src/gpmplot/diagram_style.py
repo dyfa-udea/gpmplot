@@ -237,7 +237,8 @@ def draw_response_frame(ax, responses, bounds, *, fill: str, style=None, fill_in
     style = resolve_style(style)
     s, txt = style["frame"], style["text"]
     _base(ax, DIAMOND, fill, style, fill_index)
-    for t, axis in zip_levels([linear_grid_levels(*bounds[k], style, s["grid_levels"]) for k in (0, 1)]):
+    levels = [linear_grid_levels(bounds[k][0], bounds[k][1], style, s["grid_levels"]) for k in (0, 1)]
+    for t, axis in zip_levels(levels):
         if s["grid_visible"]:
             uv = np.array([[t, 0], [t, 1]]) if axis == 0 else np.array([[0, t], [1, t]])
             y = uv * (bounds[:, 1]-bounds[:, 0]) + bounds[:, 0]
