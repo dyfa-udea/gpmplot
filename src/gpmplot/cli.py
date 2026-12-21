@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from . import __version__
 from .architectures import load_matrix_config, validate_matrix
 from .companions import export_companions
 from .demo_layout import render
@@ -70,6 +71,7 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog="gpmplot",
         description="Linked DTPM, TRPM and CMFM diagrams for supplied responses; no model fitting.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     demo_cmd = sub.add_parser("demo", help="Generate the bundled synthetic gallery for DTPM, TRPM and CMFM")
     demo_cmd.add_argument("--out", default="Demo_output",

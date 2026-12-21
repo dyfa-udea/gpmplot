@@ -6,6 +6,8 @@ joint matrices. The three share one response diamond, style and profile system.
 The package draws provided responses and does not fit a prediction model.
 """
 
+from importlib.metadata import PackageNotFoundError, version as _version
+
 from .encoding import EncodedInputs, VariableSpec, decode_inputs, encode_inputs
 from .api import encode, decode
 from .geometry import diamond_to_response, response_to_diamond, ternary_to_xy, xy_to_ternary
@@ -29,7 +31,13 @@ from .crossing import (crossing_index, describe_crossing, expected_matrix, group
 from .layers import wilson_interval
 from .state import FigureState
 
+try:
+    __version__ = _version("gpmplot")
+except PackageNotFoundError:  # Imported from a source tree that is not installed.
+    __version__ = "0+unknown"
+
 __all__ = [
+    "__version__",
     "VariableSpec",
     "encode", "decode",
     "EncodedInputs",

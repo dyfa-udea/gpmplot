@@ -354,6 +354,24 @@ class SuppliedResponseContract(unittest.TestCase):
         fig.canvas.draw()
         plt.close(fig)
 
+    def test_version_has_one_value_everywhere(self):
+        import re
+        import gpmplot
+        from gpmplot.cli import main
+        root = Path(__file__).resolve().parents[1]
+        declared = re.search(r'^version = "([^"]+)"$',
+                             (root / "pyproject.toml").read_text(encoding="utf-8"), re.M)[1]
+        cited = re.search(r"^version: (\S+)$",
+                          (root / "CITATION.cff").read_text(encoding="utf-8"), re.M)[1]
+        self.assertEqual(gpmplot.__version__, declared)
+        self.assertEqual(cited, declared)
+        from contextlib import redirect_stdout
+        from io import StringIO
+        printed = StringIO()
+        with redirect_stdout(printed), self.assertRaises(SystemExit):
+            main(["--version"])
+        self.assertEqual(printed.getvalue().strip(), f"gpmplot {declared}")
+
     def test_package_imports_only_declared_dependencies(self):
         import ast
         import sys
