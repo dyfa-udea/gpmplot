@@ -9,13 +9,13 @@ authors = [{ name = "Freddy Forero Longas" }, { name = "Adriana Pulido Diaz" }]
 description = "Linked dual-ternary, conditional-ratio and joint-matrix diagrams for supplied responses"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24", "matplotlib>=3.6", "PyYAML>=6.0"]
+dependencies = ["numpy>=1.24", "matplotlib>=3.10", "PyYAML>=6.0"]
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "NOTICE.md"]
 keywords = ["ternary plot", "scientific visualization", "food engineering"]
 
 [project.optional-dependencies]
-interactive = ["mplcursors>=0.5"]
+interactive = ["mplcursors>=0.6"]
 test = ["pytest>=8", "pytest-xdist>=3"]
 dev = ["ruff>=0.6", "mypy>=1.10", "types-PyYAML"]
 

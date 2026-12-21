@@ -381,6 +381,24 @@ class SuppliedResponseContract(unittest.TestCase):
             main(["--version"])
         self.assertEqual(printed.getvalue().strip(), f"gpmplot {declared}")
 
+    def test_ci_tests_the_declared_minimum_versions(self):
+        import re
+
+        root = Path(__file__).resolve().parents[1]
+        project = (root / "pyproject.toml").read_text(encoding="utf-8")
+        floors = dict(re.findall(r'"([A-Za-z]+)>=([0-9.]+)"', project))
+        pinned = dict(re.findall(r'"([A-Za-z]+)==([0-9.]+)"',
+                                 (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")))
+        def release(text):
+            """Version numbers without trailing zeros, so 3.10 equals 3.10.0."""
+            parts = [int(part) for part in text.split(".")]
+            while parts and parts[-1] == 0:
+                parts.pop()
+            return parts
+
+        for name in ("numpy", "matplotlib", "PyYAML", "mplcursors"):
+            self.assertEqual(release(pinned[name]), release(floors[name]), name)
+
     def test_package_imports_only_declared_dependencies(self):
         import ast
         import sys

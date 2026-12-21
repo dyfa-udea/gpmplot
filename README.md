@@ -6,7 +6,7 @@ To cite the package, use the metadata in [CITATION.cff](CITATION.cff). Source da
 
 ## Install and run
 
-Install from this directory with `python -m pip install .`. The optional extra `gpmplot[interactive]` adds point picking. All panels are drawn with Matplotlib.
+Install from this directory with `python -m pip install .`. gpmplot needs Python 3.10 or later, NumPy 1.24, Matplotlib 3.10 and PyYAML 6.0; the continuous integration tests these lowest versions. The optional extra `gpmplot[interactive]` adds point picking with mplcursors 0.6 or later. All panels are drawn with Matplotlib.
 
 ```bash
 python -m gpmplot.demo.figure --out Demo_output

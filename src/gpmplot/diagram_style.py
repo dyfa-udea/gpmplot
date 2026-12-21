@@ -118,13 +118,10 @@ def _apply_fill(patch, fill, frame, index):
     if hasattr(patch, "set_hatchcolor"):
         patch.set_hatchcolor(frame["fill_hatch_colors"][index])
     else:
-        # Older Matplotlib versions use the patch edge color for hatch strokes.
+        # Matplotlib 3.10 has no hatch color: hatch strokes take the patch edge color.
         patch.set_edgecolor(frame["fill_hatch_colors"][index])
         patch.set_linewidth(0)
-    if hasattr(patch, "set_hatch_linewidth"):
-        patch.set_hatch_linewidth(frame["fill_hatch_linewidths"][index])
-    elif frame["fill_hatches"][index] and frame["fill_hatch_linewidths"][index] != 1.0:
-        raise ValueError("Custom fill_hatch_linewidths require a Matplotlib version with set_hatch_linewidth")
+    patch.set_hatch_linewidth(frame["fill_hatch_linewidths"][index])
     patch.set_zorder(frame["fill_zorders"][index])
 
 
