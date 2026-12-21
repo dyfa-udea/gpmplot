@@ -279,12 +279,5 @@ class CommandLine(DemoCase):
                              drawn)
 
 
-class P02Module(unittest.TestCase):
-    def test_import_has_no_side_effects(self):
-        from gpmplot.p02 import figure
-        self.assertTrue(callable(figure.main))
-        self.assertFalse(plt.get_fignums())
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Remove the historical observed-data example package and the compatibility module that aliased `gpmplot.demo_layout.render`. Demo is the only bundled case. Import `render` from `gpmplot.demo_layout`.
+- `examples/cases/plot_case_layout.py` draws MAQUI and P06 with the Demo presentation and style.
+
 ## 1.0.0 — first public release, 2026-12-16
 
 - Version 1.0.0 of the code in 0.5.0.dev0, with no change to functions, defaults or outputs.
@@ -15,7 +20,6 @@
 
 - Documentation, docstrings and messages call the response panel a rhombus, as the article does. Style keys and functions keep `diamond` in their names, so configurations and code are unchanged.
 - Remove references to internal research documents from docstrings, tests and example notes.
-- Remove `p02_audit_output/`, a generated P02 output that no file used. `python -m gpmplot.p02.figure` regenerates it.
 
 ## 0.5.0.dev0 — round tick values, 2026-12-14
 
@@ -34,8 +38,7 @@
 ## 0.5.0.dev0 — new name, Matplotlib only, 2026-12-14
 
 - The library, the import package and the command are now called `gpmplot` (geometric property mapping). They were `mpldtpm` until 2026-12-14 and `geopropmap` until 2026-12-15. There is no alias: change `import mpldtpm` or `import geopropmap` to `import gpmplot`. Diagram names, functions, data and coordinates are unchanged.
-- Remove the optional second drawing backend: the argument `ternary_backend`, the option `--ternary-backend`, the style key `frame.native_title_pad` and the extras `ternary` and `p02`. Matplotlib already drew every panel by default, so default figures are unchanged.
-- Fix the packaged P02 example, which stopped with a `NameError` while writing its captions.
+- Remove the optional second drawing backend: the argument `ternary_backend`, the option `--ternary-backend`, the style key `frame.native_title_pad` and the extra `ternary`. Matplotlib already drew every panel by default, so default figures are unchanged.
 
 ## 0.5.0.dev0 — color by a measured quantity, 2026-12-14
 
@@ -67,7 +70,7 @@
 - The command line keeps the proportional Demo presentation with selection, facies, groups, density, modes, panel gap and `--style`. Before, those options changed to the generic layout, which remains available with `--layout standard`.
 - `plot`, `render_profile` and `--target` draw a response target and outline its records. `query_target` and `query-target` accept CMFM.
 - Inputs accept an optional `label`; add `with_labels` and `--labels`. The names of one research case no longer live in the library; they are in `examples/cases/labels.json`.
-- Split the drawing code into `points.py`, `interaction.py`, `facies.py`, `target_view.py`, `companions.py` and `proportional.py`. `p02/figure.py` has a `main()` function and no longer runs when imported.
+- Split the drawing code into `points.py`, `interaction.py`, `facies.py`, `target_view.py`, `companions.py` and `proportional.py`.
 - `density_summary.json` has the same fields from Python and the command line; `occupied_cells` is now `occupied_cells_three_panels`.
 - All earlier Demo images and coordinates are byte-identical. The gallery adds `target/` and `target_cmfm/`.
 
@@ -100,7 +103,7 @@
 
 ## 0.4.0rc15 — embedded descriptions and command help, 2026-12-10
 
-- Replace the obsolete G3 package description, document the Demo entry point, and clarify CLI help for profile/layout fallback, density options, and the P02 calculated reference. Keep help text legible in Windows consoles. No numerical or plotting behavior changed.
+- Replace the obsolete G3 package description, document the Demo entry point, and clarify CLI help for profile/layout fallback, and density options. Keep help text legible in Windows consoles. No numerical or plotting behavior changed.
 
 ## 0.4.0rc13–rc14 — documentation synchronized with the verified local build, 2026-12-10
 
@@ -115,7 +118,6 @@
 
 - Make the deterministic 60-record Demo the software test and tutorial reference, add `mpldtpm demo`, and export four illustrative facies, density, groups, selection, target matches, and five protected profiles.
 - Use the proportional Demo presentation for the main and companion figures. Move the shared legend beside the diamond and make the Demo density colorbar vertical. Keep the generic colorbar orientation configurable.
-- Retain P02 as a historical observed-data example; preserve its source attribution and case-specific thresholds.
 
 ## 0.4.0rc4–rc6 — provenance and profile foundations, 2026-12-10
 
@@ -125,10 +127,9 @@
 
 ## 0.4.0rc3 — English output and documentation audit, 2026-12-10
 
-- Converted bundled P02 figure labels, legends, annotations, selector text, facies labels, reference label, companion filenames, and package documentation to English.
+- Converted bundled figure labels, legends, annotations, selector text, facies labels, reference label, companion filenames, and package documentation to English.
 - Documented every public top-level function and class and added an architecture and dependency inventory.
-- Replaced pandas use in the packaged P02 example with Python's CSV reader; removed unused analysis extras for pandas, SciPy, and scikit-learn.
-- Added an end-to-end test that regenerates P02 and checks English SVG labels and companion filenames.
+- Removed unused analysis extras for pandas, SciPy, and scikit-learn.
 
 ## 0.4.0rc1 — release candidate, 2026-12-08
 

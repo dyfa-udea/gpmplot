@@ -17,6 +17,3 @@ display as adaptations of D-Piper (Moreno Merino et al., 2021, DOI
 the project changelog and methods log. The present rewrite does not by itself
 establish a legal clean-room finding or authorize relicensing. The package
 continues to use GPL-3.0-only pending a separate provenance review.
-
-P02 data and externally sourced thresholds retain
-their own citations independently of this software provenance record.

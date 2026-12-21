@@ -367,8 +367,8 @@ class V02Contract(unittest.TestCase):
                     found |= {alias.name.split(".")[0] for alias in node.names}
                 elif isinstance(node, ast.ImportFrom) and not node.level:
                     found.add(node.module.split(".")[0])
-        self.assertEqual(found - set(sys.stdlib_module_names),
-                         {"gpmplot", "numpy", "matplotlib", "yaml", "mplcursors"})
+        self.assertEqual(found - set(sys.stdlib_module_names) - {"gpmplot"},
+                         {"numpy", "matplotlib", "yaml", "mplcursors"})
 
     def test_compact_layout_and_point_alignment(self):
         import matplotlib.pyplot as plt

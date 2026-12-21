@@ -1,4 +1,4 @@
-"""Render another case with the proportional presentation of the final P02 figure."""
+"""Render a research case with the proportional presentation of the Demo figure."""
 
 import argparse
 import json
@@ -14,7 +14,7 @@ from gpmplot.proportional import (label_responses, label_triangles, place_panels
 
 
 HERE = Path(__file__).resolve().parent
-P02 = Path(__file__).resolve().parents[2] / "src" / "gpmplot" / "p02"
+DEMO = Path(__file__).resolve().parents[2] / "src" / "gpmplot" / "demo"
 
 
 def render(case: str, output: Path) -> None:
@@ -22,8 +22,8 @@ def render(case: str, output: Path) -> None:
     names = json.loads((HERE / "labels.json").read_text(encoding="utf-8"))[case]
     config = with_labels(load_config(source / "config.yaml"), names)
     data = read_csv(source / "data.csv")
-    presentation = json.loads((P02 / "presentation.json").read_text(encoding="utf-8"))
-    style = resolve_style(P02 / "style_markers_by_panel.json")
+    presentation = json.loads((DEMO / "presentation.json").read_text(encoding="utf-8"))
+    style = resolve_style(DEMO / "style.json")
     for name in style["axis_autoscale"]:
         style["axis_autoscale"][name]["enabled"] = True
     fig, axes = plot(data, config, density=False, style=style)
@@ -46,7 +46,7 @@ def render(case: str, output: Path) -> None:
 
     output.mkdir(parents=True, exist_ok=True)
     for fmt in presentation["export_formats"]:
-        save_figure(fig, output / f"{case}_P02_layout.{fmt}", dpi=presentation["export_dpi"],
+        save_figure(fig, output / f"{case}_proportional_layout.{fmt}", dpi=presentation["export_dpi"],
                     bbox_inches="tight", pad_inches=0.08)
     export_coordinates(validate(data, config), output / "coordinates.csv")
     plt.close(fig)

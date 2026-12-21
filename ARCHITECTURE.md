@@ -34,18 +34,17 @@ This document describes the current local implementation. The input panels (tria
 | `query.py` | Filter records of any architecture in two supplied-response intervals. | Target YAML and validated rows to exact memberships. |
 | `style.py` | Merge and validate reproducible public visual settings. | Default and partial style to a resolved style. |
 | `profiles.py` | Resolve five protected presentation profiles from the bundled Demo baseline and verify their source hashes. | Profile name to fresh style and presentation copies. |
-| `proportional.py` | Place the panels and side scales of the proportional layout; shared by `demo_layout.py`, P02 and the case examples. | A plotted figure and a presentation to positioned axes and labels. |
+| `proportional.py` | Place the panels and side scales of the proportional layout; shared by `demo_layout.py` and the case examples. | A plotted figure and a presentation to positioned axes and labels. |
 | `demo_layout.py` | Render the proportional default figure for arbitrary cases. | Data, configuration, profile and output directory to PNG/SVG/PDF, coordinates and manifest. |
 | `cli.py` | Expose Demo generation, validation, plotting, and target queries in the command line. | Files and options to English reports and exports. |
 | `benchmark.py` | Produce deterministic comparison diagnostics for research checks. | Configured cases to metrics and figures. |
 | `demo/generate.py`, `demo/figure.py` | Regenerate the synthetic reference data and export the capability gallery. | Fixed seed and bundled Demo configuration to reproducible files. |
-| `p02/figure.py` | Reproduce the packaged P02 observed-data example. | Published observations and JSON settings to English figures and companion files. |
 
-`demo/` contains the 60-row synthetic CSV, 24 synthetic joint matrices, generator, configuration, illustrative facies and target JSON/YAML, and protected presentation sources. `p02/` retains the published observational example and its provenance as historical research material. `tests/` checks reversible encoding, geometry, styling, density, facies linkage, the CLI, and generated English Demo output. `examples/` contains older synthetic fixtures, a tutorial, and source-attributed research cases.
+`demo/` contains the 60-row synthetic CSV, 24 synthetic joint matrices, generator, configuration, illustrative facies and target JSON/YAML, and protected presentation sources. `tests/` checks reversible encoding, geometry, styling, density, facies linkage, the CLI, and generated English Demo output. `examples/` contains older synthetic fixtures, a tutorial, and source-attributed research cases.
 
 The generic plotting defaults live in `style.py`. `demo/style.json` and `demo/presentation.json` define the protected proportional baseline; `profiles.py` applies distinct color and marker overrides to four alternative profiles. The `gpmplot demo` gallery applies each profile to its main facies figure and uses the default profile for companion layers. The CLI `plot` route and `render_profile()` use the same proportional geometry with every layer; `--layout standard` uses the generic geometry, where a named profile supplies only style settings.
 
-The modules use Python standard-library code, NumPy, Matplotlib, and PyYAML. Interactive point picking optionally uses mplcursors. P02 reads CSV through Python's standard library. SciPy, scikit-learn, and pandas are not runtime dependencies of the package. No D-Piper module is imported or bundled. The public name `piper_cell_collection` and CLI choice `piper` are compatibility identifiers for the local affine-cell implementation.
+The modules use Python standard-library code, NumPy, Matplotlib, and PyYAML. Interactive point picking optionally uses mplcursors. SciPy, scikit-learn, and pandas are not runtime dependencies of the package. No D-Piper module is imported or bundled. The public name `piper_cell_collection` and CLI choice `piper` are compatibility identifiers for the local affine-cell implementation.
 
 [PARAMETERS.md](PARAMETERS.md) documents the style keys specific to TRPM and CMFM.
 

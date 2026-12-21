@@ -24,5 +24,4 @@ gpmplot = "gpmplot.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"gpmplot.p02" = ["*.csv", "*.yaml", "*.json", "README.md"]
 "gpmplot.demo" = ["*.csv", "*.yaml", "*.json", "README.md"]

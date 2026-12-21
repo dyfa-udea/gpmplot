@@ -4,4 +4,4 @@ Every new visual feature must be a public, reproducible parameter. Put defaults 
 
 Return Matplotlib artists and axes for adjustments without a dedicated DTPM setting; do not block `Artist.set(...)`. Do not use Pylustrator as a runtime dependency or as a source of truth for geometry or data.
 
-Software tests use the bundled Demo data, never P02 or another research case. When Demo lacks a needed situation, edit a copy of its records inside the test.
+Software tests use the bundled Demo data, never a research case. When Demo lacks a needed situation, edit a copy of its records inside the test.
