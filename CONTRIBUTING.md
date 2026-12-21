@@ -11,3 +11,9 @@ Before a commit, run the checks of the continuous integration: `ruff check src t
 `tests/test_visual.py` compares the Demo gallery with reduced reference images in `tests/baseline`. The references hold for the Matplotlib version in `tests/baseline/matplotlib_version.txt`, because the layout follows measured text sizes; other versions skip the test. After an intended visual change, install that version, run `GPMPLOT_UPDATE_BASELINES=1 python -m pytest tests/test_visual.py`, inspect the new images and commit them. To move the references to a new Matplotlib release, run the same command with that release installed.
 
 The documentation site is built from `README.md`, `PARAMETERS.md`, `ARCHITECTURE.md`, this file and the docstrings; `docs/` holds only the page list and the API page. Check it with `mkdocs build --strict` after `pip install -e ".[docs]"`. Docstrings use the NumPy format.
+
+## Release
+
+A release is made by pushing a tag `vX.Y.Z` on `master`. `.github/workflows/release.yml` then checks that the tag, `pyproject.toml` and `CITATION.cff` name the same version, builds and tests the distributions, publishes them to PyPI and creates the GitHub release; the Zenodo integration archives that release with a new DOI. Write the changes of the new version in `CHANGELOG.md` before the tag.
+
+PyPI accepts the upload without a stored token once the project lists a trusted publisher: owner `dyfa-udea`, repository `gpmplot`, workflow `release.yml`, environment `pypi` (on PyPI: Publishing, Add a new pending publisher, for the first release). The repository needs an environment named `pypi` under Settings, Environments.

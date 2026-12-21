@@ -1,4 +1,4 @@
-include README.md ARCHITECTURE.md PARAMETERS.md LICENSE NOTICE.md CHANGELOG.md CITATION.cff
+include README.md ARCHITECTURE.md PARAMETERS.md CONTRIBUTING.md LICENSE NOTICE.md CHANGELOG.md CITATION.cff
 recursive-include examples *.csv *.yaml *.ipynb *.py *.md
 recursive-include examples *.json
 recursive-include tests *.py

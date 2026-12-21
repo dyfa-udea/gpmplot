@@ -13,6 +13,22 @@ dependencies = ["numpy>=1.24", "matplotlib>=3.10", "PyYAML>=6.0"]
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "NOTICE.md"]
 keywords = ["ternary plot", "scientific visualization", "food engineering"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Framework :: Matplotlib",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/dyfa-udea/gpmplot"
+Documentation = "https://dyfa-udea.github.io/gpmplot/"
+Source = "https://github.com/dyfa-udea/gpmplot"
+Issues = "https://github.com/dyfa-udea/gpmplot/issues"
 
 [project.optional-dependencies]
 interactive = ["mplcursors>=0.6"]
