@@ -68,13 +68,18 @@ def demo_gallery():
     """Build the complete Demo gallery once per test process and return its folder.
 
     Building it takes most of the test time, so every test that reads gallery
-    files shares one copy. The folder is removed when the process ends.
+    files shares one copy. The folder is removed when the process ends. It is
+    drawn with the Matplotlib defaults, so a local matplotlibrc (another font,
+    for example) cannot change the images that tests/test_visual.py compares.
     """
     global _GALLERY
     if _GALLERY is None:
+        import matplotlib
+
         from gpmplot.demo.figure import build
         folder = Path(tempfile.mkdtemp(prefix="gpmplot-demo-"))
         atexit.register(shutil.rmtree, folder, True)
-        build(folder)
+        with matplotlib.style.context("default"):
+            build(folder)
         _GALLERY = folder
     return _GALLERY
