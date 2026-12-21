@@ -4,6 +4,8 @@
 
 To cite the package, use the metadata in [CITATION.cff](CITATION.cff). Source data and thresholds keep their own citations. [NOTICE.md](NOTICE.md) records the software provenance review, and [ARCHITECTURE.md](ARCHITECTURE.md) explains each module and its dependencies.
 
+The documentation, with a reference of every public function, is at <https://dyfa-udea.github.io/gpmplot/>. `mkdocs build` writes the same site from this repository after `pip install ".[docs]"`.
+
 ## Install and run
 
 Install from this directory with `python -m pip install .`. gpmplot needs Python 3.10 or later, NumPy 1.24, Matplotlib 3.10 and PyYAML 6.0; the continuous integration tests these lowest versions. The optional extra `gpmplot[interactive]` adds point picking with mplcursors 0.6 or later. All panels are drawn with Matplotlib.

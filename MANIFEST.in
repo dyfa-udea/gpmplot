@@ -3,3 +3,5 @@ recursive-include examples *.csv *.yaml *.ipynb *.py *.md
 recursive-include examples *.json
 recursive-include tests *.py
 recursive-include tests/baseline *.png *.txt
+include mkdocs.yml
+recursive-include docs *.md *.py

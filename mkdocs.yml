@@ -1,0 +1,44 @@
+site_name: gpmplot
+site_description: Dual ternary, ratio and joint-matrix property maps for six inputs and two supplied responses.
+site_url: https://dyfa-udea.github.io/gpmplot/
+repo_url: https://github.com/dyfa-udea/gpmplot
+edit_uri: ""
+strict: true
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+
+nav:
+  - Home: index.md
+  - Parameters: PARAMETERS.md
+  - Architecture: ARCHITECTURE.md
+  - API reference: api.md
+  - Contributing: CONTRIBUTING.md
+
+hooks:
+  - docs/hooks.py
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_source: false
+            members_order: source
+            separate_signature: true
+            show_signature_annotations: true
+            merge_init_into_class: true
