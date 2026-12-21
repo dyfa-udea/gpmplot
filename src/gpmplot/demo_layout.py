@@ -11,7 +11,7 @@ from .export import close_on_error, content_box, save_figure
 from .facies_view import export_facies_views
 from .layers import matrix_note, restore_layers
 from .legends import finish_legends
-from .plotting import plot
+from .plotting import density_options, plot
 from .profiles import DEFAULT_PROFILE, _merge, resolve_profile
 from .proportional import (label_ratios, label_responses, label_triangles, place_panels,
                            place_response, ratio_note, show_selected_ids, stretch_rhombus, ternary_note,
@@ -138,24 +138,19 @@ def _default_stem(case, profile, architecture):
 @close_on_error
 def render(data, config, output: Path, case: str = "DTPM", *,
            profile: str = DEFAULT_PROFILE, response_facies=None,
-           reference_points=None, density=False, density_bins: int = 12,
-           density_method: str = "linear", density_classes: int = 6,
-           density_geometry: str = "hex", group_by=None,
+           reference_points=None, density=False, group_by=None,
            selected_ids=(), label_selected=False, target=None, facies_focus=None,
            export_views=False, views_folder="views", views_prefix="facies", view_label=None,
            architecture: str = "dtpm", matrix_ids=None, mode: str = "P", hybrid=None,
-           crossing=None, third_ratio=None, outcome=None, paths=None, color_value=None,
-           style_overrides=None, presentation_overrides=None, stem=None) -> dict:
+           layers=None, style_overrides=None, presentation_overrides=None, stem=None) -> dict:
     """Export any data layer using one proportional profile and shared geometry.
 
     The same profile drives DTPM, TRPM and CMFM.
 
     Parameters
     ----------
-    data, config, architecture, density, density_bins, density_method, \
-density_classes, density_geometry, group_by, selected_ids, response_facies, \
-matrix_ids, mode, hybrid, target, crossing, third_ratio, outcome, paths, \
-color_value
+    data, config, architecture, density, group_by, selected_ids, response_facies, \
+matrix_ids, mode, hybrid, target, layers
         Same meaning as in ``plot``; density is off unless requested.
     output : path
         Folder for the figure, coordinates and manifest.
@@ -191,14 +186,10 @@ color_value
                                         presentation_overrides)
     rows = normalized_records(data, config)
     selected_ids = normalized_ids(selected_ids)
-    fig, axes = plot(rows, config, density=density, density_bins=density_bins,
-                     density_method=density_method, density_classes=density_classes,
-                     density_geometry=density_geometry, group_by=group_by,
+    fig, axes = plot(rows, config, density=density, group_by=group_by,
                      response_facies=response_facies, selected_ids=selected_ids,
                      style=style, architecture=architecture, matrix_ids=matrix_ids,
-                     mode=mode, hybrid=hybrid, target=target, crossing=crossing,
-                     third_ratio=third_ratio, outcome=outcome, paths=paths,
-                     color_value=color_value)
+                     mode=mode, hybrid=hybrid, target=target, layers=layers)
     if reference_points:
         add_reference_points(fig, axes, config, reference_points, style=style)
     _arrange(fig, axes, presentation, mode, label_selected and bool(selected_ids))
@@ -218,8 +209,9 @@ color_value
             {"bbox_inches": "tight", "pad_inches": 0.08})
     for fmt in presentation["export_formats"]:
         save_figure(fig, output / f"{stem}.{fmt}", dpi=presentation["export_dpi"], **crop)
-    export_companions(fig, rows, config, output, density_geometry=density_geometry,
-                      density_bins=density_bins)
+    cells = density_options(density)[1]
+    export_companions(fig, rows, config, output, density_geometry=cells["geometry"],
+                      density_bins=cells["bins"])
     if reference_points:
         (output / "reference_points.json").write_text(
             json.dumps(fig.gpm.reference_points, indent=2), encoding="utf-8")

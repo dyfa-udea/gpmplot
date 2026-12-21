@@ -1,5 +1,7 @@
 """Three ordinary Matplotlib axes with shared record IDs."""
 
+from collections.abc import Mapping
+
 import matplotlib as mpl
 from matplotlib.axes import Axes
 from matplotlib.collections import PolyCollection
@@ -17,7 +19,7 @@ from .export import close_on_error
 from .facies import draw_facies_regions, facies_legend, response_facies_classes
 from .facies_view import attach_facies_view
 from .interaction import attach_cursor
-from .architectures import trpm_coordinates
+from .architectures import MatrixConfig, trpm_coordinates
 from .points import draw_records, label_placement
 from .ratio_view import apply_ratio_display, draw_ratio_frame
 from .magnitude import add_magnitude_legend, magnitude_scale
@@ -136,6 +138,46 @@ def _write_figure_texts(fig, report, config, style, *, density, ratio):
                  ha="center", fontsize=txt["footer_size"], color=frame["muted"])
 
 
+DENSITY_OPTIONS = {"bins": 12, "method": "linear", "classes": 6, "geometry": "hex"}
+"""Defaults of the ``density`` mapping of ``plot``: cells per side, frequency
+scale, number of color classes, and ``hex`` or ``affine`` cells."""
+LAYER_NAMES = ("crossing", "third_ratio", "outcome", "paths", "color_value")
+"""Keys of the ``layers`` mapping of ``plot``."""
+
+
+def density_options(density):
+    """Split ``density`` into the on/off choice and the complete cell options.
+
+    ``True``, ``False`` and ``None`` (automatic) keep the default cells. A mapping
+    switches the layer on unless it gives ``"enabled"`` (``True``, ``False`` or
+    ``None``) and overrides any key of ``DENSITY_OPTIONS``.
+    """
+    if density is None or isinstance(density, bool):
+        return density, dict(DENSITY_OPTIONS)
+    if not isinstance(density, Mapping):
+        raise ValueError("density must be True, False, None or a mapping")
+    unknown = set(density) - {"enabled", *DENSITY_OPTIONS}
+    if unknown:
+        raise ValueError(f"Unknown density option(s): {sorted(unknown)}")
+    enabled = density.get("enabled", True)
+    if enabled is not None and not isinstance(enabled, bool):
+        raise ValueError("density.enabled must be True, False or None")
+    return enabled, {**DENSITY_OPTIONS,
+                     **{key: value for key, value in density.items() if key != "enabled"}}
+
+
+def layer_options(layers):
+    """Return the optional layer requests by name, rejecting unknown names."""
+    if layers is None:
+        return {}
+    if not isinstance(layers, Mapping):
+        raise ValueError("layers must be a mapping")
+    unknown = set(layers) - set(LAYER_NAMES)
+    if unknown:
+        raise ValueError(f"Unknown layer(s): {sorted(unknown)}; use {list(LAYER_NAMES)}")
+    return dict(layers)
+
+
 def _resolve_density(density, *, n_rows, facies, interactive, selected, bins, geometry, dens):
     """Choose the density layer and reject combinations that would hide records."""
     if density is None:
@@ -145,9 +187,9 @@ def _resolve_density(density, *, n_rows, facies, interactive, selected, bins, ge
     if interactive and density and not selected:
         raise ValueError("interactive density requires selected_ids, or use density=False")
     if not isinstance(bins, int) or bins < 2:
-        raise ValueError("density_bins must be an integer >= 2")
+        raise ValueError("density bins must be an integer >= 2")
     if geometry not in ("hex", "affine"):
-        raise ValueError("density_geometry must be 'hex' or 'affine'")
+        raise ValueError("density geometry must be 'hex' or 'affine'")
     return density
 
 
@@ -288,16 +330,12 @@ def _plot_impl(data, config: Config, *, selected_ids=(), density: bool | None = 
 
 
 @close_on_error
-def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
-         density_bins: int = 12, density_method: str = "linear",
-         density_classes: int = 6, density_geometry: str = "hex",
-         group_by: str | None = None, response_facies=None,
-         panel_gap: float | None = None,
-         interactive: bool = False,
-         figsize: tuple[float, float] | None = None, style=None,
-         architecture: str = "dtpm", mode: str = "P", hybrid=None, matrix_ids=None,
-         target=None, crossing=None, third_ratio=None, outcome=None, paths=None,
-         color_value=None):
+def plot(data, config: Config | MatrixConfig, *, architecture: str = "dtpm",
+         selected_ids=(), density: bool | Mapping | None = None,
+         group_by: str | None = None, response_facies=None, target=None,
+         layers: Mapping | None = None, mode: str = "P", hybrid=None, matrix_ids=None,
+         panel_gap: float | None = None, interactive: bool = False,
+         figsize: tuple[float, float] | None = None, style=None):
     """Draw DTPM by default, or opt into TRPM/CMFM with supplied responses.
 
     Parameters
@@ -308,12 +346,12 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
         ``Config`` for DTPM and TRPM; ``MatrixConfig`` for CMFM.
     selected_ids : iterable
         Record IDs to highlight.
-    density : bool or None
+    density : bool, None or mapping
         Density layer; None turns it on above ``style.density.auto_threshold``
-        drawable records. Not available in CMFM.
-    density_bins, density_method, density_classes, density_geometry
-        Cells per side, frequency scale, number of color classes, and ``hex`` or
-        ``affine`` (local affine) cells.
+        drawable records. A mapping turns it on and sets ``bins`` (cells per side,
+        12), ``method`` (frequency scale, ``linear``), ``classes`` (color classes,
+        6) and ``geometry`` (``hex`` or ``affine`` cells); ``"enabled": None`` keeps
+        the automatic choice. Not available in CMFM.
     group_by : str
         Categorical column that colors the points; excludes ``response_facies``.
     response_facies : mapping
@@ -340,24 +378,27 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
     target : sequence
         Two closed response intervals, ``[[low, high], [low, high]]``, drawn in the
         diamond; the matching records are outlined in every panel with points.
-    crossing : str or True
-        Show by marker area, in the diamond, how much of each joint matrix its
-        totals hide (0 to 1; see ``crossing_index``). DTPM and TRPM take the name of
-        the column that holds it; CMFM computes it from its cells with True.
-    third_ratio : mapping
-        TRPM only: ``panel`` (A or B), ``numerator`` and ``of`` name two columns, and
-        the optional ``label`` the color scale. Colors that rhombus by their quotient.
-    color_value : mapping
-        DTPM and TRPM: ``column`` names one measured quantity that colors the markers of
-        every panel; optional ``label`` and ``range``, the limits of the color scale.
-    outcome : mapping
-        With ``response_facies``: ``column`` and the value or values that count as
-        ``positive``; optional ``label``, and ``unit``, a column with the independent
-        unit of each record, such as its publication. Writes positive / reported in
-        each facies region. Blank values are not counted.
-    paths : sequence or mapping
-        Lists of record IDs joined by arrows in that order, or a mapping with the
-        columns ``group`` and ``order`` and an optional ``label``.
+    layers : mapping
+        Optional layers, by name (DTPM, TRPM and CMFM unless stated):
+
+        crossing : str or True
+            Show by marker area, in the diamond, how much of each joint matrix its
+            totals hide (0 to 1; see ``crossing_index``). DTPM and TRPM take the name of
+            the column that holds it; CMFM computes it from its cells with True.
+        third_ratio : mapping
+            TRPM only: ``panel`` (A or B), ``numerator`` and ``of`` name two columns, and
+            the optional ``label`` the color scale. Colors that rhombus by their quotient.
+        color_value : mapping
+            DTPM and TRPM: ``column`` names one measured quantity that colors the markers of
+            every panel; optional ``label`` and ``range``, the limits of the color scale.
+        outcome : mapping
+            With ``response_facies``: ``column`` and the value or values that count as
+            ``positive``; optional ``label``, and ``unit``, a column with the independent
+            unit of each record, such as its publication. Writes positive / reported in
+            each facies region. Blank values are not counted.
+        paths : sequence or mapping
+            Lists of record IDs joined by arrows in that order, or a mapping with the
+            columns ``group`` and ``order`` and an optional ``label``.
 
     Returns
     -------
@@ -373,14 +414,15 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
         matrix_ids = normalized_ids(matrix_ids)
     from .modes import decorate_mode, prepare_mode
     by_id = prepare_mode(data, config, mode, hybrid)
+    density, cells = density_options(density)
+    requests = layer_options(layers)
     if mode == "H":
         if density is True:
             raise ValueError("H mode requires individual record markers; density must be off")
         density = False if architecture != "cmfm" else density
     resolved = resolve_style(style)
     layers = prepare_layers(data, config, resolved, architecture=architecture,
-                            crossing=crossing, third_ratio=third_ratio, outcome=outcome,
-                            paths=paths, color_value=color_value, density=density,
+                            **requests, density=density,
                             has_facies=response_facies is not None,
                             grouped=group_by is not None)
     if layers and architecture != "cmfm":
@@ -406,9 +448,9 @@ def plot(data, config: Config, *, selected_ids=(), density: bool | None = None,
         raise ValueError("matrix_ids requires architecture='cmfm'")
     with mpl.rc_context(resolved["canvas"]["rc"]):
         fig, axes = _plot_impl(data, config, selected_ids=selected_ids, density=density,
-                          density_bins=density_bins, density_method=density_method,
-                          density_classes=density_classes,
-                          density_geometry=density_geometry, group_by=group_by,
+                          density_bins=cells["bins"], density_method=cells["method"],
+                          density_classes=cells["classes"],
+                          density_geometry=cells["geometry"], group_by=group_by,
                           response_facies=response_facies,
                           panel_gap=panel_gap,
                           interactive=interactive, figsize=figsize, style=resolved,

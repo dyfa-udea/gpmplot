@@ -42,7 +42,7 @@ class DensityDisplay(unittest.TestCase):
     def test_plot_options_preserve_linked_ids(self):
         cfg = demo_config()
         rows = demo_rows()
-        fig, axes = plot(rows, cfg, density=True, density_method="quantile",
+        fig, axes = plot(rows, cfg, density={"method": "quantile"},
                          selected_ids=["DEMO-001"])
         self.assertEqual(fig.gpm.density_scale.method, "quantile")
         self.assertEqual(len(axes), 3)
@@ -67,7 +67,7 @@ class DensityDisplay(unittest.TestCase):
     def test_shape_following_plot_exports_same_ids(self):
         cfg = demo_config()
         rows = demo_rows()
-        fig, axes = plot(rows, cfg, density=True, density_geometry="affine",
+        fig, axes = plot(rows, cfg, density={"geometry": "affine"},
                          selected_ids=["DEMO-001"])
         self.assertEqual(fig.gpm.density_scale.observations, 180)
         self.assertTrue(all(any(text.get_text() == "DEMO-001" for text in ax.texts)
@@ -80,6 +80,19 @@ class DensityDisplay(unittest.TestCase):
         fig, _ = plot(rows, cfg, density=False, group_by="batch")
         self.assertEqual(len(fig.legends[0].texts), 2)
         plt.close(fig)
+
+    def test_density_and_layer_mappings_reject_unknown_keys(self):
+        from gpmplot.plotting import DENSITY_OPTIONS, density_options, layer_options
+        self.assertEqual(density_options(None), (None, DENSITY_OPTIONS))
+        self.assertEqual(density_options({"bins": 8}), (True, {**DENSITY_OPTIONS, "bins": 8}))
+        self.assertEqual(density_options({"enabled": None})[0], None)
+        for bad in ({"bin": 8}, {"enabled": "yes"}, "on"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                density_options(bad)
+        with self.assertRaisesRegex(ValueError, "Unknown layer"):
+            layer_options({"crosing": "x"})
+        with self.assertRaisesRegex(ValueError, "Unknown layer"):
+            plot(four_records(), demo_config(), layers={"path": []})
 
 
 if __name__ == "__main__":

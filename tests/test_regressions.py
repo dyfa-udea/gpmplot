@@ -56,7 +56,7 @@ class Regressions(unittest.TestCase):
 
     def test_local_cells_also_stretch(self):
         config, rows, _ = demo()
-        _, axes = plot(rows, config, density=True, density_geometry="affine")
+        _, axes = plot(rows, config, density={"geometry": "affine"})
         cells = axes[2].collections[0]
         before = [path.vertices.copy() for path in cells.get_paths()]
         demo_layout.stretch_rhombus(axes[2], 2, (-2, 2))
@@ -140,7 +140,7 @@ class Regressions(unittest.TestCase):
             with self.assertRaises(OSError):
                 demo_layout.render(rows, config, folder)
         with self.assertRaises(ValueError):
-            plot(rows, config, density=True, density_method="unknown")
+            plot(rows, config, density={"method": "unknown"})
         self.assertEqual(plt.get_fignums(), [own.number])
 
 

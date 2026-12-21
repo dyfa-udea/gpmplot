@@ -32,18 +32,19 @@ def build_layers(out: Path, matrix_rows, matrix_config, facies) -> dict:
     totals, config = margin_records(grouped, grouped_config, group_labels=("Types", "Classes"))
     rules = {"axes": [{**rule, "transition": width}
                       for rule, width in zip(facies["axes"], (1.5, .12))]}
-    common = dict(response_facies=rules, paths=[["MATRIX-01", "MATRIX-02", "MATRIX-05"]],
-                  outcome={"column": "accepted", "positive": "yes", "label": "accepted"},
-                  view_label="optional layers")
+    shared = {"paths": [["MATRIX-01", "MATRIX-02", "MATRIX-05"]],
+              "outcome": {"column": "accepted", "positive": "yes", "label": "accepted"}}
+    common = dict(response_facies=rules, view_label="optional layers")
     look = {"outcome": {"min_records": 4}}
-    render(totals, config, out, "Demo", stem="DTPM", crossing="crossing",
+    render(totals, config, out, "Demo", stem="DTPM",
+           layers={**shared, "crossing": "crossing"}, style_overrides=look, **common)
+    render(totals, config, out / "trpm", "Demo", stem="TRPM", architecture="trpm",
+           layers={**shared, "crossing": "crossing",
+                   "third_ratio": {"panel": "B", "numerator": "class_d", "of": "class_cd",
+                                   "label": "Class D within C + D (%)"}},
            style_overrides=look, **common)
-    render(totals, config, out / "trpm", "Demo", stem="TRPM", crossing="crossing",
-           architecture="trpm",
-           third_ratio={"panel": "B", "numerator": "class_d", "of": "class_cd",
-                        "label": "Class D within C + D (%)"},
-           style_overrides=look, **common)
-    result = render(grouped, grouped_config, out / "cmfm", "Demo", stem="CMFM", crossing=True,
+    result = render(grouped, grouped_config, out / "cmfm", "Demo", stem="CMFM",
+                    layers={**shared, "crossing": True},
                     architecture="cmfm", matrix_ids=["MATRIX-01", "MATRIX-02"],
                     style_overrides={**look, "crossing": {"marks_visible": True,
                                                           "bounds_visible": True}}, **common)

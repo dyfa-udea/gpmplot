@@ -98,7 +98,7 @@ class CrossingNumbers(DemoCase):
             self.assertEqual(row["hardness_supplied"], source["hardness_supplied"])
             self.assertNotIn("matrix", row)
         self.assertEqual(self.matrices, before)
-        fig, _ = plot(totals, six, crossing="crossing")
+        fig, _ = plot(totals, six, layers={"crossing": "crossing"})
         self.assertEqual(len(self.sizes(fig)), len(totals))
         with self.assertRaises(ValueError):
             margin_records(self.matrices, self.matrix_config)  # Four columns.
@@ -121,7 +121,7 @@ class Layers(DemoCase):
                 plain, _ = plot(self.rows, self.config, architecture=architecture,
                                 density=False, style=style)
                 fig, _ = plot(self.rows, self.config, architecture=architecture,
-                              crossing="hidden", style=style)
+                              layers={"crossing": "hidden"}, style=style)
                 self.assertEqual(self.positions(plain), self.positions(fig))
                 self.assertEqual(self.sizes(plain, 0), self.sizes(fig, 0))
                 sizes, base = self.sizes(fig), DEFAULT_STYLE["markers"]["size"]
@@ -132,7 +132,7 @@ class Layers(DemoCase):
         ids = ["MATRIX-01", "MATRIX-02"]
         plain, _ = plot(self.matrices, self.matrix_config, architecture="cmfm", matrix_ids=ids)
         fig, axes = plot(self.matrices, self.matrix_config, architecture="cmfm", matrix_ids=ids,
-                         crossing=True, style={"crossing": {"marks_visible": True,
+                         layers={"crossing": True}, style={"crossing": {"marks_visible": True,
                                                             "bounds_visible": True}})
         self.assertEqual(self.positions(plain), self.positions(fig))
         m = np.array(self.matrices[0]["matrix"])
@@ -150,7 +150,7 @@ class Layers(DemoCase):
     def test_third_ratio_colors_one_rhombus(self):
         spec = {"panel": "A", "numerator": "part", "of": "fiber", "label": "Soluble fiber (%)"}
         self.rows[0].update(fiber=0, part=0)
-        fig, axes = plot(self.rows, self.config, architecture="trpm", third_ratio=spec)
+        fig, axes = plot(self.rows, self.config, architecture="trpm", layers={"third_ratio": spec})
         cmap = matplotlib.colormaps["viridis"]
         checked = 0
         for artist, rid in fig.gpm.artists["points"].items():
@@ -166,7 +166,7 @@ class Layers(DemoCase):
         self.rows[1]["part"] = 1e6
         for options in ({"architecture": "trpm"}, {"architecture": "dtpm"}):
             with self.assertRaises(ValueError):
-                plot(self.rows, self.config, third_ratio=spec, **options)
+                plot(self.rows, self.config, layers={"third_ratio": spec}, **options)
 
     def test_color_value_colors_every_panel_and_moves_nothing(self):
         column = self.config.responses[0].column
@@ -179,7 +179,7 @@ class Layers(DemoCase):
         for architecture in ("dtpm", "trpm"):
             plain, _ = plot(self.rows, self.config, density=False, architecture=architecture)
             fig, axes = plot(self.rows, self.config, density=False, architecture=architecture,
-                             color_value=spec)
+                             layers={"color_value": spec})
             self.assertEqual(self.positions(plain), self.positions(fig))
             seen = set()
             for artist, rid in fig.gpm.artists["points"].items():
@@ -195,12 +195,12 @@ class Layers(DemoCase):
         for bad in ({}, {"column": "absent"}, {"column": "shade", "range": [0, 1]},
                     {"column": "shade", "range": [5, 5]}, {"column": "shade", "extra": 1}):
             with self.assertRaises(ValueError):
-                plot(self.rows, self.config, color_value=bad)
+                plot(self.rows, self.config, layers={"color_value": bad})
         for other in ({"response_facies": self.facies}, {"group_by": "source"}, {"density": True}):
             with self.assertRaises(ValueError):
-                plot(self.rows, self.config, color_value={"column": column}, **other)
+                plot(self.rows, self.config, layers={"color_value": {"column": column}}, **other)
         with self.assertRaises(ValueError):
-            plot(self.matrices, self.matrix_config, architecture="cmfm", color_value=spec)
+            plot(self.matrices, self.matrix_config, architecture="cmfm", layers={"color_value": spec})
 
     def test_target_legend_can_name_both_kinds_of_record(self):
         bounds = [list(response.bounds) for response in self.config.responses]
@@ -275,7 +275,7 @@ class Layers(DemoCase):
 
     def test_outcome_counts_reported_records(self):
         spec = {"column": "result", "positive": "yes", "label": "accepted", "unit": "source"}
-        fig, axes = plot(self.rows, self.config, response_facies=self.facies, outcome=spec,
+        fig, axes = plot(self.rows, self.config, response_facies=self.facies, layers={"outcome": spec},
                          style={"outcome": {"min_records": 12}})
         regions = fig.gpm.layers["outcome"]["regions"]
         self.assertEqual(sum(r["positive"] for r in regions), 20)
@@ -290,13 +290,13 @@ class Layers(DemoCase):
         for bad in ({"column": "result"}, {"column": "x", "positive": "yes"},
                     {"column": "result", "positive": "Yes"}):
             with self.assertRaises(ValueError):
-                plot(self.rows, self.config, response_facies=self.facies, outcome=bad)
+                plot(self.rows, self.config, response_facies=self.facies, layers={"outcome": bad})
         with self.assertRaises(ValueError):
-            plot(self.rows, self.config, outcome=spec)
+            plot(self.rows, self.config, layers={"outcome": spec})
 
     def test_paths_follow_the_declared_order(self):
         ids = [row[self.id] for row in self.rows[:3]]
-        fig, axes = plot(self.rows, self.config, paths={"group": "batch", "order": "step"})
+        fig, axes = plot(self.rows, self.config, layers={"paths": {"group": "batch", "order": "step"}})
         layer = fig.gpm.layers["paths"]
         self.assertEqual(layer["lists"], [ids[::-1]])
         arrows = [note for note in fig.gpm.artists["layer_notes"] if note.axes is axes[-1]]
@@ -304,21 +304,21 @@ class Layers(DemoCase):
         np.testing.assert_allclose(arrows[0].xy, positions[ids[1]][0])
         np.testing.assert_allclose(arrows[0].xyann, positions[ids[2]][0])
         self.rows[1]["hardness_supplied"] = 999  # No position in the diamond.
-        fig, _ = plot(self.rows, self.config, paths=[ids])
+        fig, _ = plot(self.rows, self.config, layers={"paths": [ids]})
         self.assertEqual(fig.gpm.layers["paths"]["steps_by_panel"]["R"],
                          {"drawn": 0, "without_position": 2, "same_position": 0})
         for bad in ([[ids[0]]], [["nope", ids[0]]], "text", {"group": "batch"}):
             with self.assertRaises(ValueError):
-                plot(self.rows, self.config, paths=bad)
+                plot(self.rows, self.config, layers={"paths": bad})
         with self.assertRaises(ValueError):
-            plot(self.rows, self.config, paths=[ids], density=True)
+            plot(self.rows, self.config, layers={"paths": [ids]}, density=True)
 
     def test_proportional_layout_keeps_arrows_on_their_records(self):
         ids = [row[self.id] for row in self.rows[:2]]
         for architecture in ("dtpm", "trpm"):
             style, presentation = _resolve_look("demo", architecture, None, None)
             fig, axes = plot(self.rows, self.config, architecture=architecture, style=style,
-                             paths=[ids])
+                             layers={"paths": [ids]})
             _arrange(fig, axes, presentation, "P", False)
             for note in fig.gpm.artists["layer_notes"]:
                 found = record_positions(fig, note.axes)
@@ -365,7 +365,7 @@ class Layers(DemoCase):
                 resolve_style(bad)
         self.rows[0]["hidden"] = 1.2
         with self.assertRaises(ValueError):
-            plot(self.rows, self.config, crossing="hidden")
+            plot(self.rows, self.config, layers={"crossing": "hidden"})
 
     def texts(self, fig):
         """Return every visible text of a figure, legends included."""
@@ -409,8 +409,7 @@ class Layers(DemoCase):
                 "markers": {"selected_by_id": {"DEMO-001": {"edgecolor": "red"}},
                             "selected_legend": True}}
         fig, _ = plot(self.rows, self.config, density=False, response_facies=self.facies,
-                      crossing="hidden", outcome={"column": "result", "positive": "yes"},
-                      paths=[["DEMO-001", "DEMO-002"]], selected_ids=["DEMO-001"], style=look)
+                      layers={"crossing": "hidden", "outcome": {"column": "result", "positive": "yes"}, "paths": [["DEMO-001", "DEMO-002"]]}, selected_ids=["DEMO-001"], style=look)
         notes = [note for note in fig.gpm.artists["layer_notes"] if note.get_text()]
         self.assertTrue(notes)
         for note in notes:
@@ -440,7 +439,7 @@ class Layers(DemoCase):
 
         for length in (2, 7):
             fig, _ = plot(self.rows, self.config, architecture="trpm", density=False,
-                          third_ratio={"panel": "A", "numerator": "part", "of": "fiber"},
+                          layers={"third_ratio": {"panel": "A", "numerator": "part", "of": "fiber"}},
                           style={"third_ratio": {"tick_length": length}})
             bar = fig.gpm.artists["third_ratio_colorbar"]
             self.assertEqual(bar.ax.yaxis.get_major_ticks()[0].tick2line.get_markersize(), length)
@@ -468,7 +467,7 @@ class DensityCellTests(unittest.TestCase):
         """Cells with a separate offset disappear from PDF files when the offset is negative."""
         rows, config = read_csv(CASE / "data.csv"), load_config(CASE / "config.yaml")
         for architecture in ("dtpm", "trpm"):
-            _, axes = plot(rows, config, density=True, density_bins=9, architecture=architecture)
+            _, axes = plot(rows, config, density={"bins": 9}, architecture=architecture)
             for ax in axes:
                 cells = ax.collections[0]
                 self.assertEqual(len(cells.get_paths()), len(cells.get_array()))
@@ -486,7 +485,7 @@ class LegendAndBarTests(unittest.TestCase):
         self.column = self.config.responses[0].column
         low, high = np.array(self.config.response_bounds, dtype=float).T
         self.common = {"density": False, "target": np.c_[low, (low + high) / 2].tolist(),
-                       "color_value": {"column": self.column}}
+                       "layers": {"color_value": {"column": self.column}}}
         self.look = {"legend": {"frame_all": True, "border_color": "black", "border_width": 1.5},
                      "colorbar": {"orientation": "horizontal", "placement": "legend", "legend_gap": 20}}
 

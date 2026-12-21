@@ -61,7 +61,7 @@ Ternary axes use two percentages. Inputs in one shared unit show their actual sh
 
 Generic visual defaults are in `src/gpmplot/style.py`; the protected proportional Demo baseline is in `src/gpmplot/demo/style.json` and `presentation.json`, with named-profile changes in `profiles.py`. A partial mapping in `plot(..., style=...)` or JSON passed with `--style` overrides selected generic keys; unknown keys are rejected. The blocks include `canvas`, `frame`, `text`, `markers`, `density`, `target`, `legend`, `facies`, `facies_view`, `reference_marker`, `side_axes`, `top_texts`, `bottom_texts`, and `export`. `examples/style_custom.json` shows a partial override. Frame and side-axis parameters control fills, outlines, grids, ticks, labels, positions, colors, and line styles without changing data coordinates. `legend.anchor` uses dimensionless figure fractions and marks the corner named by `legend.location`; all five built-in profiles place the legend's upper-left corner at `[0.61, 0.82]` beside the rhombus. `density.colorbar_position` gives `[left, bottom, width, height]` in figure fractions and `density.colorbar_orientation` accepts `horizontal` or `vertical`; the Demo baseline uses `[0.755, 0.45, 0.014, 0.30]` and `vertical`, while the generic default remains horizontal. `annotate_side()` draws a scale and title parallel to a panel side.
 
-With more than 40 drawable records, `plot` uses a density display by default. Set `density=True/False` or `--density on/off` to override it. `density_bins` defaults to 12. The default geometry is Matplotlib hexagons. `--density-geometry affine` uses an affine cell grid that follows the two triangles and response rhombus. `linear`, `geometric`, `quantile`, `standard_deviation`, and `log` frequency scales use one shared three-panel scale; colors never change stored coordinates or record counts. The density summary exports breaks, occupied cells, and observations. `--select ID` highlights one record in all three panels.
+With more than 40 drawable records, `plot` uses a density display by default. Set `density=True/False` or `--density on/off` to override it. A mapping such as `density={"bins": 8, "method": "quantile", "geometry": "affine"}` turns the layer on and sets its cells; `bins` defaults to 12. The default geometry is Matplotlib hexagons. `--density-geometry affine` uses an affine cell grid that follows the two triangles and response rhombus. `linear`, `geometric`, `quantile`, `standard_deviation`, and `log` frequency scales use one shared three-panel scale; colors never change stored coordinates or record counts. The density summary exports breaks, occupied cells, and observations. `--select ID` highlights one record in all three panels.
 
 Above 200 unselected records, each panel draws them as one Matplotlib collection instead of one artist per record. Positions, areas, colors, order, facies focus and clicks are the same; `style.markers.batch_threshold` sets the limit, and `null` disables it. `fig.gpm.artists["points"]` maps individual artists to IDs, and `fig.gpm.artists["batches"]` holds the collections with their IDs. CMFM always uses individual markers.
 
@@ -79,8 +79,10 @@ DTPM and TRPM show row and column totals; CMFM shows the cells. `crossing` tells
 from gpmplot import group_matrix, margin_records, plot
 
 totals, six_inputs = margin_records(*group_matrix(records, config, column_groups=groups))
-plot(totals, six_inputs, crossing="crossing", response_facies=facies,
-     outcome={"column": "active", "positive": "yes"}, paths=[["S-1", "S-2"]])
+plot(totals, six_inputs, response_facies=facies,
+     layers={"crossing": "crossing",
+             "outcome": {"column": "active", "positive": "yes"},
+             "paths": [["S-1", "S-2"]]})
 ```
 
 From the command line: `--crossing`, `--third-ratio`, `--outcome` and `--paths`. Definitions, limits and settings are in [PARAMETERS.md](PARAMETERS.md#optional-layers-what-the-totals-hide-results-and-changes); `gpmplot demo` writes an example in `layers/`.

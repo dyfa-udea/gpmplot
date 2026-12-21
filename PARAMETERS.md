@@ -64,16 +64,16 @@ Names are not style: use `label` in the YAML configuration, `with_labels(config,
 | **`export.crop_to_content`** | `false` | Cut the exported figure to what is visible, so hidden texts leave no blank margins. |
 
 ```python
-plot(rows, config, color_value={"column": "hardness"}, target=target,
+plot(rows, config, layers={"color_value": {"column": "hardness"}}, target=target,
      style={"legend": {"frame_all": True, "border_color": "black"},
             "colorbar": {"orientation": "horizontal", "placement": "legend"}})
 ```
 
 ## Optional layers: what the totals hide, results, and changes
 
-Each layer is drawn only when its argument is given to `plot` or `render_profile`. None of them moves a record. Their values are in `fig.gpm.layers` and `layers.json`.
+Each layer is drawn only when its name is a key of the `layers` mapping given to `plot` or `render_profile`, for example `layers={"crossing": "crossing", "paths": [ids]}`. None of them moves a record. Their values are in `fig.gpm.layers` and `layers.json`.
 
-| Argument | Diagrams | What the reader sees |
+| Key of `layers` | Diagrams | What the reader sees |
 | --- | --- | --- |
 | **`crossing`** | all | Marker area in the rhombus grows with the share of the joint matrix that its totals hide. |
 | **`crossing.marks_visible`** (style) | CMFM | `+` or `−` in each cell that differs from the value expected from its totals. |
@@ -94,9 +94,9 @@ Each layer is drawn only when its argument is given to `plot` or `render_profile
 grouped, grouped_config = group_matrix(records, config, column_groups={
     "Class A": ["Class A"], "Class B": ["Class B"], "Class C + D": ["Class C", "Class D"]})
 totals, six_inputs = margin_records(grouped, grouped_config)
-plot(totals, six_inputs, crossing="crossing")                       # DTPM
-plot(totals, six_inputs, crossing="crossing", architecture="trpm")  # TRPM
-plot(grouped, grouped_config, crossing=True, architecture="cmfm")   # CMFM
+plot(totals, six_inputs, layers={"crossing": "crossing"})                       # DTPM
+plot(totals, six_inputs, layers={"crossing": "crossing"}, architecture="trpm")  # TRPM
+plot(grouped, grouped_config, layers={"crossing": True}, architecture="cmfm")    # CMFM
 ```
 
 **Transition.** Add `"transition": 1.5` to a rule of `response_facies`. It is a half-width in the unit of that response. Records that close to a threshold keep their class and their count; only their color is lighter. Choose it from the uncertainty of the response or from a source.
