@@ -1,4 +1,4 @@
-# gpmplot design rule
+# Contributing to gpmplot: design rule
 
 Every new visual feature must be a public, reproducible parameter. Put defaults in `src/gpmplot/style.py`, allow partial overrides through `plot(..., style=...)` and CLI JSON where applicable, document units and meaning, and preserve default compatibility. Add a test that verifies the visible effect without changing coordinates or numerical results. Do not hide colors, fonts, positions, distances, grids, lines, markers, titles, legends, or export settings inside drawing functions. Identify mathematical invariants as such in code and documentation.
 
