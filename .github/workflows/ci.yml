@@ -58,3 +58,27 @@ jobs:
           "mplcursors==0.6" ".[test]"
       - name: Run tests
         run: python -m pytest -n auto --dist loadfile tests
+
+  visual:
+    # The reference images hold for one Matplotlib version: tests/baseline/matplotlib_version.txt.
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install the Matplotlib version of the reference images
+        run: python -m pip install "matplotlib==$(cat tests/baseline/matplotlib_version.txt)" ".[test]"
+      - name: Compare the Demo gallery with the reference images
+        env:
+          GPMPLOT_VISUAL_OUTPUT: visual-output
+        run: python -m pytest tests/test_visual.py -rs
+      - name: Keep the differences of a failed comparison
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-differences
+          path: visual-output
+          if-no-files-found: ignore

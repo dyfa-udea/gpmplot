@@ -2,3 +2,4 @@ include README.md ARCHITECTURE.md PARAMETERS.md LICENSE NOTICE.md CHANGELOG.md C
 recursive-include examples *.csv *.yaml *.ipynb *.py *.md
 recursive-include examples *.json
 recursive-include tests *.py
+recursive-include tests/baseline *.png *.txt
