@@ -1,4 +1,4 @@
-include README.md ARCHITECTURE.md PARAMETERS.md LICENSE NOTICE.md CHANGELOG.md CITATION.cff RELEASE_CHECKLIST.md requirements-reproduction-win-py313.txt
+include README.md ARCHITECTURE.md PARAMETERS.md LICENSE NOTICE.md CHANGELOG.md CITATION.cff
 recursive-include examples *.csv *.yaml *.ipynb *.py *.md
 recursive-include examples *.json
 recursive-include tests *.py

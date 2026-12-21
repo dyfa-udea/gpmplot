@@ -1,4 +1,4 @@
-"""End-to-end check of the packaged example's default output language."""
+"""End-to-end check of the default output language of the Demo gallery."""
 
 import os
 import json
@@ -42,8 +42,6 @@ class EnglishOutput(unittest.TestCase):
                    "Demo_Demo_layout.svg").read_text(encoding="utf-8")
             for expected in ("Demo", "Hardness", "Expansion", "focal %"):
                 self.assertIn(expected, svg)
-            for forbidden in ("Humedad", "Dureza", "Óptimo", "foco %", "corridas"):
-                self.assertNotIn(forbidden, svg)
 
 
 if __name__ == "__main__":

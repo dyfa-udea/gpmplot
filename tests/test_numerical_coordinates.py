@@ -25,7 +25,7 @@ SPECS = (
 RESPONSE_BOUNDS = np.array([[10, 45], [1, 3.6]], dtype=np.float64)
 
 
-class E1NumericalContract(unittest.TestCase):
+class NumericalCoordinateContract(unittest.TestCase):
     def test_worked_example(self):
         source = np.array([[0.60, 0.30, 0.10, 25, 150, 125]])
         encoded = encode_inputs(source, SPECS)

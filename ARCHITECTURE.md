@@ -1,6 +1,6 @@
 # Code and output architecture
 
-This document describes the current local implementation. The input panels (triangles in DTPM, ratio rhombi in TRPM, joint matrices in CMFM) and the response rhombus share record IDs, but each panel has its own mathematical coordinates. The response rhombus uses supplied response values; no response model is fitted by the plotting package.
+This document describes the implementation. The input panels (triangles in DTPM, ratio rhombi in TRPM, joint matrices in CMFM) and the response rhombus share record IDs, but each panel has its own mathematical coordinates. The response rhombus uses supplied response values; no response model is fitted by the plotting package.
 
 | Module | Responsibility | Inputs and outputs |
 | --- | --- | --- |
@@ -37,10 +37,9 @@ This document describes the current local implementation. The input panels (tria
 | `proportional.py` | Place the panels and side scales of the proportional layout; shared by `demo_layout.py` and the case examples. | A plotted figure and a presentation to positioned axes and labels. |
 | `demo_layout.py` | Render the proportional default figure for arbitrary cases. | Data, configuration, profile and output directory to PNG/SVG/PDF, coordinates and manifest. |
 | `cli.py` | Expose Demo generation, validation, plotting, and target queries in the command line. | Files and options to English reports and exports. |
-| `benchmark.py` | Produce deterministic comparison diagnostics for research checks. | Configured cases to metrics and figures. |
 | `demo/generate.py`, `demo/figure.py` | Regenerate the synthetic reference data and export the capability gallery. | Fixed seed and bundled Demo configuration to reproducible files. |
 
-`demo/` contains the 60-row synthetic CSV, 24 synthetic joint matrices, generator, configuration, illustrative facies and target JSON/YAML, and protected presentation sources. `tests/` checks reversible encoding, geometry, styling, density, facies linkage, the CLI, and generated English Demo output. `examples/` contains older synthetic fixtures, a tutorial, and source-attributed research cases.
+`demo/` contains the 60-row synthetic CSV, 24 synthetic joint matrices, generator, configuration, illustrative facies and target JSON/YAML, and protected presentation sources. `tests/` checks reversible encoding, geometry, styling, density, facies linkage, the CLI, and generated English Demo output. `examples/` contains additional synthetic fixtures, a tutorial, and source-attributed research cases.
 
 The generic plotting defaults live in `style.py`. `demo/style.json` and `demo/presentation.json` define the protected proportional baseline; `profiles.py` applies distinct color and marker overrides to four alternative profiles. The `gpmplot demo` gallery applies each profile to its main facies figure and uses the default profile for companion layers. The CLI `plot` route and `render_profile()` use the same proportional geometry with every layer; `--layout standard` uses the generic geometry, where a named profile supplies only style settings.
 
@@ -48,7 +47,7 @@ The modules use Python standard-library code, NumPy, Matplotlib, and PyYAML. Int
 
 [PARAMETERS.md](PARAMETERS.md) documents the style keys specific to TRPM and CMFM.
 
-The software remains GPL-3.0-only while its historical provenance is reviewed; see [NOTICE.md](NOTICE.md). This architecture inventory is not a legal clean-room certification. Scientific antecedents, source data, and externally sourced thresholds remain attributed in research materials.
+The software remains GPL-3.0-only while its historical provenance is reviewed; see [NOTICE.md](NOTICE.md). This architecture inventory is not a legal clean-room certification. Source data in the example cases keep their citations in each case README.
 
 ## Numerical invariants
 
@@ -62,7 +61,7 @@ The software remains GPL-3.0-only while its historical provenance is reviewed; s
 - A cell never leaves the range given by its totals; the crossing index is 0 when rows and columns combine in proportion. Both are computed from supplied cells and are never used to fill a missing one.
 - Optional layers change marker area, color or annotations, not positions, classes or counts.
 - CMFM displays measured or traceably supplied joint cells; equal marginals or six-class aggregates do not imply equal matrices.
-- Mode G shows input descriptors, and mode H shows supplied per-record probabilities only. Neither mode infers antimicrobial activity or a continuous probability surface.
+- Mode G shows input descriptors, and mode H shows supplied per-record probabilities only. Neither mode infers a property from the descriptors or a continuous probability surface.
 
 ## Output language
 

@@ -1,4 +1,4 @@
-# Code provenance and historical record
+# Code provenance
 
 The current DTPM density implementation defines its cell grid from the affine
 coordinates of the two triangular domains and the response rhombus. Frequency

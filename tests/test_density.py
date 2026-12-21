@@ -45,8 +45,8 @@ class DensityDisplay(unittest.TestCase):
         self.assertEqual(tied.observations, 7)
 
     def test_plot_options_preserve_linked_ids(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        rows = read_csv(BASE / "synthetic_dense_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        rows = read_csv(BASE / "synthetic_dense.csv")
         fig, axes = plot(rows, cfg, density=True, density_method="quantile",
                          selected_ids=["D001"])
         self.assertEqual(fig.dtpm_density_scale.method, "quantile")
@@ -70,8 +70,8 @@ class DensityDisplay(unittest.TestCase):
         self.assertEqual(int(coll.get_array().sum()), len(uv))
 
     def test_shape_following_plot_exports_same_ids(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        rows = read_csv(BASE / "synthetic_dense_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        rows = read_csv(BASE / "synthetic_dense.csv")
         fig, axes = plot(rows, cfg, density=True, density_geometry="piper",
                          selected_ids=["D001"])
         self.assertEqual(fig.dtpm_density_scale.observations, 180)
@@ -79,7 +79,7 @@ class DensityDisplay(unittest.TestCase):
                             for ax in axes))
         import matplotlib.pyplot as plt
         plt.close(fig)
-        rows = read_csv(BASE / "synthetic_v02.csv")
+        rows = read_csv(BASE / "synthetic.csv")
         for row in rows:
             row["batch"] = "A" if row["record_id"] in ("S001", "S002") else "B"
         fig, _ = plot(rows, cfg, density=False, group_by="batch")

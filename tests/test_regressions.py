@@ -1,4 +1,4 @@
-"""Regression tests for the errors found in the 2026-12-13 code review, on Demo."""
+"""Regression tests for corrected errors, checked on Demo."""
 
 import json
 import sys
@@ -25,7 +25,7 @@ def demo():
             json.loads((DEMO / "facies.json").read_text(encoding="utf-8")))
 
 
-class AuditFixes(unittest.TestCase):
+class Regressions(unittest.TestCase):
     def tearDown(self):
         plt.close("all")
 

@@ -54,8 +54,8 @@ class StyleContract(unittest.TestCase):
         plt.close(fig)
 
     def test_boundary_markers_are_unclipped_in_all_three_panels(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        edge = dict(read_csv(BASE / "synthetic_v02.csv")[0])
+        cfg = load_config(BASE / "synthetic.yaml")
+        edge = dict(read_csv(BASE / "synthetic.csv")[0])
         edge.update({"record_id": "EDGE", "starch": 1, "protein": 0,
                      "fiber": 0, "moisture": 30, "temperature": 120,
                      "rpm": 100, "hardness_supplied": 10,
@@ -82,8 +82,8 @@ class StyleContract(unittest.TestCase):
             resolve_style({"markers": {"clip_on": "false"}})
 
     def test_ternary_titles_use_dimensionless_display_percent_in_both_groups(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        rows = read_csv(BASE / "synthetic_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        rows = read_csv(BASE / "synthetic.csv")
         before = validate(rows, cfg)["rows"]
         fig, axes = plot(rows, cfg, density=False)
         labels = [artist.get_text() for artist in axes[1].texts]
@@ -111,8 +111,8 @@ class StyleContract(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("mplcursors"), "optional extra gpmplot[interactive] not installed")
     def test_marker_overrides_are_independent_by_panel(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        rows = read_csv(BASE / "synthetic_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        rows = read_csv(BASE / "synthetic.csv")
         original = validate(rows, cfg)["rows"]
         panels = {
             "A": {"marker": "o", "size": 21, "color": "#aa0000",
@@ -169,8 +169,8 @@ class StyleContract(unittest.TestCase):
             resolve_style({"markers": {"panels": {"A": {"colro": "red"}}}})
 
     def test_panel_backgrounds_have_independent_fill_controls(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        rows = read_csv(BASE / "synthetic_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        rows = read_csv(BASE / "synthetic.csv")
         original = validate(rows, cfg)["rows"]
         settings = {"frame": {
             "fills": ["#e2f0f0", "#fff1df", "#eee5f5"],
@@ -195,8 +195,8 @@ class StyleContract(unittest.TestCase):
             resolve_style({"frame": {"fill_alphas": [1, 2, 1]}})
 
     def test_grid_controls_all_three_panels_without_changing_data(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        rows = read_csv(BASE / "synthetic_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        rows = read_csv(BASE / "synthetic.csv")
         original = validate(rows, cfg)["rows"]
         settings = {"frame": {"grid_visible": True, "grid": "#d04466",
                               "grid_width": 1.4, "grid_linestyle": "--",
@@ -220,8 +220,8 @@ class StyleContract(unittest.TestCase):
         plt.close(hidden)
 
     def test_marker_parameters_apply_in_all_three_panels(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        rows = read_csv(BASE / "synthetic_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        rows = read_csv(BASE / "synthetic.csv")
         original = validate(rows, cfg)["rows"]
         settings = {"markers": {"size": 47, "marker": "s", "color": "#376b91",
                                 "edgecolor": "#a12635", "linewidth": 1.8,
@@ -249,8 +249,8 @@ class StyleContract(unittest.TestCase):
         plt.close(fig)
 
     def test_style_mapping_json_and_data_invariance(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        rows = read_csv(BASE / "synthetic_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        rows = read_csv(BASE / "synthetic.csv")
         original = validate(rows, cfg)["rows"][0]
         custom = {"canvas": {"figsize": [9, 7], "panel_gap": .1},
                   "frame": {"fills": ["#ff0000", "#00ff00", "#0000ff"],

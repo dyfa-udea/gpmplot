@@ -17,8 +17,8 @@ BASE = Path(__file__).resolve().parents[1] / "examples"
 
 class AxisAutoscaleContract(unittest.TestCase):
     def test_all_eight_axes_are_independent_and_originals_recover(self):
-        cfg = load_config(BASE / "synthetic_v02.yaml")
-        data = read_csv(BASE / "synthetic_v02.csv")
+        cfg = load_config(BASE / "synthetic.yaml")
+        data = read_csv(BASE / "synthetic.csv")
         original = {row["record_id"]: row for row in validate(data, cfg)["rows"]}
         for axis in AXIS_NAMES:
             style = {"axis_autoscale": {axis: {"enabled": True,

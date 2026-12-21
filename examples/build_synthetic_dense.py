@@ -8,7 +8,7 @@ import numpy as np
 
 def main() -> None:
     rng = np.random.default_rng(20261208)
-    out = Path(__file__).with_name("synthetic_dense_v02.csv")
+    out = Path(__file__).with_name("synthetic_dense.csv")
     names = ("record_id", "starch", "protein", "fiber", "moisture",
              "temperature", "rpm", "hardness_supplied", "expansion_supplied")
     with out.open("w", newline="", encoding="utf-8") as handle:

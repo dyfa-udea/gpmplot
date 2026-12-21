@@ -22,10 +22,10 @@ from gpmplot import (  # noqa: E402
 BASE = Path(__file__).resolve().parents[1] / "examples"
 
 
-class V02Contract(unittest.TestCase):
+class SuppliedResponseContract(unittest.TestCase):
     def setUp(self):
-        self.cfg = load_config(BASE / "synthetic_v02.yaml")
-        self.rows = read_csv(BASE / "synthetic_v02.csv")
+        self.cfg = load_config(BASE / "synthetic.yaml")
+        self.rows = read_csv(BASE / "synthetic.csv")
 
     def test_facies_focus_links_three_panels_and_exports_shared_scales(self):
         import matplotlib.pyplot as plt
@@ -90,8 +90,8 @@ class V02Contract(unittest.TestCase):
                 "facies_view": {"export_formats": ["png"], "export_dpi": 72,
                                 "contact_sheet": False}}), encoding="utf-8")
             out = root / "output"
-            self.assertEqual(main(["plot", "--data", str(BASE / "synthetic_v02.csv"),
-                                   "--config", str(BASE / "synthetic_v02.yaml"),
+            self.assertEqual(main(["plot", "--data", str(BASE / "synthetic.csv"),
+                                   "--config", str(BASE / "synthetic.yaml"),
                                    "--out", str(out), "--response-facies", str(rules),
                                    "--style", str(styling), "--facies-focus", "firm",
                                    "--export-facies-views"]), 0)
@@ -119,7 +119,7 @@ class V02Contract(unittest.TestCase):
         collision[1]["protein"] = "0.60"
         collision[1]["fiber"] = "0.20"
         self.assertEqual(validate(collision, self.cfg)["n_exact_collisions_A"], 1)
-        target = load_target(BASE / "target_v02.yaml")
+        target = load_target(BASE / "target.yaml")
         matches = query_target(self.rows, self.cfg, target)
         self.assertEqual([row["record_id"] for row in matches["rows"]], ["S001", "S002"])
         with tempfile.TemporaryDirectory() as tmp:
@@ -154,7 +154,7 @@ class V02Contract(unittest.TestCase):
                          {r["record_id"]: r["A_x"] for r in reverse})
 
     def test_density_mode_keeps_exact_coordinates(self):
-        rows = read_csv(BASE / "synthetic_dense_v02.csv")
+        rows = read_csv(BASE / "synthetic_dense.csv")
         report = validate(rows, self.cfg)
         self.assertEqual(report["n_records"], 60)
         fig, axes = plot(rows, self.cfg, selected_ids=["D001"])
@@ -239,8 +239,8 @@ class V02Contract(unittest.TestCase):
             spec_path = Path(tmp) / "facies.json"
             spec_path.write_text(json.dumps(specification), encoding="utf-8")
             output = Path(tmp) / "plot"
-            self.assertEqual(main(["plot", "--data", str(BASE / "synthetic_v02.csv"),
-                                   "--config", str(BASE / "synthetic_v02.yaml"),
+            self.assertEqual(main(["plot", "--data", str(BASE / "synthetic.csv"),
+                                   "--config", str(BASE / "synthetic.yaml"),
                                    "--out", str(output), "--response-facies",
                                    str(spec_path)]), 0)
             exported = json.loads((output / "facies_by_id.json").read_text(encoding="utf-8"))
