@@ -10,7 +10,7 @@ authors:
     family-names: "Pulido Diaz"
     orcid: "https://orcid.org/0000-0003-4654-1622"
 repository-code: "https://github.com/dyfa-udea/gpmplot"
-doi: "10.5281/zenodo.25296069"
+url: "https://github.com/dyfa-udea/gpmplot/releases/tag/v1.0.0"
 version: 1.0.0
 license: GPL-3.0-only
 keywords:
