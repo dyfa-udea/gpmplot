@@ -13,7 +13,7 @@ artists; this module does not import or bundle D-Piper code.
 
 Earlier project revisions described the density routines and grouped-point
 display as adaptations of D-Piper (Moreno Merino et al., 2021, DOI
-10.1016/j.envsoft.2021.104979). That historical provenance remains recorded in
-the project changelog and methods log. The present rewrite does not by itself
+10.1016/j.envsoft.2021.104979). This notice records that historical
+provenance; the git history keeps the earlier revisions. The present rewrite does not by itself
 establish a legal clean-room finding or authorize relicensing. The package
 continues to use GPL-3.0-only pending a separate provenance review.
