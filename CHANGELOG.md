@@ -1,10 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Remove the historical observed-data example package and the compatibility module that aliased `gpmplot.demo_layout.render`. Demo is the only bundled case. Import `render` from `gpmplot.demo_layout`.
-- `examples/cases/plot_case_layout.py` draws MAQUI and P06 with the Demo presentation and style.
-
 ## 1.0.0 — first public release, 2026-12-16
 
 - Version 1.0.0 of the code in 0.5.0.dev0, with no change to functions, defaults or outputs.
