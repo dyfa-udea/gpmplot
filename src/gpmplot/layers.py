@@ -310,11 +310,11 @@ def _draw_paths(fig, axes, layer, style):
     settings = style["paths"]
     names = ("R",) if fig.gpm.architecture == "cmfm" else ("A", "B", "R")
     notes, counts = [], {}
-    for name, ax in zip(names, axes[-len(names):]):
+    for name, ax in zip(names, axes[-len(names):], strict=True):
         positions = record_positions(fig, ax)
         counts[name] = {"drawn": 0, "without_position": 0, "same_position": 0}
         for path in layer["lists"]:
-            for start, end in zip(path[:-1], path[1:]):
+            for start, end in zip(path[:-1], path[1:], strict=True):
                 if start not in positions or end not in positions:
                     counts[name]["without_position"] += 1
                     continue

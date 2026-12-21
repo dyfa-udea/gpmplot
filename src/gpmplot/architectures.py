@@ -215,7 +215,7 @@ def matrix_records(rows, config: MatrixConfig, *, row_column: str, column_column
         if missing == "error" and not seen.all():
             raise ValueError(f"Record {rid} has unreported cells; unknown is not zero")
         result.append({config.id: rid, config.matrix_field: matrix.tolist(),
-                       **{spec.column: value for spec, value in zip(config.responses, response)}})
+                       **{spec.column: value for spec, value in zip(config.responses, response, strict=True)}})
     validate_matrix(result, config)
     return result
 

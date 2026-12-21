@@ -106,7 +106,7 @@ def group_matrix(data, config: MatrixConfig, *, row_groups=None, column_groups=N
         values = np.einsum("ij,nkj->nki", table, values)
     source = data.to_dict(orient="records") if hasattr(data, "columns") else list(data)
     records = [{**row, config.matrix_field: matrix.tolist()}
-               for row, matrix in zip(source, values)]
+               for row, matrix in zip(source, values, strict=True)]
     return records, replace(config, row_labels=rows, column_labels=columns)
 
 
@@ -128,11 +128,11 @@ def margin_records(data, config: MatrixConfig, *, group_labels=("Rows", "Columns
         raise ValueError(f"Records already use one of the columns {[*names, 'crossing']}")
     index = crossing_index(report["matrices"])
     records = []
-    for row, matrix, hidden in zip(source, report["matrices"], index):
+    for row, matrix, hidden in zip(source, report["matrices"], index, strict=True):
         kept = {key: value for key, value in row.items() if key != config.matrix_field}
         totals = np.concatenate([matrix.sum(axis=1), matrix.sum(axis=0)])
-        records.append({**kept, **dict(zip(names, totals.tolist())), "crossing": float(hidden)})
+        records.append({**kept, **dict(zip(names, totals.tolist(), strict=True)), "crossing": float(hidden)})
     specs = [VariableSpec(name, config.basis, "identity", None, label)
-             for name, label in zip(names, (*config.row_labels, *config.column_labels))]
+             for name, label in zip(names, (*config.row_labels, *config.column_labels), strict=True)]
     return records, Config(config.id, (tuple(specs[:3]), tuple(specs[3:])),
                            tuple(config.responses), tuple(group_labels))

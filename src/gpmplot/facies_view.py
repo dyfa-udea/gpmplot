@@ -158,7 +158,8 @@ def export_facies_views(fig, output_dir, *, prefix="facies"):
             sheet, axes = plt.subplots(rows, columns, figsize=settings["contact_figsize"])
             for ax in np.atleast_1d(axes).flat:
                 ax.axis("off")
-            for ax, entry in zip(np.atleast_1d(axes).flat, entries):
+            # The grid may have spare axes, so the shorter list ends the loop.
+            for ax, entry in zip(np.atleast_1d(axes).flat, entries, strict=False):
                 png = next(path for path in entry["files"] if path.endswith(".png"))
                 ax.imshow(plt.imread(png))
                 ax.set_title(f"{entry['label']} (n={entry['count']})",

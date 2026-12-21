@@ -52,7 +52,7 @@ def draw_target(fig, axes, rows, config, target, style):
         region = ax.add_patch(Polygon(response_to_diamond(corners, bounds), closed=True,
                                       zorder=settings["zorder"], **look))
     shown = {}
-    for name, panel in zip(("A", "B", "R"), axes) if len(axes) == 3 and \
+    for name, panel in zip(("A", "B", "R"), axes, strict=True) if len(axes) == 3 and \
             fig.gpm.architecture != "cmfm" else (("R", ax),):
         positions = record_positions(fig, panel)
         members = [record_id for record_id in ids if record_id in positions]

@@ -378,7 +378,7 @@ def plot_cmfm(data, config, *, matrix_ids=None, selected_ids=(), response_facies
         fig.gpm.select_record = select_record
         fig.gpm.refresh_links = refresh_links
         fig.gpm.matrices = {rid: report["matrices"][i].copy() for i, rid in enumerate(ids)}
-        fig.gpm.records = {rid: dict(row) for rid, row in zip(ids, source)}
+        fig.gpm.records = {rid: dict(row) for rid, row in zip(ids, source, strict=True)}
         fig.gpm.validation = report
         fig.gpm.coordinates = {rid: {"R_xy": response_xy[i].tolist(),
                                       "matrix_total": float(report["matrices"][i].sum()),

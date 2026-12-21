@@ -54,7 +54,7 @@ def fit_ternary_focus(xy, axis_settings):
             lower[j] = max(0.0, lower[j] - missing / len(movable))
     side = 1 - sum(lower)
     upper = [low + side for low in lower]
-    if sum(lower) >= 1 or any(hi <= lo for lo, hi in zip(lower, upper)):
+    if sum(lower) >= 1 or any(hi <= lo for lo, hi in zip(lower, upper, strict=True)):
         raise ValueError("Ternary focus bounds are degenerate; increase padding")
     return {"enabled": enabled, "lower": lower, "upper": upper,
             "observed_min": p.min(axis=0).tolist(),
@@ -97,7 +97,7 @@ def ternary_grid_levels(fitted, style):
     if fitted is None or not any(fitted["enabled"]):
         return [[value / 100 for value in round_tick_values(0, 100)]] * 3
     levels = []
-    for low, high in zip(fitted["lower"], fitted["upper"]):
+    for low, high in zip(fitted["lower"], fitted["upper"], strict=True):
         values = round_tick_values(100 * low, 100 * high)
         levels.append([(value / 100 - low) / (high - low) for value in values])
     return levels

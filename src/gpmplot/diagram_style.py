@@ -59,7 +59,7 @@ def set_panel_gap(fig, axes, panel_gap: float):
     targets = ((center_x - side_x * (1 + panel_gap / 2), base_y),
                (center_x + side_x * panel_gap / 2, base_y),
                (center_x, base_y + np.sqrt(3) * side_y * panel_gap / 2))
-    for ax, point, target in zip(axes, (TRI[0], TRI[0], diamond_vertices[0]), targets):
+    for ax, point, target in zip(axes, (TRI[0], TRI[0], diamond_vertices[0]), targets, strict=True):
         current = fxy(ax, point)
         box = ax.get_position()
         ax.set_position([box.x0 + target[0] - current[0], box.y0 + target[1] - current[1],
@@ -201,11 +201,11 @@ def draw_ternary_frame(ax, specs, title: str, *, fill: str, style=None, fill_ind
                     linestyle=s["grid_linestyle"], alpha=s["grid_alpha"],
                     zorder=s["grid_zorder"])
     if s["triangle_ticks"] and show_percent:
-        for t, label in zip(levels[1], ticks[1]):
+        for t, label in zip(levels[1], ticks[1], strict=True):
             ax.text(t, -s["triangle_tick_bottom_gap"], label,
                     color=s["muted"], fontsize=txt["tick_size"],
                     ha="center", va="top")
-        for t, label in zip(levels[2], ticks[2]):
+        for t, label in zip(levels[2], ticks[2], strict=True):
             ax.text(1-t/2+s["triangle_tick_side_gap"], np.sqrt(3)*t/2,
                     label, color=s["muted"],
                     fontsize=txt["tick_size"], ha="left", va="center")
@@ -313,7 +313,7 @@ def annotate_side(fig, ax, start, end, title, values, *, center,
         title_gap = s["inner_title_offset_px"] if inward else s["title_offset_px"]
     to_figure = fig.transFigure.inverted().transform
     artists = []
-    for fraction, value in zip(fractions, values):
+    for fraction, value in zip(fractions, values, strict=True):
         pos = to_figure(p + fraction*(q-p) + tick_gap*normal)
         artists.append(fig.text(*pos, str(value), ha="center", va="center",
                                 rotation=angle if s["tick_rotation"] else 0,

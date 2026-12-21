@@ -27,7 +27,7 @@ def attach_cursor(fig, axes, source_rows, config, panel_marks):
         for ring in rings:
             ring.remove()
         rings.clear()
-        for ax, mark in zip(axes, panel_marks):
+        for ax, mark in zip(axes, panel_marks, strict=True):
             if not any(record_id in batch.ids for batch in batches if batch.axes is ax):
                 continue
             xy, size = record_positions(fig, ax)[record_id]

@@ -91,7 +91,7 @@ def response_facies_classes(rows, config, specification, style):
         near = {str(row[config.id]): any(
             width is not None and len(thresholds) and
             np.abs(thresholds - float(row[response.column])).min() <= width
-            for (response, thresholds, _, _), width in zip(resolved, widths)) for row in rows}
+            for (response, thresholds, _, _), width in zip(resolved, widths, strict=True)) for row in rows}
         mix = style["facies"]["transition_mix"]
         color_by_id = {record_id: _lightened(color, mix) if near[record_id] else color
                        for record_id, color in color_by_id.items()}
@@ -104,7 +104,7 @@ def response_facies_classes(rows, config, specification, style):
                            "upper_inclusive": index < len(thresholds)}
                           for index, label in enumerate(axis_labels)])
     regions = []
-    for parts, label in zip(itertools.product(*intervals), labels):
+    for parts, label in zip(itertools.product(*intervals), labels, strict=True):
         member_rows = [row for row in rows if by_id[str(row[config.id])] == label]
         regions.append({"label": label, "count": len(member_rows),
                         "intervals": {resolved[index][0].column: part
@@ -117,7 +117,7 @@ def response_facies_classes(rows, config, specification, style):
     # These keys appear only when a rule declares a transition.
     transition = {} if not near else {
         "transition_half_widths": {response.column: width for (response, _, _, _), width
-                                   in zip(resolved, widths)},
+                                   in zip(resolved, widths, strict=True)},
         "transition_by_id": near, "transition_count": sum(near.values()),
         "transition_counts": {label: sum(near[record_id] for record_id, assigned in by_id.items()
                                          if assigned == label) for label in labels}}
@@ -211,7 +211,7 @@ def facies_legend(fig, facies, response_mark, style):
                           markeredgecolor=response_mark["edgecolor"],
                           markeredgewidth=response_mark["linewidth"],
                           label=f"{label} (n={facies['counts'][label]})")
-                   for label, color in zip(facies["labels"], facies["colors"])]
+                   for label, color in zip(facies["labels"], facies["colors"], strict=True)]
         if "transition_count" in facies and style["facies"]["transition_legend"]:
             light = _lightened(style["frame"]["muted"], style["facies"]["transition_mix"])
             handles.append(Line2D([], [], marker=response_mark["marker"], linestyle="None",

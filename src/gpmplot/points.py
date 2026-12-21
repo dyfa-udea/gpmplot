@@ -156,7 +156,7 @@ def record_positions(fig, ax):
     for batch in fig.gpm.artists.get("batches", ()):
         if batch.axes is ax:
             found.update({record_id: (xy, size) for record_id, xy, size in
-                          zip(batch.ids, batch.offsets(), batch.sizes)})
+                          zip(batch.ids, batch.offsets(), batch.sizes, strict=True)})
     for artist, record_id in fig.gpm.artists["points"].items():
         if artist.axes is ax:
             found[record_id] = (np.asarray(artist.get_offsets())[0], artist.get_sizes()[0])

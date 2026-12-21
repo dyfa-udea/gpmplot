@@ -61,7 +61,7 @@ def place_response(diamond, presentation):
 def place_panels(fig, axes, presentation):
     """Arrange the two lower DTPM or TRPM panels and remove their inner labels."""
     if fig.gpm.architecture == "trpm":
-        for panel, ax in zip("AB", axes[:2]):
+        for panel, ax in zip("AB", axes[:2], strict=True):
             stretch_rhombus(ax, presentation["diamond_stretch"], presentation["diamond_ylim"])
             _stretch_legend(fig, ax, panel, presentation["diamond_stretch"])
     set_panel_gap(fig, axes, presentation["panel_gap"])
@@ -100,7 +100,7 @@ def label_triangles(fig, axes, config, style, *, names=None):
     ``names`` replaces the display names, three per panel.
     """
     bottom_titles = []
-    for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
+    for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups, strict=True)):
         fitted = fig.gpm.axis_scale["AB"[panel]]
         titles = axis_titles(style, "AB"[panel], [
             ternary_axis_title(spec, specs, style, fitted=fitted,
@@ -125,7 +125,7 @@ def label_triangles(fig, axes, config, style, *, names=None):
 def label_ratios(fig, axes, config, style):
     """Write scales and titles beside both TRPM rhombi; return their titles."""
     titles_made = []
-    for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups)):
+    for panel, (ax, specs) in enumerate(zip(axes[:2], config.groups, strict=True)):
         corners = np.asarray(ax.patches[0].get_xy())[:4]
         limits = fig.gpm.axis_scale["AB"[panel]]["bounds"]
         titles = ratio_label_text(specs, style, "AB"[panel])

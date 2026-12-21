@@ -22,7 +22,7 @@ def magnitude_scale(rows, config, style):
     """Return, per input panel, whether marker area encodes S and its upper value."""
     settings = style["magnitude"]
     result = {}
-    for panel, specs in zip(PANELS, config.groups):
+    for panel, specs in zip(PANELS, config.groups, strict=True):
         chosen = settings["panels"]
         active = settings["visible"] and (not group_is_composition(specs)
                                           if chosen == "transformed" else panel in chosen)

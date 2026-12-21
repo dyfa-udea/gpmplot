@@ -31,7 +31,7 @@ def build_layers(out: Path, matrix_rows, matrix_config, facies) -> dict:
         "Class A": ["Class A"], "Class B": ["Class B"], "Class C + D": ["Class C", "Class D"]})
     totals, config = margin_records(grouped, grouped_config, group_labels=("Types", "Classes"))
     rules = {"axes": [{**rule, "transition": width}
-                      for rule, width in zip(facies["axes"], (1.5, .12))]}
+                      for rule, width in zip(facies["axes"], (1.5, .12), strict=True)]}
     shared = {"paths": [["MATRIX-01", "MATRIX-02", "MATRIX-05"]],
               "outcome": {"column": "accepted", "positive": "yes", "label": "accepted"}}
     common = dict(response_facies=rules, view_label="optional layers")

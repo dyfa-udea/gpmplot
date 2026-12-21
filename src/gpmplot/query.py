@@ -27,9 +27,9 @@ def _matrix_rows(data, config):
     report = validate_matrix(data, config)
     rows = []
     for record_id, matrix, response in zip(report["ids"], report["matrices"],
-                                           report["responses"]):
+                                           report["responses"], strict=True):
         row = {"record_id": record_id, "matrix_total": float(matrix.sum())}
-        for number, (spec, value) in enumerate(zip(config.responses, response), 1):
+        for number, (spec, value) in enumerate(zip(config.responses, response, strict=True), 1):
             row.update({f"response_{number}_name": spec.column,
                         f"response_{number}_value": float(value),
                         f"response_{number}_unit": spec.unit})

@@ -464,7 +464,7 @@ def _check_texts(result):
 def axis_titles(style, panel, defaults):
     """Return the axis titles of one panel; names in ``text.axis_titles`` win."""
     own = style["text"]["axis_titles"].get(panel) or [None] * len(defaults)
-    return [default if name is None else name for name, default in zip(own, defaults)]
+    return [default if name is None else name for name, default in zip(own, defaults, strict=True)]
 
 
 def caption(style, key, default, **fields):
